@@ -1,0 +1,21 @@
+import { Sequelize } from 'sequelize-typescript';
+import { DATABASE_URL, IS_PROD } from './env';
+
+if (!DATABASE_URL) {
+    throw new Error("DATABASE_URL no definida");
+}
+
+const db = new Sequelize(DATABASE_URL, {
+    logging: false,
+    models: [
+        IS_PROD
+            ? __dirname + '/../models/**/*.js'
+            : __dirname + '/../models/**/*.ts'
+    ]
+});
+
+export const fn = Sequelize.fn.bind(Sequelize) as typeof Sequelize.fn;
+export const literal = Sequelize.literal.bind(Sequelize) as typeof Sequelize.literal;
+export const col = Sequelize.col.bind(Sequelize) as typeof Sequelize.col;
+export { Sequelize };
+export default db;

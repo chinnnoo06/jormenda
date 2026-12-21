@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jormenda</title>
+    <meta name="theme-color" content="#c4202b" />
+    <script>
+      // Tema guardado (claro / oscuro / sistema) antes de pintar, para que no parpadee.
+      (function () {
+        var stored = localStorage.getItem('jormenda-theme');
+        var dark = stored ? stored === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
