@@ -6,9 +6,6 @@ export const maskPhone = (value: string) => {
   return [digits.slice(0, 3), digits.slice(3, 6), digits.slice(6)].filter(Boolean).join(' ');
 };
 
-export const PHONE_PATTERN = /^\d{3} \d{3} \d{4}$/;
-export const PHONE_MESSAGE = 'Escribe los 10 dígitos del teléfono.';
-
 /** RFC en mayúsculas, sin espacios ni guiones; 12 caracteres (moral) o 13 (física). */
 export const maskRfc = (value: string, length: 12 | 13 = 13) =>
   value
@@ -16,3 +13,10 @@ export const maskRfc = (value: string, length: 12 | 13 = 13) =>
     .replace(/[^A-ZÑ&0-9]/g, '')
     .slice(0, length);
 
+
+/** CURP en mayúsculas, sin espacios ni guiones; 18 caracteres. */
+export const maskCurp = (value: string) =>
+  value
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 18);

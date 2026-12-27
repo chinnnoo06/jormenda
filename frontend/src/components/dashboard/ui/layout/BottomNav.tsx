@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import { HiOutlineEllipsisHorizontal } from 'react-icons/hi2';
-import type { TBottomNav } from '@/types/navigation';
+import type { TBottomNav } from '@/types/dashboard/navigation';
 import { cn } from '@/utils/cn';
 import { CountBadge } from '../data-display/CountBadge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../shadcn/dropdown-menu';
@@ -23,7 +23,7 @@ export const BottomNav = ({ items, more = [], exactUrls = [] }: TBottomNavProps)
   return (
     <nav aria-label="Secciones" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
       {/* Sin scroll: de 3 a 5 pestañas con nombre corto; lo que no quepa va en «Más». */}
-      <ul className="mx-auto flex max-w-md px-2">
+      <ul className="flex px-2">
         {items.map((item) => {
           const active = isActive(pathname, item.url, exactUrls.includes(item.url));
 
@@ -53,7 +53,7 @@ export const BottomNav = ({ items, more = [], exactUrls = [] }: TBottomNavProps)
               <DropdownMenuContent side="top" align="end" sideOffset={8} className="min-w-56">
                 {more.map((link) => (
                   <DropdownMenuItem key={link.url} asChild>
-                    <Link to={link.url} aria-current={pathname === link.url ? 'page' : undefined}>
+                    <Link to={link.url} aria-current={isActive(pathname, link.url, false) ? 'page' : undefined}>
                       <link.icon aria-hidden />
                       {link.title}
                       {link.badge && <CountBadge count={link.badge} className="ml-auto" />}

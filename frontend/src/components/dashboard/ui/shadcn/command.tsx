@@ -24,7 +24,7 @@ function CommandInput({ className, ...props }: React.ComponentProps<typeof Comma
 }
 
 function CommandList({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.List>) {
-  return <CommandPrimitive.List data-slot="command-list" className={cn('max-h-72 scroll-py-2 overflow-x-hidden overflow-y-auto', className)} {...props} />;
+  return <CommandPrimitive.List data-slot="command-list" className={cn('scrollbar-thin max-h-72 scroll-py-2 overflow-x-hidden overflow-y-auto', className)} {...props} />;
 }
 
 function CommandEmpty({ className, ...props }: React.ComponentProps<typeof CommandPrimitive.Empty>) {

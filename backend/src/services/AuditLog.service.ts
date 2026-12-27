@@ -6,23 +6,15 @@ import { WorkerConditionRepository } from "../repositories/user/worker/WorkerCon
 import { CorrectionRepository } from "../repositories/workday/Correction.repository";
 import { IncidentRepository } from "../repositories/workday/Incident.repository";
 import { WeeklySalaryRepository } from "../repositories/workday/WeeklySalary.repository";
-import { AuditEntity } from "../types/enums/auditLog.enums";
+import { ADMIN_AUDIT_ENTITIES, AuditEntity, OWNER_AUDIT_ENTITIES } from "../types/enums/auditLog.enums";
 import { AccountType } from "../types/enums/user/user.enums";
-
-// El admin solo ve lo de la empresa y sus periodos. Las entradas de trabajadores (datos personales,
-// embarazo y lactancia, salarios, correcciones) son solo del dueño
-const ADMIN_AUDIT_ENTITIES = [AuditEntity.COMPANY, AuditEntity.SERVICE_PERIOD]
-
-// El dueño ve todo lo de su empresa, salvo lo interno del admin: periodos anulados y notas de pago
-// (los periodos anulados tampoco aparecen en "Mi plan")
-const OWNER_AUDIT_ENTITIES = Object.values(AuditEntity).filter(entity => entity !== AuditEntity.SERVICE_PERIOD)
 
 export class AuditLogService {
 
     // --- Admin ---
 
-    static async getAuditLogsForAdmin(companyId: number, limit: number, cursor?: number) {
-        const { auditLogs, actorNames, hasMore, nextCursor, totalCount } = await AuditLogService.getAuditLogsPage(companyId, ADMIN_AUDIT_ENTITIES, limit, cursor)
+    static async getAuditLogsForAdmin(companyId: number, limit: number, cursor?: number, entity?: AuditEntity) {
+        const { auditLogs, actorNames, hasMore, nextCursor, totalCount } = await AuditLogService.getAuditLogsPage(companyId, entity ? [entity] : ADMIN_AUDIT_ENTITIES, limit, cursor)
 
         const mappedAuditLogs = auditLogs.map(({ actorType, actorId, ...auditLog }) => ({
             ...auditLog,
@@ -34,8 +26,8 @@ export class AuditLogService {
 
     // --- Dueño ---
 
-    static async getAuditLogsForOwner(companyId: number, limit: number, cursor?: number) {
-        const { auditLogs, actorNames, hasMore, nextCursor, totalCount } = await AuditLogService.getAuditLogsPage(companyId, OWNER_AUDIT_ENTITIES, limit, cursor)
+    static async getAuditLogsForOwner(companyId: number, limit: number, cursor?: number, entity?: AuditEntity) {
+        const { auditLogs, actorNames, hasMore, nextCursor, totalCount } = await AuditLogService.getAuditLogsPage(companyId, entity ? [entity] : OWNER_AUDIT_ENTITIES, limit, cursor)
 
         const [conditions, corrections, salaries, incidents] = await Promise.all([
             WorkerConditionRepository.findWorkerIdsByIds(

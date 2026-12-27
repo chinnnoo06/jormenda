@@ -31,4 +31,16 @@ export class DailySummaryController {
         }
     }
 
+    // --- Dueño (toda la plantilla, semana en curso) ---
+
+    static getTeamWeekHours = async (req: TRequestWithCompany, res: Response, next: NextFunction) => {
+        try {
+            const data = await DailySummaryService.getTeamWeekHours(req.company)
+
+            return res.status(200).json(data);
+        } catch (error) {
+            next(error)
+        }
+    }
+
 }

@@ -3,6 +3,7 @@ import { HiOutlineMagnifyingGlass, HiOutlineXMark } from 'react-icons/hi2';
 import { ActionButton } from '../buttons/ActionButton';
 import { Input } from '../form/Input';
 import { DataTableFacetedFilter, type TDataTableFilter } from './DataTableFacetedFilter';
+import { DataTableSortOptions } from './DataTableSortOptions';
 import { DataTableViewOptions } from './DataTableViewOptions';
 
 export type TDataTableSearch = {
@@ -38,6 +39,7 @@ export const DataTableToolbar = <TData,>({ table, search, filters = [] }: TDataT
         {filters.map(({ id, ...filter }) => (
           <DataTableFacetedFilter key={id} {...filter} />
         ))}
+        <DataTableSortOptions table={table} />
         {isFiltered && (
           <ActionButton variant="ghost" onClick={clear}>
             <HiOutlineXMark aria-hidden />

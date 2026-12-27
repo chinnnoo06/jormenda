@@ -26,11 +26,11 @@ export const ConfirmModal = ({ open, onOpenChange, title, desc, confirmText = 'C
     description={desc}
     footer={
       <>
-        <ActionButton variant="outline" width="full" className="sm:flex-1" onClick={() => onOpenChange(false)}>
+        <ActionButton variant="outline" width="full" className="small:flex-1" onClick={() => onOpenChange(false)}>
           <HiOutlineXMark aria-hidden />
           {cancelBtnText}
         </ActionButton>
-        <ActionButton variant={destructive ? 'danger' : 'primary'} width="full" className="sm:flex-1" disabled={disabled} onClick={handleConfirm}>
+        <ActionButton variant={destructive ? 'danger' : 'primary'} width="full" className="small:flex-1" disabled={disabled} onClick={handleConfirm}>
           {confirmText}
           <HiOutlineCheck aria-hidden />
         </ActionButton>

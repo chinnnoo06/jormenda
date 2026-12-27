@@ -2,19 +2,20 @@ import { useMemo, type ReactNode } from 'react';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import { useSearchMenu } from '@/hooks/ui/useSearchMenu';
 import { useSidebar } from '@/hooks/ui/useSidebar';
-import type { TBottomNav, TNavGroup, TSessionUser, TSidebarCompany } from '@/types/navigation';
+import type { TBottomNav, TNavGroup, TSessionUser, TSidebarCompany } from '@/types/dashboard/navigation';
 import { cn } from '@/utils/cn';
 import { FOCUS_RING } from '../styles';
 import { DashboardHeader } from './header/DashboardHeader';
 import { BottomNav } from './BottomNav';
-import { CommandMenu } from './CommandMenu';
+import { CommandMenu, type TCommandPerson } from './CommandMenu';
 import { AppSidebar } from './sidebar/AppSidebar';
 
 type TDashboardShellProps = {
   nav: TNavGroup[];
   user: TSessionUser;
   company?: TSidebarCompany;
-  people?: { name: string; detail: string; url: string }[];
+  people?: TCommandPerson[];
+  onPeopleSearch?: (value: string) => void;
   exactUrls?: string[];
   sidebarFooter?: ReactNode;
   banner?: ReactNode;
@@ -23,7 +24,7 @@ type TDashboardShellProps = {
   children: ReactNode;
 };
 
-export const DashboardShell = ({ nav, user, company, people, exactUrls, sidebarFooter, banner, bottomNav, children }: TDashboardShellProps) => {
+export const DashboardShell = ({ nav, user, company, people, onPeopleSearch, exactUrls, sidebarFooter, banner, bottomNav, children }: TDashboardShellProps) => {
   const sidebar = useSidebar();
   const search = useSearchMenu();
 
@@ -48,13 +49,13 @@ export const DashboardShell = ({ nav, user, company, people, exactUrls, sidebarF
 
         <div className="flex min-w-0 flex-1 flex-col bg-card pb-20 md:my-2 md:pb-0 md:mr-2 md:rounded-xl md:border md:border-line">
           <DashboardHeader collapsed={sidebar.collapsed} toggleCollapsed={sidebar.actions.toggleCollapsed} user={user} openSearch={search.actions.openMenu} />
-          <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8">
+          <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8">
             {banner}
             {children}
           </main>
         </div>
         <BottomNav {...bottomNav} exactUrls={exactUrls} />
-        <CommandMenu open={search.open} onOpenChange={search.actions.setOpen} nav={nav} links={searchLinks} people={people} />
+        <CommandMenu open={search.open} onOpenChange={search.actions.setOpen} nav={nav} links={searchLinks} people={people} onSearchChange={onPeopleSearch} />
       </div>
     </Tooltip.Provider>
   );

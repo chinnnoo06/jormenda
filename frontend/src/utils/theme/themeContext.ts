@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import type { TThemeContext } from '@/types/theme';
+import type { TThemeContext } from '@/types/dashboard/theme';
 
 export const THEME_STORAGE_KEY = 'jormenda-theme';
 

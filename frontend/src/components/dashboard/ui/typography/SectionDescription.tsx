@@ -4,6 +4,8 @@ import { cn } from '@/utils/cn';
 type TSectionDescriptionProps = {
   children: ReactNode;
   variant?: 'brand' | 'secondary' | 'warning';
+  /** page: debajo del título de una página (PageHeading, AuthHeading). */
+  size?: 'default' | 'page';
   className?: string;
 };
 
@@ -13,7 +15,12 @@ const COLOR = {
   warning: 'text-warning',
 } as const;
 
-// Bloque: puede llevar varios párrafos (p. ej. en AuthResult).
-export const SectionDescription = ({ children, variant = 'secondary', className = '' }: TSectionDescriptionProps) => (
-  <div className={cn('flex flex-col gap-2 text-xs leading-relaxed lg:text-sm', COLOR[variant], className)}>{children}</div>
+const SIZE = {
+  default: 'text-xs lg:text-sm',
+  page: 'text-sm lg:text-base',
+} as const;
+
+// Bloque: recibe sus propios <p> (uno o varios, como en AuthResult).
+export const SectionDescription = ({ children, variant = 'secondary', size = 'default', className = '' }: TSectionDescriptionProps) => (
+  <div className={cn('flex flex-col gap-2 leading-relaxed', SIZE[size], COLOR[variant], className)}>{children}</div>
 );

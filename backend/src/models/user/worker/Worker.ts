@@ -154,10 +154,11 @@ class Worker extends Model<InferAttributes<Worker>, InferCreationAttributes<Work
     // --- Datos laborales ---
 
     @AllowNull(true)
+    @AllowNull(false)
     @Column({
         type: DataType.STRING(80)
     })
-    declare position: CreationOptional<string | null>
+    declare position: string
 
     @AllowNull(true)
     @Column({

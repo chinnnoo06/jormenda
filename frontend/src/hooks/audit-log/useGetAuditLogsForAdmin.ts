@@ -1,13 +1,19 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
-import type { TAuditLogForAdmin } from '@/schemas/audit-log/auditLog.schemas';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
+import type { TAuditEntity, TAuditLogForAdmin } from '@/schemas/audit-log/auditLog.schemas';
 import { getAuditLogsForAdmin } from '@/services/auditLog.service';
 
-export const useGetAuditLogsForAdmin = ({ companyId }: { companyId: string | undefined }) => {
+type TUseGetAuditLogsForAdminParams = {
+  companyId: string | undefined;
+  entity?: TAuditEntity;
+};
+
+export const useGetAuditLogsForAdmin = ({ companyId, entity }: TUseGetAuditLogsForAdminParams) => {
   const query = useInfiniteQuery({
-    queryKey: ['audit-logs', companyId],
+    queryKey: ['audit-logs', Number(companyId), entity],
     initialPageParam: null as number | null,
-    queryFn: ({ pageParam }) => getAuditLogsForAdmin(companyId as string, pageParam),
+    queryFn: ({ pageParam }) => getAuditLogsForAdmin(companyId as string, pageParam, entity),
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextCursor : undefined),
+    placeholderData: keepPreviousData,
     enabled: Boolean(companyId),
   });
 

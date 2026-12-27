@@ -85,6 +85,27 @@ export class LegalService {
         return termsOfService
     }
 
+    static async getOwnerAcceptances(ownerId: TOwnerSessionQuery['id']) {
+        const owner = await OwnerRepository.getLegalAcceptancesQuery(ownerId)
+
+        if (!owner) throw new Error(`El dueño ${ownerId} tiene sesión pero no está en la base`)
+
+        return {
+            terms: { version: owner.termsOfService.version, acceptedAt: owner.termsAcceptedAt },
+            privacyNotice: { version: owner.privacyNotice.version, acceptedAt: owner.privacyAcceptedAt }
+        }
+    }
+
+    static async getWorkerAcceptances(workerId: TWorkerSessionQuery['id']) {
+        const worker = await WorkerRepository.getLegalAcceptancesQuery(workerId)
+
+        if (!worker) throw new Error(`El trabajador ${workerId} tiene sesión pero no está en la base`)
+
+        return {
+            privacyNotice: { version: worker.privacyNotice.version, acceptedAt: worker.privacyAcceptedAt }
+        }
+    }
+
     // --- Job ---
 
     // Avisa a los dueños que tienen pendiente la versión vigente (también la que se publicó con fecha futura,

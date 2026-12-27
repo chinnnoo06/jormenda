@@ -22,9 +22,9 @@ export const Notice = ({ title, children, action, tone = 'alert', className = ''
 
   return (
     <div role="status" className={cn('flex flex-col gap-4 rounded-xl border p-4 text-xs lg:text-sm sm:flex-row sm:items-center', box, className)}>
-      <div className="flex flex-1 gap-4">
+      <div className="flex flex-1 items-center gap-4">
         <Icon className={cn('size-4 shrink-0 lg:size-4.5', iconColor)} aria-hidden />
-        <div className="flex flex-1 flex-col gap-2">
+        <div className="flex flex-1 flex-col gap-1">
           <p className="font-medium text-main">{title}</p>
           {children && <div className="text-secondary">{children}</div>}
         </div>

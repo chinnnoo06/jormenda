@@ -1,19 +1,25 @@
 import { useOutletContext } from 'react-router';
-import { OWNER_SETTINGS_DESCRIPTION, OWNER_SETTINGS_NAV, OWNER_SETTINGS_TITLE } from '@/components/dashboard/owner/ownerSettingsNav';
+import { OWNER_SETTINGS_DESCRIPTION, OWNER_SETTINGS_NAV, OWNER_SETTINGS_TITLE } from '@/utils/data/dashboard/navigation';
 import { Card } from '@/components/dashboard/ui/data-display/Card';
+import { CardSkeleton } from '@/components/dashboard/ui/skeletons/CardSkeleton';
 import { SettingsLayout } from '@/components/dashboard/settings/SettingsLayout';
-import { WeekStartForm } from '@/components/dashboard/settings/forms/WeekStartForm';
-import type { TOwnerOutletContext } from '@/types/layout';
+import { WeekStartForm } from '@/components/dashboard/owner/settings/WeekStartForm';
+import { useGetCompanyForOwner } from '@/hooks/company/useGetCompanyForOwner';
 
-// /empresa/datos/semana
+// /empresa/ajustes/semana
 export const WeekStartPage = () => {
-  const { readOnly } = useOutletContext<TOwnerOutletContext>();
+  const readOnly = useOutletContext<boolean>();
+  const { data: company } = useGetCompanyForOwner();
 
   return (
     <SettingsLayout title={OWNER_SETTINGS_TITLE} description={OWNER_SETTINGS_DESCRIPTION} nav={OWNER_SETTINGS_NAV}>
-      <Card title="Semana laboral" description="El día en que empieza cada semana. Con él se cuentan las horas y el corte semanal.">
-        <WeekStartForm readOnly={readOnly} />
-      </Card>
+      {company ? (
+        <Card title="Semana laboral" description="El día en que empieza cada semana. Con él se cuentan las horas extra, el tope semanal y el corte.">
+          <WeekStartForm company={company} readOnly={readOnly} />
+        </Card>
+      ) : (
+        <CardSkeleton fields={2} />
+      )}
     </SettingsLayout>
   );
 };

@@ -58,6 +58,28 @@ export class LegalController {
         }
     }
 
+    // --- Versiones aceptadas ---
+
+    static getOwnerAcceptances = async (req: TRequestWithOwner, res: Response, next: NextFunction) => {
+        try {
+            const data = await LegalService.getOwnerAcceptances(req.owner.id)
+
+            return res.status(200).json(data)
+        } catch (error) {
+            next(error)
+        }
+    }
+
+    static getWorkerAcceptances = async (req: TRequestWithWorker, res: Response, next: NextFunction) => {
+        try {
+            const data = await LegalService.getWorkerAcceptances(req.worker.id)
+
+            return res.status(200).json(data)
+        } catch (error) {
+            next(error)
+        }
+    }
+
     // --- Catálogo de avisos legales (dueño) ---
 
     static getLegalWarnings = async (req: TRequestWithCompany, res: Response, next: NextFunction) => {

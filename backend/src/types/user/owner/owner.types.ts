@@ -4,14 +4,12 @@ export type TOwnerMeQuery = {
     fullName: string
     email: string
     avatar: string | null
-    lastAccessAt: Date | null
     company: {
         id: number
         legalName: string
         tradeName: string | null
         logo: string | null
         validationStatus: ValidationStatus
-        rejectionReason: string | null
         isSuspended: boolean
         suspensionReason: string | null
         timeZone: string
@@ -24,4 +22,11 @@ export type TOwnerProfileQuery = {
     pendingEmail: string | null
     phone: string
     avatar: string | null
+}
+
+export type TOwnerLegalAcceptancesQuery = {
+    privacyAcceptedAt: Date
+    termsAcceptedAt: Date
+    privacyNotice: { version: string }
+    termsOfService: { version: string }
 }

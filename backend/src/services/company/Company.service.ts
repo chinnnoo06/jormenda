@@ -8,7 +8,6 @@ import { PlanRepository } from "../../repositories/company/Plan.repository";
 import { ServicePeriodRepository } from "../../repositories/company/ServicePeriod.repository";
 import { OwnerRepository } from "../../repositories/user/owner/Owner.repository";
 import { TApproveCompanyDto, TRejectCompanyDto, TResubmitCompanyDto, TSuspendCompanyDto, TUpdateCompanyDto, TUpdateCompanyLegalNameDto } from "../../types/company/company.dtos";
-import UniqueConstraintError from "sequelize/lib/errors/validation/unique-constraint-error";
 import { AuditLogRepository } from "../../repositories/AuditLog.repository";
 import { AuditAction, AuditEntity } from "../../types/enums/auditLog.enums";
 import { AccountType } from "../../types/enums/user/user.enums";
@@ -90,13 +89,17 @@ export class CompanyService {
             )
             : null
 
-        const weekStart = await CompanyWeekStartService.getWeekStart(companyId, company.timeZone)
+        const [weekStart, sameRfcCompanies] = await Promise.all([
+            CompanyWeekStartService.getWeekStart(companyId, company.timeZone),
+            CompanyRepository.findSameRfc(company.rfc, companyId)
+        ])
 
         return {
             ...company,
             ...weekStart,
             activeWorkersCount,
-            service
+            service,
+            sameRfcCompanies
         }
     }
 
@@ -378,12 +381,6 @@ export class CompanyService {
             throw new HttpError(409, "Solo puedes reenviar a revisión una empresa rechazada")
         }
 
-        const companyWithRfc = await CompanyRepository.findByRfc(data.rfc)
-
-        if (companyWithRfc && companyWithRfc.id !== company.id) {
-            throw new HttpError(409, "Ya existe una empresa registrada con este RFC")
-        }
-
         company.personType = data.personType
         company.legalName = data.legalName
         company.rfc = data.rfc
@@ -394,14 +391,7 @@ export class CompanyService {
         company.validatedById = null
         company.validatedAt = null
 
-        try {
-            await company.save()
-        } catch (error) {
-            if (error instanceof UniqueConstraintError) {
-                throw new HttpError(409, "Ya existe una empresa registrada con este RFC")
-            }
-            throw error
-        }
+        await company.save()
     }
 
     private static assertIsPending(company: Company) {

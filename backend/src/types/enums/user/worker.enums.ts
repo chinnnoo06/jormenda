@@ -3,6 +3,12 @@ export enum WorkerStatus {
     INACTIVE = 'inactive',
 }
 
+// Cuenta del trabajador: activada = ya definió su contraseña
+export enum WorkerAccountStatus {
+    ACTIVATED = 'activated',
+    PENDING = 'pending',
+}
+
 export enum WorkerTokenType {
     ACCOUNT_ACTIVATION = 'account_activation',
 }

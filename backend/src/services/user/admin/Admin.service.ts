@@ -16,6 +16,14 @@ const EMAIL_CHANGE_HOURS = 24
 
 export class AdminService {
 
+    static async getAdminProfile(adminId: Admin['id']) {
+        const admin = await AdminRepository.getAdminProfileQuery(adminId)
+
+        if (!admin) throw new HttpError(404, "Cuenta no encontrada")
+
+        return admin
+    }
+
     static async requestAdminEmailChange(adminId: Admin['id'], data: TRequestEmailChangeDto) {
         const t = await db.transaction()
 

@@ -1,10 +1,10 @@
 import { isAxiosError } from 'axios';
 import { z } from 'zod';
-import { ActivateAccountFormSchema, LoginFormSchema, LoginWorkerFormSchema, RegisterFormSchema, ResetPasswordFormSchema, type TLoginForm, type TLoginWorkerForm, type TRegisterForm } from '@/schemas/auth/auth.form.schemas';
+import { LoginFormSchema, LoginWorkerFormSchema, RegisterFormSchema, type TLoginForm, type TLoginWorkerForm, type TRegisterForm } from '@/schemas/auth/auth.form.schemas';
 import { EmailFormSchema, TokenFormSchema } from '@/schemas/common/common.form.schemas';
 import { WorkerActivationCheckResponseSchema, type TWorkerActivationCheckResponse } from '@/schemas/auth/auth.response.schemas';
 import { SuccessResponseSchema } from '@/schemas/common/common.response.schemas';
-import type { TActionState } from '@/types/common';
+import type { TActionState } from '@/types/dashboard/common';
 import { OwnerSessionSchema, type TOwnerSession } from '@/schemas/user/owner/owner.schemas';
 import { WorkerSessionSchema, type TWorkerSession } from '@/schemas/user/worker/worker.schemas';
 import { AdminSessionSchema, type TAdminSession } from '@/schemas/user/admin/admin.schemas';
@@ -12,13 +12,13 @@ import { api, isNoSessionError, parseApiError } from '../api';
 
 const ActivateWorkerSchema = z.object({
   token: TokenFormSchema,
-  password: ActivateAccountFormSchema.shape.password,
-  acceptPrivacy: ActivateAccountFormSchema.shape.acceptPrivacy,
+  password: z.string().min(1, 'La contraseña es obligatoria').min(8, 'La contraseña debe tener entre 8 y 72 caracteres').max(72, 'La contraseña debe tener entre 8 y 72 caracteres'),
+  acceptPrivacy: z.boolean().refine((value) => value, 'Debes aceptar el aviso de privacidad'),
 });
 
 const ResetPasswordSchema = z.object({
   token: TokenFormSchema,
-  password: ResetPasswordFormSchema.shape.password,
+  password: z.string().min(1, 'La contraseña es obligatoria').min(8, 'La contraseña debe tener entre 8 y 72 caracteres').max(72, 'La contraseña debe tener entre 8 y 72 caracteres'),
 });
 
 // --- Las tres cuentas ---

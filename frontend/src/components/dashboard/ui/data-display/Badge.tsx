@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { TBadgeTone } from '@/types/badge';
+import type { TBadgeTone } from '@/types/dashboard/badge';
 import { cn } from '@/utils/cn';
 
 type TBadgeProps = {

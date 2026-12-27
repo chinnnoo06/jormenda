@@ -28,9 +28,11 @@ export class WorkerController {
         const limit = 10
         const cursor = req.query.cursor !== undefined ? Number(req.query.cursor) : undefined
         const status = req.query.status
+        const account = req.query.account
+        const search = req.query.search || undefined
 
         try {
-            const data = await WorkerService.getWorkers(req.owner.companyId, limit, cursor, status)
+            const data = await WorkerService.getWorkers(req.owner.companyId, limit, cursor, status, account, search)
 
             return res.status(200).json(data);
         } catch (error) {

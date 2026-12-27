@@ -10,8 +10,9 @@ const STYLE = {
   '--border-radius': '12px',
 } as CSSProperties;
 
-export const ToastNotification = () => {
+// Sin id: el de la app. Con id: otro Toaster que solo muestra los toasts con ese toasterId (el del modal, en Dialog).
+export const ToastNotification = ({ id }: { id?: string }) => {
   const { resolvedTheme } = useTheme();
 
-  return <Toaster theme={resolvedTheme} position="bottom-right" style={STYLE} />;
+  return <Toaster id={id} theme={resolvedTheme} position="bottom-right" style={STYLE} />;
 };

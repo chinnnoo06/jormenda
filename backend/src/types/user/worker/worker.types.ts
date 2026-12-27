@@ -11,7 +11,7 @@ export type TWorkerQuery = {
     avatar: string | null
     birthDate: string
     curp: string
-    position: string | null
+    position: string
     startTime: string | null
     endTime: string | null
     restDay: WeekDay
@@ -34,7 +34,7 @@ export type TWorkerProfileQuery = {
     avatar: string | null
     birthDate: string
     curp: string
-    position: string | null
+    position: string
     startTime: string | null
     endTime: string | null
     restDay: WeekDay
@@ -46,6 +46,12 @@ export type TWorkerProfileQuery = {
     }
 }
 
+// Solo trabajadores activados: al activar su cuenta acepta el aviso vigente
+export type TWorkerLegalAcceptancesQuery = {
+    privacyAcceptedAt: Date
+    privacyNotice: { version: string }
+}
+
 export type TWorkerInListQuery = {
     id: number
     publicId: string
@@ -53,7 +59,7 @@ export type TWorkerInListQuery = {
     fullName: string
     username: string
     avatar: string | null
-    position: string | null
+    position: string
     isActive: boolean
     activatedAt: Date | null
     hireDate: string
@@ -67,7 +73,6 @@ export type TWorkerMeQuery = {
     fullName: string
     username: string
     avatar: string | null
-    lastAccessAt: Date | null
     company: {
         id: number
         legalName: string
@@ -87,6 +92,12 @@ export type TWorkerInTodayPanelQuery = {
     avatar: string | null
     birthDate: string
     restDay: WeekDay
+}
+
+export type TWorkerNameQuery = {
+    id: number
+    publicId: string
+    fullName: string
 }
 
 export type TWorkerInWeeklyCloseQuery = {

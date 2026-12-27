@@ -1,10 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
-import type { TTheme } from '@/types/theme';
+import type { TTheme } from '@/types/dashboard/theme';
 import { THEME_STORAGE_KEY, ThemeContext } from '@/utils/theme/themeContext';
-
-type TThemeProviderProps = {
-  children: ReactNode;
-};
 
 const DARK_QUERY = '(prefers-color-scheme: dark)';
 
@@ -20,7 +16,7 @@ const readStoredTheme = (): TTheme => {
 };
 
 // Claro, oscuro o el del sistema. Se guarda en el navegador y pone la clase `dark` en <html>.
-export const ThemeProvider = ({ children }: TThemeProviderProps) => {
+export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [theme, setTheme] = useState<TTheme>(readStoredTheme);
   const systemDark = useSyncExternalStore(subscribe, () => window.matchMedia(DARK_QUERY).matches);
   const resolvedTheme = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme;

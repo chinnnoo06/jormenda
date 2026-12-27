@@ -19,12 +19,15 @@ export const SuspendedPage = () => {
 
   return (
     <>
-      <AuthHeading title="Tu empresa está suspendida" before={<Badge tone="alert">Suspendida</Badge>}>
-        <p>
-          Mientras <strong className="font-medium text-main">{companyName}</strong> esté suspendida, ni tú ni tu gente pueden usar Jormenda. Tus registros se
-          conservan completos.
-        </p>
-      </AuthHeading>
+      <AuthHeading
+        title="Tu empresa está suspendida"
+        before={<Badge tone="alert">Suspendida</Badge>}
+        description={
+          <>
+            Mientras <strong className="font-medium text-main">{companyName}</strong> esté suspendida, ni tú ni tu gente pueden usar Jormenda. Tus registros se conservan completos.
+          </>
+        }
+      />
       {company.suspensionReason && (
         <div role="status" className="flex gap-2 rounded-xl border border-warning/30 bg-warning/10 p-4 text-xs lg:text-sm">
           <HiOutlineExclamationTriangle className="mt-px size-4 shrink-0 text-warning lg:size-4.5" aria-hidden />

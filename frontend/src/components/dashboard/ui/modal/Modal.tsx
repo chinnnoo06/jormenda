@@ -32,14 +32,15 @@ export const Modal = ({ open, onClose, title, description, children, footer, siz
             <HiOutlineXMark aria-hidden />
           </IconButton>
         )}
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-1">
           <div id={titleId} className={required ? undefined : 'pr-10'}>
             <SectionTitle as="h2" size="section">{title}</SectionTitle>
           </div>
-          {description && <div id={descriptionId}><SectionDescription>{description}</SectionDescription></div>}
+          {description && <div id={descriptionId}><SectionDescription><p>{description}</p></SectionDescription></div>}
         </div>
-        {children && <div className="-mr-4 overflow-y-auto pr-4">{children}</div>}
-        {footer && <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{footer}</div>}
+        {/* El margen negativo y el padding de 2 dejan ver el anillo de foco de los campos en los bordes; -mr-4 / pr-4 separan la barra de scroll. */}
+        {children && <div className="scrollbar-thin -my-2 -mr-4 -ml-2 overflow-y-auto py-2 pr-4 pl-2">{children}</div>}
+        {footer && <div className="flex flex-col-reverse gap-2 small:flex-row small:justify-end">{footer}</div>}
       </div>
     </Dialog>
   );

@@ -1,84 +1,94 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { WEEKLY_CUT } from '@/utils/data/weeklyCut';
-import { DataTableColumnHeader } from '../../ui/table/DataTableColumnHeader';
+import { HiOutlineEye } from 'react-icons/hi2';
+import type { TWeeklyCloseWorker } from '@/schemas/workday/weekly-salary/weekly-salary.response.schemas';
+import { SUMMARY_DAY_FLAG } from '@/utils/data/dashboard/dailySummaryLabels';
+import { WORKER_STATUS } from '@/utils/data/dashboard/workerLabels';
 import { cn } from '@/utils/cn';
-import { WorkerIdentity } from '../../workers/WorkerIdentity';
+import { formatMinutes } from '@/utils/formatHours';
+import { getUploadUrl } from '@/utils/files';
+import { getInitials } from '@/utils/initials';
+import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
+import { Badge } from '@/components/dashboard/ui/data-display/Badge';
+import { DataTableColumnHeader } from '@/components/dashboard/ui/table/DataTableColumnHeader';
+import { WorkerIdentity } from '@/components/dashboard/owner/workers/WorkerIdentity';
+import { WeeklyEstimateCell } from './WeeklyEstimateCell';
+import { WeeklyWageInput } from './WeeklyWageInput';
 
-export type TWeeklyCutRow = (typeof WEEKLY_CUT)[number];
+// Fila del corte: el trabajador más el primer día de la semana, para que «Ver semana» abra esa misma semana en su
+// detalle. Su campo de salario en el formulario va por su publicId.
+export type TWeeklyCutRow = TWeeklyCloseWorker & { weekStartDate: string };
 
-type TWeeklyCutColumnsOptions = {
-  readOnly: boolean;
-  wages: Record<string, string>;
-  onWageChange: (id: string, value: string) => void;
-};
+type TMinutesKey = 'ordinaryMinutes' | 'doubleOvertimeMinutes' | 'tripleOvertimeMinutes' | 'breakMinutes';
 
-const toMinutes = (value: string) => {
-  const [hours, minutes] = value.split(':').map(Number);
-  return hours * 60 + minutes;
-};
-
-const sortHours = (a: { getValue: (id: string) => unknown }, b: { getValue: (id: string) => unknown }, id: string) =>
-  toMinutes(String(a.getValue(id))) - toMinutes(String(b.getValue(id)));
-
-const hoursColumn = (key: 'ordinary' | 'double' | 'triple' | 'breaks', title: string): ColumnDef<TWeeklyCutRow> => ({
+const minutesColumn = (key: TMinutesKey, title: string): ColumnDef<TWeeklyCutRow> => ({
   accessorKey: key,
   header: ({ column }) => <DataTableColumnHeader column={column} title={title} className="justify-end" />,
   cell: ({ row }) => {
-    const value = row.original[key];
-    return <span className={cn('cifra block text-right', value === '0:00' ? 'text-muted-foreground' : key === 'ordinary' && 'font-semibold')}>{value}</span>;
+    const minutes = row.original[key];
+    return <span className={cn('tabular-nums block text-right', minutes === 0 && 'text-secondary')}>{formatMinutes(minutes)}</span>;
   },
-  sortingFn: sortHours,
   meta: { title, thClassName: 'text-right' },
 });
 
-// Columnas del corte semanal: horas por tipo, salario diario editable y pago estimado.
-export const getWeeklyCutColumns = ({ readOnly, wages, onWageChange }: TWeeklyCutColumnsOptions): ColumnDef<TWeeklyCutRow>[] => [
+// Columnas del corte semanal: quién, cuántos días (con sus marcas), horas por tipo, salario diario y pago estimado.
+export const WEEKLY_CUT_COLUMNS: ColumnDef<TWeeklyCutRow>[] = [
   {
-    accessorKey: 'name',
+    accessorKey: 'fullName',
     header: ({ column }) => <DataTableColumnHeader column={column} title="Trabajador" />,
-    cell: ({ row }) => <WorkerIdentity name={row.original.name} initials={row.original.initials} href={`/empresa/trabajadores/${row.original.id}/semana`} />,
+    cell: ({ row }) => (
+      <WorkerIdentity
+        name={row.original.fullName}
+        initials={getInitials(row.original.fullName)}
+        avatar={getUploadUrl('workers', row.original.avatar)}
+        detail={[row.original.position, row.original.employeeNumber && `No. ${row.original.employeeNumber}`].filter(Boolean).join(' · ') || undefined}
+        href={`/empresa/trabajadores/${row.original.publicId}`}
+      />
+    ),
     enableHiding: false,
+    meta: { title: 'Trabajador', card: 'title' },
   },
-  hoursColumn('ordinary', 'Ordinarias'),
-  hoursColumn('double', 'Dobles'),
-  hoursColumn('triple', 'Triples'),
-  hoursColumn('breaks', 'Descansos'),
+  {
+    accessorKey: 'workedDays',
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Días" />,
+    cell: ({ row }) => {
+      const { workedDays, needsReviewDays, restDayWorkedDays, isActive } = row.original;
+      return (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="tabular-nums">{workedDays}</span>
+          {!isActive && <Badge tone={WORKER_STATUS.inactive.tone}>{WORKER_STATUS.inactive.label}</Badge>}
+          {needsReviewDays > 0 && <Badge tone={SUMMARY_DAY_FLAG.needsReview.tone}>{`${SUMMARY_DAY_FLAG.needsReview.label} (${needsReviewDays})`}</Badge>}
+          {restDayWorkedDays > 0 && <Badge tone={SUMMARY_DAY_FLAG.restDayWorked.tone}>{`${SUMMARY_DAY_FLAG.restDayWorked.label} (${restDayWorkedDays})`}</Badge>}
+        </div>
+      );
+    },
+    meta: { title: 'Días' },
+  },
+  minutesColumn('ordinaryMinutes', 'Ordinarias'),
+  minutesColumn('doubleOvertimeMinutes', 'Dobles'),
+  minutesColumn('tripleOvertimeMinutes', 'Triples'),
+  minutesColumn('breakMinutes', 'Descansos'),
   {
     id: 'wage',
     header: 'Salario diario',
-    cell: ({ row }) => {
-      const wage = wages[row.original.id] ?? '';
-      return (
-        <label
-          className={cn(
-            'flex h-8 w-32 items-center gap-1 rounded-md border px-2 shadow-xs focus-within:ring-[3px] focus-within:ring-ring/50 dark:bg-input/30',
-            wage ? 'border-input' : 'border-alert/60',
-          )}
-        >
-          <span className="text-muted-foreground">$</span>
-          <span className="sr-only">Salario diario de {row.original.name}</span>
-          <input
-            value={wage}
-            onChange={(event) => onWageChange(row.original.id, event.target.value.replace(/[^\d.]/g, ''))}
-            placeholder="Falta"
-            inputMode="decimal"
-            disabled={readOnly}
-            className="cifra w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-alert"
-          />
-        </label>
-      );
-    },
+    cell: ({ row }) => <WeeklyWageInput worker={row.original} />,
     enableSorting: false,
     meta: { title: 'Salario diario' },
   },
   {
     id: 'estimate',
-    header: () => <span className="block text-right">Pago estimado</span>,
-    cell: ({ row }) => {
-      const wage = wages[row.original.id];
-      return <span className={cn('cifra block text-right', wage && row.original.estimate ? 'font-semibold' : 'text-muted-foreground')}>{wage ? row.original.estimate || 'Al guardar' : '—'}</span>;
-    },
-    enableSorting: false,
-    meta: { title: 'Pago estimado' },
+    accessorKey: 'payTotalCents',
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Pago estimado" className="justify-end" />,
+    cell: ({ row }) => <WeeklyEstimateCell worker={row.original} />,
+    meta: { title: 'Pago estimado', thClassName: 'text-right' },
+  },
+  {
+    id: 'actions',
+    cell: ({ row }) => (
+      <LinkButton href={`/empresa/trabajadores/${row.original.publicId}/semana?semana=${row.original.weekStartDate}`} variant="outline" aria-label={`Ver la semana de ${row.original.fullName}`}>
+        <HiOutlineEye aria-hidden />
+        Ver semana
+      </LinkButton>
+    ),
+    meta: { className: 'text-right', card: 'actions' },
   },
 ];

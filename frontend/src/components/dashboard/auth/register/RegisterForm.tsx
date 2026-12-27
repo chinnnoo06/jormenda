@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { TRegisterCompanyForm, TRegisterOwnerForm, TRegisterOwnerFormInput } from '@/schemas/auth/auth.form.schemas';
+import type { TRegisterCompanyForm, TRegisterOwnerForm } from '@/schemas/auth/auth.form.schemas';
 import { RegisterCompanyStep } from './RegisterCompanyStep';
 import { RegisterOwnerStep } from './RegisterOwnerStep';
 import { RegisterReviewStep } from './RegisterReviewStep';
@@ -16,7 +16,7 @@ export const RegisterForm = ({ token, onSuccess }: TRegisterFormProps) => {
   const [step, setStep] = useState(0);
   const [company, setCompany] = useState<TRegisterCompanyForm>();
   const [owner, setOwner] = useState<TRegisterOwnerForm>();
-  const [ownerDraft, setOwnerDraft] = useState<TRegisterOwnerFormInput>();
+  const [ownerDraft, setOwnerDraft] = useState<TRegisterOwnerForm>();
   const [acceptPrivacy, setAcceptPrivacy] = useState(false);
 
   return (

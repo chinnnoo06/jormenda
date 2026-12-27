@@ -6,7 +6,7 @@ import { AccountType } from "../types/enums/user/user.enums"
 import { TWorkerReport, TWorkersReport } from "../types/workday/report/report.types"
 import {
     CORRECTION_KIND_LABELS, CORRECTION_SOURCE_LABELS, CORRECTION_STATUS_LABELS, REPORT_TITLE, SEVERITY_LABELS, WORKDAY_KIND_LABELS,
-    correctionMarkLabel, correctionTimes, formatDayLabel, formatGeneratedAt, formatIncidentPeriod, formatInstantDate, formatMark, formatPeriod, emptyDayLabel
+    correctionMarkLabel, correctionTimes, timeZoneLabel, formatDayLabel, formatGeneratedAt, formatIncidentPeriod, formatInstantDate, formatMark, formatPeriod, emptyDayLabel
 } from "./labels"
 
 type TCell = string | number | null
@@ -57,7 +57,7 @@ const dayRows = (report: TWorkerReport): TCell[][] => report.weeks.flatMap(week 
     day.localDate,
     formatDayLabel(day.localDate),
     day.workdayKind ? WORKDAY_KIND_LABELS[day.workdayKind] : null,
-    day.marks.map(mark => formatMark(mark, day.localDate)).join(" · ") || emptyDayLabel(day),
+    day.marks.map(mark => formatMark(mark, day.localDate, report.company.timeZone)).join(" · ") || emptyDayLabel(day),
     day.incident?.type ?? null,
     day.workedMinutes,
     day.ordinaryMinutes,
@@ -108,10 +108,10 @@ const addInfoSheet = (workbook: ExcelJS.Workbook, reports: TWorkerReport[], head
             ["Trabajador", worker.fullName],
             ["Número de empleado", worker.employeeNumber ?? "—"],
             ["CURP", worker.curp],
-            ["Puesto", worker.position ?? "—"],
+            ["Puesto", worker.position],
         ] as [string, string][]),
         ["Periodo", formatPeriod(header)],
-        ["Zona horaria", header.company.timeZone],
+        ["Zona horaria", timeZoneLabel(header.company.timeZone)],
         ["Generado", formatGeneratedAt(header)],
         ...(multiple ? reports.map(({ worker }, index): [string, string] => [
             index === 0 ? "Trabajadores" : "",
@@ -266,7 +266,7 @@ const addIncidentsSheet = (workbook: ExcelJS.Workbook, reports: TWorkerReport[],
 
 const addCorrectionsSheet = (workbook: ExcelJS.Workbook, reports: TWorkerReport[], multiple: boolean) => {
     const rows = reports.flatMap(report => report.corrections.map(correction => {
-        const times = correctionTimes(correction)
+        const times = correctionTimes(correction, report.company.timeZone)
         const date = (value: Date | null) => value ? formatInstantDate(value, correction.timeZone) : null
 
         return [

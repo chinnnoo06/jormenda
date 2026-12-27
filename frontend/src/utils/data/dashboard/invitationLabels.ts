@@ -1,5 +1,5 @@
 import type { TInvitationStatus } from '@/schemas/company/invitation/invitation.schemas';
-import type { TBadgeLabel } from '@/types/badge';
+import type { TBadgeLabel } from '@/types/dashboard/badge';
 
 export const INVITATION_LABEL: Record<TInvitationStatus, TBadgeLabel> = {
   pending: { label: 'Vigente', tone: 'active' },

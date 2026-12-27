@@ -27,6 +27,12 @@ export enum NotificationRecipient {
     WORKER = 'worker',
 }
 
+// Filtro de la lista: sin él, todas
+export enum NotificationReadStatus {
+    UNREAD = 'unread',
+    READ = 'read',
+}
+
 export enum NotificationEmailStatus {
     NONE = 'none',
     PENDING = 'pending',

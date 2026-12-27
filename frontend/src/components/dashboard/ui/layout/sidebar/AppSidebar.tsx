@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { TNavGroup, TSidebarCompany } from '@/types/navigation';
+import type { TNavGroup, TSidebarCompany } from '@/types/dashboard/navigation';
 import { cn } from '@/utils/cn';
 import { Logo } from '../Logo';
 import { NavGroup } from './nav/NavGroup';
@@ -21,7 +21,7 @@ export const AppSidebar = ({ collapsed, nav, company, exactUrls, footer }: TAppS
         <div className={cn('mb-4', collapsed ? 'justify-center' : 'px-2')}>
           <Logo variant={collapsed ? 'isotype' : 'lockup'} />
         </div>
-        <nav aria-label="Secciones del panel" className="flex flex-1 flex-col gap-4 overflow-y-auto">
+        <nav aria-label="Secciones del panel" className="scrollbar-thin flex flex-1 flex-col gap-4 overflow-y-auto pr-2">
           {nav.map((group) => (
             <NavGroup key={group.title} {...group} exactUrls={exactUrls} />
           ))}

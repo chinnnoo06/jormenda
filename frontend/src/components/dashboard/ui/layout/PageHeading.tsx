@@ -22,7 +22,7 @@ export const PageHeading = ({ title, description, actions, label, back, leading 
         <div className="flex min-w-0 flex-col gap-2">
           {label && <p className="text-xs font-medium text-brand lg:text-sm">{label}</p>}
           <SectionTitle>{title}</SectionTitle>
-          {description && <SectionDescription>{description}</SectionDescription>}
+          {description && <SectionDescription size="page"><p>{description}</p></SectionDescription>}
         </div>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

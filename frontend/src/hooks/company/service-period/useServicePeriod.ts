@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createServicePeriod, updateServicePeriodNote, voidServicePeriod } from '@/services/company/service-period.service';
 import type { TCreateServicePeriodForm, TUpdateServicePeriodNoteForm, TVoidServicePeriodForm } from '@/schemas/company/service-period/service-period.form.schemas';
-import type { TServicePeriod } from '@/schemas/company/service-period/service-period.schemas';
+import type { TServicePeriodForAdmin } from '@/schemas/company/service-period/service-period.schemas';
 
 type TServicePeriodVariables<TData> = {
-  servicePeriodId: TServicePeriod['id'];
+  servicePeriodId: TServicePeriodForAdmin['id'];
   data: TData;
 };
 
@@ -13,8 +13,9 @@ export const useServicePeriod = ({ companyId }: { companyId: number }) => {
   const queryClient = useQueryClient();
 
   const invalidate = () => {
-    queryClient.invalidateQueries({ queryKey: ['company'] });
+    queryClient.invalidateQueries({ queryKey: ['company', companyId] });
     queryClient.invalidateQueries({ queryKey: ['companies'] });
+    queryClient.invalidateQueries({ queryKey: ['audit-logs', companyId] });
   };
 
   const [errorCreateServicePeriod, setErrorCreateServicePeriod] = useState<string | null>(null);

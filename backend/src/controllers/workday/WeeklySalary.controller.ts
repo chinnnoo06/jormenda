@@ -2,8 +2,10 @@ import type { NextFunction, Response } from "express"
 import { WeeklySalaryService } from "../../services/workday/WeeklySalary.service";
 import { TRequestWithCompany } from "../../types/express/company/company";
 import { TRequestWithTargetWorker } from "../../types/express/user/worker/targetWorker";
-import { TGetWeeklyCloseQueryDto, TUpsertWeeklySalariesDto, TUpsertWeeklySalaryDto, TWeeklySalaryParams } from "../../types/workday/weeklySalary/weeklySalary.dtos";
+import { TGetWeeklyCloseQueryDto, TGetWeeklyCloseWorkersQueryDto, TUpsertWeeklySalariesDto, TUpsertWeeklySalaryDto, TWeeklySalaryParams } from "../../types/workday/weeklySalary/weeklySalary.dtos";
 import { TRequestWithOwner } from "../../types/express/user/owner/owner";
+
+const WEEKLY_CLOSE_PAGE_SIZE = 20
 
 export class WeeklySalaryController {
 
@@ -12,6 +14,18 @@ export class WeeklySalaryController {
     static getWeeklyClose = async (req: TRequestWithCompany<{}, {}, {}, TGetWeeklyCloseQueryDto>, res: Response, next: NextFunction) => {
         try {
             const data = await WeeklySalaryService.getWeeklyClose(req.company, req.query.weekStart || undefined)
+
+            return res.status(200).json(data)
+        } catch (error) {
+            next(error)
+        }
+    }
+
+    static getWeeklyCloseWorkers = async (req: TRequestWithCompany<{}, {}, {}, TGetWeeklyCloseWorkersQueryDto>, res: Response, next: NextFunction) => {
+        const cursor = req.query.cursor !== undefined ? Number(req.query.cursor) : undefined
+
+        try {
+            const data = await WeeklySalaryService.getWeeklyCloseWorkers(req.company, WEEKLY_CLOSE_PAGE_SIZE, cursor, req.query.weekStart || undefined, req.query.salary, req.query.search)
 
             return res.status(200).json(data)
         } catch (error) {

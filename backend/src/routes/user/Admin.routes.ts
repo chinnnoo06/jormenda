@@ -9,12 +9,16 @@ import { validateChangePasswordInput, validateRequestEmailChangeInput } from "..
 import { AdminController } from "../../controllers/user/Admin.controller"
 import { validateCreateServicePeriodInput, validateServicePeriodExists, validateServicePeriodIdParam, validateUpdateServicePeriodNoteInput, validateVoidServicePeriodInput } from "../../middleware/company/servicePeriod"
 import { ServicePeriodController } from "../../controllers/company/ServicePeriod.controller"
-import { validateGetAuditLogsQueryParams } from "../../middleware/auditLog"
+import { validateGetAuditLogsForAdminQueryParams } from "../../middleware/auditLog"
 import { AuditLogController } from "../../controllers/AuditLog.controller"
 
 const router: Router = Router()
 
 router.use(authAdmin)
+
+router.get('/account',
+    AdminController.getAdminProfile
+)
 
 router.patch('/account/email',
     validateRequestEmailChangeInput,
@@ -62,7 +66,7 @@ router.get('/companies/:companyId',
 
 router.get('/companies/:companyId/audit-logs',
     validateCompanyIdParam,
-    validateGetAuditLogsQueryParams,
+    validateGetAuditLogsForAdminQueryParams,
     handleInputErrors,
     validateCompanyExists,
     AuditLogController.getAuditLogsForAdmin

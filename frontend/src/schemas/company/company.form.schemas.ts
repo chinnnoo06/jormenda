@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MEXICO_TIME_ZONES } from '@/utils/data/dashboard/formOptions';
 import { RegisterCompanyFormBaseSchema, refineRfc } from '../auth/auth.form.schemas';
 
 // PATCH /api/company/resubmit: igual que validateResubmitCompanyInput del backend (los mismos campos y mensajes que el registro).
@@ -10,7 +11,19 @@ export const ResubmitCompanyFormSchema = RegisterCompanyFormBaseSchema.pick({
   stateId: true,
 }).superRefine(refineRfc);
 
-export type TResubmitCompanyFormInput = z.input<typeof ResubmitCompanyFormSchema>;
+const TIME_ZONE_VALUES = MEXICO_TIME_ZONES.map((zone) => zone.value) as [string, ...string[]];
+
+// PATCH /api/company: igual que validateUpdateCompanyInput del backend. Los datos legales no se editan aquí.
+export const UpdateCompanyFormSchema = z.object({
+  tradeName: z.string().trim().max(120, 'El nombre comercial no puede pasar de 120 caracteres'),
+  industryId: z.string().min(1, 'El giro es obligatorio').regex(/^[1-9]\d*$/, 'El giro no es válido'),
+  address: z.string().trim().min(1, 'El domicilio es obligatorio').max(250, 'El domicilio no puede pasar de 250 caracteres'),
+  stateId: z.string().min(1, 'El estado es obligatorio').regex(/^[1-9]\d*$/, 'El estado no es válido'),
+  timeZone: z.enum(TIME_ZONE_VALUES, { error: (issue) => (issue.input ? 'La zona horaria no es válida' : 'La zona horaria es obligatoria') }),
+});
+
+export type TUpdateCompanyForm = z.infer<typeof UpdateCompanyFormSchema>;
+
 export type TResubmitCompanyForm = z.infer<typeof ResubmitCompanyFormSchema>;
 
 // Aprobar (PATCH /admin/companies/:companyId/approve): igual que validateApproveCompanyInput del backend.

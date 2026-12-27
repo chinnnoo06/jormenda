@@ -1,4 +1,4 @@
-import type { TNavGroup } from '@/types/navigation';
+import type { TNavGroup } from '@/types/dashboard/navigation';
 import { cn } from '@/utils/cn';
 import { useSidebarCollapsed } from '../sidebarContext';
 import { NavItem } from './NavItem';

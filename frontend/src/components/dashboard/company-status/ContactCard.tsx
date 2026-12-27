@@ -15,7 +15,7 @@ export const ContactCard = ({ title, text }: TContactCardProps) => {
 
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4">
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1">
         <p className="text-xs font-medium text-main lg:text-sm">{title}</p>
         <p className="text-xs leading-relaxed text-secondary lg:text-sm">{text}</p>
       </div>

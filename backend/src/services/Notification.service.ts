@@ -4,11 +4,10 @@ import { ServiceStatus } from "../types/enums/company/company.enums"
 import { CompanyEmail } from "../emails/CompanyEmail"
 import { NotificationRepository } from "../repositories/Notification.repository"
 import { OwnerRepository } from "../repositories/user/owner/Owner.repository"
-import { NotificationEmailStatus, NotificationRecipient, NotificationType } from "../types/enums/notification.enums"
+import { NotificationEmailStatus, NotificationReadStatus, NotificationRecipient, NotificationType } from "../types/enums/notification.enums"
 import { TNotificationCorrection, TNotificationIncident, TNotificationRecipientRef, TNotifyInput, TPendingEmailNotification } from "../types/notification/notification.types"
 import { TServiceStatus } from "../types/company/servicePeriod/servicePeriod.types"
 import { TEmailRecipient } from "../types/email.type"
-import { addDays } from "../utils/date"
 
 
 const OWNER_EMAIL_TYPES = new Set<NotificationType>([
@@ -74,7 +73,7 @@ export class NotificationService {
         }, transaction)
     }
 
-    static async notifyServiceStatus(ownerId: number, companyId: number, service: TServiceStatus, graceDays: number) {
+    static async notifyServiceStatus(ownerId: number, companyId: number, service: TServiceStatus) {
         const type = NOTIFICATION_BY_SERVICE_STATUS[service.status]
         if (!type) return false
 
@@ -83,7 +82,7 @@ export class NotificationService {
             companyId,
             type,
             data: type === NotificationType.SERVICE_GRACE
-                ? { endsOn: service.endsOn, graceEndsOn: addDays(service.endsOn, graceDays) }
+                ? { endsOn: service.endsOn, graceEndsOn: service.graceEndsOn }
                 : { endsOn: service.endsOn },
             eventKey: `${type}:${service.endsOn}`
         })
@@ -193,25 +192,30 @@ export class NotificationService {
 
     // --- Consultas ---
 
-    static async getNotifications(recipient: TNotificationRecipientRef, limit: number, cursor?: number) {
-        const [list, unreadCount] = await Promise.all([
-            NotificationRepository.getNotificationsQuery(recipient, limit + 1, cursor),
-            NotificationRepository.countUnread(recipient)
+    static async getNotifications(recipient: TNotificationRecipientRef, status: NotificationReadStatus | undefined, limit: number, cursor?: number) {
+        const [notificationsList, totalCount] = await Promise.all([
+            NotificationRepository.getNotificationsQuery(recipient, status, limit + 1, cursor),
+            NotificationRepository.countNotifications(recipient, status)
         ])
 
-        const hasMore = list.length > limit
-        const notifications = list.slice(0, limit)
+        const hasMore = notificationsList.length > limit
+
+        const notifications = notificationsList.slice(0, limit)
+
+        const nextCursor: number | null = hasMore ? notifications[notifications.length - 1].id : null
+
+        const mappedNotifications = notifications.map(({ id, ...notification }) => notification)
 
         return {
-            notifications,
+            notifications: mappedNotifications,
             hasMore,
-            nextCursor: hasMore ? notifications[notifications.length - 1].id : null,
-            unreadCount
+            nextCursor,
+            totalCount
         }
     }
 
     static async getUnreadCount(recipient: TNotificationRecipientRef) {
-        return NotificationRepository.countUnread(recipient)
+        return NotificationRepository.countNotifications(recipient, NotificationReadStatus.UNREAD)
     }
 
     // --- Marcar como leídas ---

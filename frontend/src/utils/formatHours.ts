@@ -4,3 +4,6 @@ export const formatHours = (value: number) => {
   const minutes = Math.round((value - hours) * 60);
   return `${hours}:${String(minutes).padStart(2, '0')} h`;
 };
+
+// Minutos a «h:mm» (465 → «7:45»). El backend manda todas las duraciones en minutos.
+export const formatMinutes = (minutes: number) => `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;

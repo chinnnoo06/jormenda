@@ -1,95 +1,83 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import type { TCorrection } from '@/types/correction';
-import { CorrectionChange } from '../../corrections/CorrectionChange';
-import { CORRECTION_KIND, CORRECTION_STATUS } from '@/utils/data/dashboard/correctionLabels';
-import { DataTableColumnHeader } from '../../ui/table/DataTableColumnHeader';
-import { PUNCH_TYPE } from '@/utils/data/dashboard/punchLabels';
-import { HiOutlineCheck, HiOutlineXMark } from 'react-icons/hi2';
-import { ActionButton } from '../../ui/buttons/ActionButton';
-import { Badge } from '../../ui/data-display/Badge';
-import { WorkerIdentity } from '../../workers/WorkerIdentity';
+import type { TCorrection } from '@/schemas/workday/correction/correction.schemas';
+import { CORRECTION_KIND, CORRECTION_SOURCE, CORRECTION_STATUS } from '@/utils/data/dashboard/correctionLabels';
+import { correctionTarget } from '@/utils/correction';
+import { formatDateTime } from '@/utils/formatDate';
+import { getInitials } from '@/utils/initials';
+import { Badge } from '@/components/dashboard/ui/data-display/Badge';
+import { DataTableColumnHeader } from '@/components/dashboard/ui/table/DataTableColumnHeader';
+import { WorkerIdentity } from '@/components/dashboard/owner/workers/WorkerIdentity';
+import { ApproveCorrectionButton } from './approve/ApproveCorrectionButton';
+import { CorrectionTimeChange } from './CorrectionTimeChange';
+import { RejectCorrectionButton } from './reject/RejectCorrectionButton';
 
-type TCorrectionActions = {
-  readOnly: boolean;
-  onApprove: (correction: TCorrection) => void;
-  onReject: (correction: TCorrection) => void;
-};
-
-const filterIn = (row: { getValue: (id: string) => unknown }, id: string, value: string[]) => value.includes(String(row.getValue(id)));
-
-// Columnas de la bandeja de correcciones: trabajador, tipo y marca, hora, motivo, estado y acciones.
-export const getCorrectionsColumns = ({ readOnly, onApprove, onReject }: TCorrectionActions): ColumnDef<TCorrection>[] => [
+// Columnas de la bandeja: quién y cuándo, qué se corrige, la hora, el motivo, el estado y, si está pendiente,
+// aprobar o rechazar (la corrección no tiene página de detalle).
+export const CORRECTIONS_COLUMNS: ColumnDef<TCorrection>[] = [
   {
-    accessorKey: 'workerName',
+    id: 'worker',
+    accessorFn: (correction) => correction.worker.fullName,
     header: ({ column }) => <DataTableColumnHeader column={column} title="Trabajador" />,
     cell: ({ row }) => (
       <WorkerIdentity
-        name={row.original.workerName}
-        initials={row.original.workerInitials}
-        detail={row.original.origin === 'owner' ? `Corrección tuya · ${row.original.sentAt}` : `Solicitud · ${row.original.sentAt}`}
+        name={row.original.worker.fullName}
+        initials={getInitials(row.original.worker.fullName)}
+        detail={`${CORRECTION_SOURCE[row.original.source]} · ${formatDateTime(row.original.createdAt)}`}
+        href={`/empresa/trabajadores/${row.original.worker.publicId}`}
       />
     ),
     enableHiding: false,
+    meta: { title: 'Trabajador', card: 'title' },
   },
   {
     id: 'kind',
-    accessorFn: (correction) => CORRECTION_KIND[correction.kind],
-    header: ({ column }) => <DataTableColumnHeader column={column} title="Tipo" />,
+    header: 'Corrección',
     cell: ({ row }) => (
-      <div>
+      <div className="flex flex-col gap-1">
         <p className="font-medium">{CORRECTION_KIND[row.original.kind]}</p>
-        <p className="text-xs text-muted-foreground">{row.original.kind === 'add-workday' ? 'Jornada' : PUNCH_TYPE[row.original.punchType]} del {row.original.date}</p>
+        <p className="tabular-nums text-secondary">{correctionTarget(row.original)}</p>
       </div>
     ),
-    filterFn: filterIn,
-    meta: { title: 'Tipo' },
+    meta: { title: 'Corrección' },
   },
   {
     id: 'change',
     header: 'Hora',
-    cell: ({ row }) => <CorrectionChange correction={row.original} />,
+    cell: ({ row }) => <CorrectionTimeChange correction={row.original} />,
     meta: { title: 'Hora' },
   },
   {
-    accessorKey: 'reason',
-    header: 'Motivo y nota',
-    cell: ({ row }) => (
-      <div className="min-w-56 whitespace-normal">
-        <p>{row.original.reason}</p>
-        {row.original.note && <p className="text-xs text-muted-foreground">«{row.original.note}»</p>}
-        {row.original.answer && (
-          <p className="mt-1 text-xs text-muted-foreground">
-            <span className="font-medium text-foreground">Respuesta:</span> {row.original.answer}
-          </p>
-        )}
-      </div>
-    ),
-    enableSorting: false,
-    meta: { title: 'Motivo', className: 'max-lg:hidden' },
+    id: 'reason',
+    header: 'Motivo',
+    cell: ({ row }) => {
+      const { reason, note, rejectionReason, responseComment } = row.original;
+      return (
+        <div className="flex min-w-56 flex-col gap-1 whitespace-normal">
+          <p>{reason.name}</p>
+          {note && <p className="text-secondary">«{note}»</p>}
+          {rejectionReason && <p className="text-secondary">Motivo del rechazo: {rejectionReason}</p>}
+          {responseComment && <p className="text-secondary">Comentario del trabajador: «{responseComment}»</p>}
+        </div>
+      );
+    },
+    meta: { title: 'Motivo', card: 'full' },
   },
   {
     id: 'status',
     accessorFn: (correction) => CORRECTION_STATUS[correction.status].label,
     header: ({ column }) => <DataTableColumnHeader column={column} title="Estado" />,
     cell: ({ row }) => <Badge tone={CORRECTION_STATUS[row.original.status].tone}>{CORRECTION_STATUS[row.original.status].label}</Badge>,
-    filterFn: filterIn,
-    meta: { title: 'Estado' },
+    meta: { title: 'Estado', card: 'badge' },
   },
   {
     id: 'actions',
     cell: ({ row }) =>
       row.original.status === 'pending' ? (
         <div className="flex justify-end gap-2">
-          <ActionButton variant="ghost" disabled={readOnly} onClick={() => onReject(row.original)}>
-            <HiOutlineXMark aria-hidden />
-            Rechazar
-          </ActionButton>
-          <ActionButton variant="outline" disabled={readOnly} onClick={() => onApprove(row.original)}>
-            Aprobar
-            <HiOutlineCheck aria-hidden />
-          </ActionButton>
+          <RejectCorrectionButton correction={row.original} />
+          <ApproveCorrectionButton correction={row.original} />
         </div>
       ) : null,
-    meta: { className: 'text-right' },
+    meta: { className: 'text-right', card: 'actions' },
   },
 ];

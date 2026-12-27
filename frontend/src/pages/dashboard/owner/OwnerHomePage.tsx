@@ -1,75 +1,80 @@
-import { ClipboardCheck, Moon, Pause, Play } from 'lucide-react';
+import { HiOutlineArrowRight } from 'react-icons/hi2';
+import { useGetOwnerMe } from '@/hooks/auth/useGetOwnerMe';
+import { useSearch } from '@/hooks/ui/useSearch';
+import { useUrlFilter, type TUrlFilterOption } from '@/hooks/ui/useUrlFilter';
+import { useGetWorkersToday } from '@/hooks/workday/time-record/useGetWorkersToday';
+import { useGetWorkersTodayCounts } from '@/hooks/workday/time-record/useGetWorkersTodayCounts';
+import { useGetWorkersTodayWarnings } from '@/hooks/workday/time-record/useGetWorkersTodayWarnings';
+import { useGetCorrections } from '@/hooks/workday/correction/useGetCorrections';
+import { useGetPendingCorrectionsCount } from '@/hooks/workday/correction/useGetPendingCorrectionsCount';
+import { useGetTeamWeekHours } from '@/hooks/workday/daily-summary/useGetTeamWeekHours';
+import type { TWorkdayState } from '@/schemas/workday/time-record/time-record.response.schemas';
+import { capitalize } from '@/utils/capitalize';
+import { WORKDAY_STATE } from '@/utils/data/dashboard/punchLabels';
+import { formatLocalDateLong, todayIn } from '@/utils/formatDate';
 import { PageContent } from '@/components/dashboard/ui/layout/PageContent';
 import { PageHeading } from '@/components/dashboard/ui/layout/PageHeading';
-import { WarningsLegend } from '@/components/dashboard/legal/WarningsLegend';
-import { PendingRequestsList } from '@/components/dashboard/owner/home/PendingRequestsList';
-import { TeamNowTable } from '@/components/dashboard/owner/home/TeamNowTable';
-import { TeamStatusDonut } from '@/components/dashboard/owner/home/TeamStatusDonut';
-import { TeamWeekChart } from '@/components/dashboard/owner/home/TeamWeekChart';
 import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
-import { Card } from '@/components/dashboard/ui/data-display/Card';
-import { StatCard } from '@/components/dashboard/ui/data-display/StatCard';
 import { DashboardSkeleton } from '@/components/dashboard/ui/skeletons/DashboardSkeleton';
-import { WarningList } from '@/components/dashboard/warnings/WarningList';
-import { useDemoLoading } from '@/hooks/useDemoLoading';
-import { CORRECTIONS } from '@/utils/data/corrections';
-import { TODAY } from '@/utils/data/today';
-import { WARNINGS } from '@/utils/data/warnings';
-import { WORKERS } from '@/utils/data/workers';
-import { FADE_UP, stagger } from '@/utils/motion/variants';
+import { TeamStatCards } from '@/components/dashboard/owner/home/TeamStatCards';
+import { PendingCorrectionsCard } from '@/components/dashboard/owner/home/PendingCorrectionsCard';
+import { TodayWarningsCard } from '@/components/dashboard/owner/home/TodayWarningsCard';
+import { TeamTodayCard } from '@/components/dashboard/owner/home/TeamTodayCard';
+import { TeamWeekCard } from '@/components/dashboard/owner/home/TeamWeekCard';
 
-// /empresa/inicio — panel «ahora», con la estructura del Dashboard de la referencia.
+const STATE_OPTIONS: TUrlFilterOption<TWorkdayState>[] = [
+  { value: 'working', label: WORKDAY_STATE.working.label, param: 'trabajando' },
+  { value: 'on_break', label: WORKDAY_STATE.on_break.label, param: 'en-descanso' },
+  { value: 'none', label: WORKDAY_STATE.none.label, param: 'fuera-de-turno' },
+];
+
+// /empresa/inicio — panel «ahora»: quién trabaja, quién descansa, horas de la semana y de hoy, solicitudes pendientes y avisos.
 export const OwnerHomePage = () => {
-  const loading = useDemoLoading();
-  const active = WORKERS.filter((worker) => worker.status === 'active');
-  const count = (state: string) => active.filter((worker) => worker.now.state === state).length;
-  const pending = CORRECTIONS.filter((correction) => correction.status === 'pending');
+  const { data: session } = useGetOwnerMe();
+  const { searchTerm, debouncedSearch, actions } = useSearch();
+  const { value: state, filter } = useUrlFilter({ id: 'state', title: 'Estado', param: 'estado', options: STATE_OPTIONS });
+
+  const { data: counts } = useGetWorkersTodayCounts();
+  const today = useGetWorkersToday({ search: debouncedSearch, state });
+  const { data: todayWarnings } = useGetWorkersTodayWarnings();
+  const pending = useGetCorrections({ status: 'pending' });
+  // La misma consulta que el contador del menú: no hace otra petición.
+  const { data: pendingCount = 0, isPending: isCountPending } = useGetPendingCorrectionsCount({ enabled: true });
+  const { data: weekHours } = useGetTeamWeekHours();
+
+  const date = session ? capitalize(formatLocalDateLong(todayIn(session.company.timeZone))) : '';
 
   return (
     <>
       <PageHeading
         title="Así va tu gente ahora"
-        description={`${TODAY.long} · ${TODAY.time}. Se actualiza con cada marca.`}
-        actions={<LinkButton href="/empresa/corte-semanal">Ver corte semanal</LinkButton>}
+        description={`${date}. Se actualiza cada minuto.`}
+        actions={
+          <LinkButton href="/empresa/corte-semanal">
+            Ver corte semanal
+            <HiOutlineArrowRight aria-hidden />
+          </LinkButton>
+        }
       />
       <PageContent>
-        {loading ? (
+        {!counts || today.isPending || !todayWarnings || pending.isPending || isCountPending || !weekHours ? (
           <DashboardSkeleton />
         ) : (
           <>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard style={stagger(0)} label="Trabajando" value={count('working')} caption={`de ${active.length} activos`} icon={<Play />} hint="Marcaron entrada y no han salido ni están en descanso." />
-          <StatCard style={stagger(1)} label="En descanso" value={count('on-break')} caption="con descanso abierto" icon={<Pause />} hint="Marcaron inicio de descanso y aún no lo terminan." />
-          <StatCard style={stagger(2)} label="Fuera de turno" value={count('off-shift')} caption="sin jornada abierta" icon={<Moon />} hint="No han marcado hoy o ya marcaron su salida." />
-          <StatCard style={stagger(3)} label="Por aceptar" value={pending.length} caption="solicitudes de corrección" highlight icon={<ClipboardCheck />} hint="Correcciones que tu gente pidió y esperan tu respuesta." />
-        </div>
-
-        <div className="flex flex-col gap-4 lg:flex-row">
-          <Card className="min-w-0 lg:flex-4" title="Horas de la plantilla esta semana" description={`${TODAY.week}. Cambia entre la vista por día y por persona.`}>
-            <TeamWeekChart />
-          </Card>
-          <Card
-            className="min-w-0 lg:flex-3"
-            title="Solicitudes pendientes"
-            description={`Tienes ${pending.length} correcciones por revisar.`}
-            action={<LinkButton href="/empresa/correcciones" variant="outline">Ver todas</LinkButton>}
-          >
-            <PendingRequestsList requests={pending} />
-          </Card>
-        </div>
-
-        <Card className={FADE_UP} title="Tu gente hoy" description="Estado, desde qué hora, horas de hoy contra su límite y avisos." flush>
-          <TeamNowTable workers={active} warnings={WARNINGS} />
-        </Card>
-
-        <div className="flex flex-col gap-4 lg:flex-row">
-          <Card className="min-w-0 lg:flex-3" title="Estado de tu gente" description="Pasa el cursor por la dona o la lista para ver cada grupo.">
-            <TeamStatusDonut working={count('working')} onBreak={count('on-break')} offShift={count('off-shift')} />
-          </Card>
-          <Card className="min-w-0 lg:flex-4" title="Avisos" description="Lo que conviene revisar antes de que se convierta en un problema." footer={<WarningsLegend />} flush>
-            <WarningList warnings={WARNINGS} />
-          </Card>
-        </div>
+            <TeamStatCards counts={counts} pendingCorrections={pendingCount} />
+            <TeamTodayCard
+              workers={today.workers}
+              search={{ value: searchTerm, onChange: actions.setSearchTerm, placeholder: 'Buscar por nombre, usuario o número…' }}
+              filter={filter}
+              pagination={{ hasMore: today.hasNextPage, loadingMore: today.isFetchingNextPage, onLoadMore: () => today.fetchNextPage(), totalCount: today.totalCount }}
+              refreshing={today.isPlaceholderData}
+              filtered={Boolean(debouncedSearch || state)}
+            />
+            <div className="flex flex-col gap-4 lg:flex-row">
+              <PendingCorrectionsCard corrections={pending.corrections} totalCount={pendingCount} />
+              <TodayWarningsCard warnings={todayWarnings.warnings} />
+            </div>
+            <TeamWeekCard data={weekHours} />
           </>
         )}
       </PageContent>

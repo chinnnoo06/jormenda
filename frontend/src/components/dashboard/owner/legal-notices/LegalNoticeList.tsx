@@ -1,22 +1,17 @@
-import { Scale } from 'lucide-react';
+import { HiOutlineScale } from 'react-icons/hi2';
+import type { TLegalWarning } from '@/schemas/legal/warning/warning.schemas';
 import { Badge } from '../../ui/data-display/Badge';
 
-type TLegalNoticeListProps = {
-  items: { title: string; text: string; source: string }[];
-};
-
-// Catálogo de avisos legales con su fuente (filas como las listas de la referencia).
-export const LegalNoticeList = ({ items }: TLegalNoticeListProps) => (
-  <ul className="divide-y">
-    {items.map((item) => (
-      <li key={item.title} className="flex gap-4 px-6 py-4">
-        <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg border bg-muted text-muted-foreground">
-          <Scale className="size-4" aria-hidden />
+export const LegalNoticeList = ({ warnings }: { warnings: TLegalWarning[] }) => (
+  <ul className="divide-y divide-line">
+    {warnings.map((warning) => (
+      <li key={warning.key} className="flex gap-4 px-4 py-4 lg:px-6">
+        <span className="grid size-8 shrink-0 place-items-center rounded-xl border border-line bg-surface text-secondary lg:size-10">
+          <HiOutlineScale className="size-4 lg:size-4.5" aria-hidden />
         </span>
-        <div className="min-w-0 space-y-1">
-          <p className="text-sm leading-none font-medium">{item.title}</p>
-          <p className="text-sm text-muted-foreground">{item.text}</p>
-          <Badge tone="muted" className="mt-2 h-auto font-normal whitespace-normal">{item.source}</Badge>
+        <div className="flex min-w-0 flex-col gap-2">
+          <p className="text-xs lg:text-sm">{warning.description}</p>
+          <Badge tone="muted" className="h-auto py-2 whitespace-normal">{warning.legalSource}</Badge>
         </div>
       </li>
     ))}

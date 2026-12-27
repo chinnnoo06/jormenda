@@ -1,72 +1,99 @@
-import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import type { ElementType, ReactNode } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { HiOutlineArrowLeft, HiOutlineArrowPath, HiOutlineArrowRight } from 'react-icons/hi2';
 import { Logo } from '@/components/dashboard/ui/layout/Logo';
-import { HiOutlineArrowLeft, HiOutlineArrowRight } from 'react-icons/hi2';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
+import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
+import { SectionTitle } from '@/components/dashboard/ui/typography/SectionTitle';
+import { SectionDescription } from '@/components/dashboard/ui/typography/SectionDescription';
+import { FOCUS_RING } from '@/components/dashboard/ui/styles';
 import { cn } from '@/utils/cn';
-import { FADE_UP } from '@/utils/motion/variants';
 
 type TErrorScreenProps = {
   code: string;
   title: string;
-  /** Qué pasó y qué puede hacer la persona. */
-  children: ReactNode;
-  /** Acción principal (por defecto, ir a iniciar sesión). */
-  primary?: { label: string; href: string };
-  /** Pasos concretos de «qué hacer». */
-  steps?: string[];
-  /** Icono del caso (candado, reloj…). */
-  icon?: ReactNode;
-  /** Sin «Regresar» (p. ej. mantenimiento). */
-  hideBack?: boolean;
+  /** Una frase en línea: va dentro de un <p>. */
+  description: ReactNode;
+  icon: ElementType;
+  steps: string[];
+  /** «Intentar de nuevo» (recarga) en lugar de «Regresar». */
+  retry?: boolean;
   /** Dentro de un panel (sin logo ni pantalla completa). */
   embedded?: boolean;
 };
 
-// Pantalla de error (404 y 500) con la estructura de la referencia y la identidad de Jormenda.
-export const ErrorScreen = ({ code, title, children, primary = { label: 'Ir a iniciar sesión', href: '/iniciar-sesion' }, hideBack = false, embedded = false, steps, icon }: TErrorScreenProps) => {
-  const navigate = useNavigate();
+const PANEL_HOMES = ['/empresa', '/trabajador', '/admin'];
 
-  return (
-    <div className={cn('flex flex-col items-center justify-center gap-2 px-4 text-center', embedded ? 'py-20' : 'min-h-svh bg-background', FADE_UP)}>
-      {!embedded && (
-        <div className="absolute top-6 left-6">
-          <Logo />
-        </div>
-      )}
+// El inicio del panel en el que estaba (su layout manda al login si no hay sesión); fuera de los paneles, la landing.
+const getHomeHref = (pathname: string) => PANEL_HOMES.find((home) => pathname === home || pathname.startsWith(`${home}/`)) ?? '/';
+
+export const ErrorScreen = ({ code, title, description, icon: Icon, steps, retry = false, embedded = false }: TErrorScreenProps) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const homeHref = getHomeHref(location.pathname);
+  // Sin historial (enlace abierto directo), «Regresar» no tendría a dónde ir.
+  const canGoBack = location.key !== 'default';
+
+  const content = (
+    <div className="flex w-full max-w-md flex-col items-center gap-6 text-center">
       <div className="relative">
-        <p className="cifra text-[7rem] leading-tight font-bold text-primary select-none">{code}</p>
-        {icon && (
-          <span className="absolute -right-4 top-4 grid size-10 animate-bounce place-items-center rounded-full border bg-card text-muted-foreground shadow-sm [animation-duration:2.4s] motion-reduce:animate-none [&_svg]:size-5" aria-hidden>
-            {icon}
-          </span>
-        )}
+        <p className="text-7xl leading-none font-bold text-brand tabular-nums select-none lg:text-8xl">{code}</p>
+        <span className="absolute -top-2 -right-6 grid size-10 place-items-center rounded-full border border-line bg-card text-secondary lg:size-12" aria-hidden>
+          <Icon className="size-5 lg:size-6" />
+        </span>
       </div>
-      <h1 className="text-xl font-semibold">{title}</h1>
-      <div className="max-w-md text-muted-foreground">{children}</div>
-      {steps && (
-        <ol className="mt-4 w-full max-w-sm space-y-2 rounded-lg border bg-card p-4 text-left text-sm shadow-xs">
-          <li className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Qué puedes hacer</li>
+
+      <div className="flex flex-col gap-2">
+        <SectionTitle>{title}</SectionTitle>
+        <SectionDescription size="page">
+          <p>{description}</p>
+        </SectionDescription>
+      </div>
+
+      <div className="flex w-full flex-col gap-2 rounded-xl border border-line bg-card p-4 text-left text-xs lg:text-sm">
+        <p className="font-medium text-secondary">Qué puedes hacer</p>
+        <ol className="flex flex-col gap-2">
           {steps.map((step, index) => (
-            <li key={step} className="flex gap-3">
-              <span className="cifra grid size-5 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">{index + 1}</span>
+            <li key={step} className="flex items-center gap-2">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface font-medium tabular-nums">{index + 1}</span>
               <span>{step}</span>
             </li>
           ))}
         </ol>
-      )}
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
-        {!hideBack && (
-          <ActionButton variant="outline" onClick={() => navigate(-1)}>
-            <HiOutlineArrowLeft aria-hidden />
-            Regresar
-          </ActionButton>
-        )}
-        <ActionButton onClick={() => navigate(primary.href)}>
-          {primary.label}
-          <HiOutlineArrowRight aria-hidden />
-        </ActionButton>
       </div>
+
+      <div className="flex w-full flex-col-reverse gap-2 small:flex-row small:justify-center">
+        {retry ? (
+          <ActionButton variant="outline" width="responsive" onClick={() => window.location.reload()}>
+            <HiOutlineArrowPath aria-hidden />
+            Intentar de nuevo
+          </ActionButton>
+        ) : (
+          canGoBack && (
+            <ActionButton variant="outline" width="responsive" onClick={() => navigate(-1)}>
+              <HiOutlineArrowLeft aria-hidden />
+              Regresar
+            </ActionButton>
+          )
+        )}
+        <LinkButton href={homeHref} width="responsive">
+          Ir al inicio
+          <HiOutlineArrowRight aria-hidden />
+        </LinkButton>
+      </div>
+    </div>
+  );
+
+  if (embedded) return <div className="flex flex-1 items-center justify-center">{content}</div>;
+
+  return (
+    <div className="flex min-h-svh flex-col bg-page px-4 text-main lg:px-8">
+      <header className="py-4">
+        <Link to={homeHref} className={cn('flex w-fit rounded-xl', FOCUS_RING)} aria-label="Ir al inicio">
+          <Logo />
+        </Link>
+      </header>
+      <main className="flex flex-1 items-center justify-center py-8">{content}</main>
     </div>
   );
 };

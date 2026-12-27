@@ -1,4 +1,4 @@
-import { Table, Column, Model, DataType, AllowNull, Default, Unique, Index, ForeignKey, BelongsTo, HasMany, HasOne, IsIn } from 'sequelize-typescript'
+import { Table, Column, Model, DataType, AllowNull, Default, Index, ForeignKey, BelongsTo, HasMany, HasOne, IsIn } from 'sequelize-typescript'
 import type { InferAttributes, InferCreationAttributes, CreationOptional, NonAttribute } from "sequelize"
 import Industry from '../catalog/Industry'
 import State from '../catalog/State'
@@ -40,8 +40,9 @@ class Company extends Model<InferAttributes<Company>, InferCreationAttributes<Co
     })
     declare tradeName: CreationOptional<string | null>
 
+    // No es único: una cuenta es un centro de trabajo, y un patrón con varias sucursales tiene una cuenta por cada una.
     @AllowNull(false)
-    @Unique
+    @Index
     @Column({
         type: DataType.STRING(13)
     })

@@ -4,8 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 @custom-variant hover (&:hover);
 
-/* Fira Sans: tipografía del manual de identidad de Jormenda. No tiene versión variable: un archivo por peso
-   (400, 500, 600 y 700, los que usa la app). Subconjunto latin (incluye á, é, ñ, ü, ¿ y ¡). Licencia OFL en Fira-Sans-OFL.txt. */
+/* Fira Sans (manual de identidad): un archivo por peso, subconjunto latin. Licencia OFL en Fira-Sans-OFL.txt. */
 @font-face {
   font-family: "Fira Sans";
   font-style: normal;
@@ -39,12 +38,9 @@
 }
 
 /*
- * Paleta del manual de identidad de Jormenda (los HEX del modo claro son los del manual y no cambian):
- *   Rojo Sello #C4202B · Rojo oscuro #9E1822 · Tinta #211A1C · Papel #FBF9F6 · Hueso #F1ECE6
- *   Plomo #6A6360 · Borde #DDD5CC · Vigente #1E7A4C · Aviso #A35A00.
- * Cada token lleva su valor claro y oscuro con light-dark(): el navegador elige según el color-scheme de <html>
- * (lo pone el ThemeProvider). En los componentes se usa una sola clase (text-main, bg-page…), sin dark:.
- * Los nombres dicen para qué es el color, no qué color es. El rojo nunca significa error: los errores van en warning.
+ * Paleta del manual de identidad (los HEX del modo claro son los del manual). Única excepción: el warning claro es
+ * #B86E00 (el Aviso del manual, #A35A00, se veía café). Cada token lleva su valor claro y oscuro con light-dark():
+ * en los componentes va una sola clase, sin dark:. El rojo nunca significa error: los errores van en warning.
  */
 @theme {
   --breakpoint-small: 400px;
@@ -55,48 +51,21 @@
   --color-main: light-dark(#211a1c, #f1ece6); /*texto principal*/
   --color-secondary: light-dark(#6a6360, #a89f9b); /*texto secundario, iconos, contorno de foco*/
   --color-page: light-dark(#fbf9f6, #171213); /*Papel: fondo de la app, la barra lateral y las pantallas de acceso*/
-  --color-card: light-dark(#ffffff, #1e1819); /*Blanco (manual: «y #FFFFFF en tarjetas»): recuadro del contenido, tarjetas, modales, menús y campos*/
+  --color-card: light-dark(#ffffff, #1e1819); /*Blanco: recuadro del contenido, tarjetas, modales, menús y campos*/
   --color-surface: light-dark(#f1ece6, #2a2324); /*Hueso: hover, activo, elegido y bloques destacados*/
   --color-line: light-dark(#ddd5cc, #3a3133); /*bordes y separadores*/
   --color-success: light-dark(#1e7a4c, #46a877); /*estado activo o correcto ("trabajando")*/
-  --color-warning: light-dark(#a35a00, #d99434); /*alertas, avisos, errores, "a revisar"*/
+  --color-warning: light-dark(#b86e00, #d99434); /*alertas, avisos, errores, "a revisar"*/
+
+  /* Gráficas, en orden fijo: rampa de rojos de lo más tenue a lo más intenso (en oscuro se invierte) y descanso
+     trabajado en azul (el verde se confunde con los rojos con daltonismo). Validadas con la skill dataviz. */
+  --color-chart-1: light-dark(#e9999e, #8f2a32); /*ordinarias*/
+  --color-chart-2: light-dark(#d8606a, #c4202b); /*extra dobles*/
+  --color-chart-3: light-dark(#c4202b, #ea7880); /*extra triples*/
+  --color-chart-4: light-dark(#3a78c2, #5b93d6); /*descanso trabajado*/
 
   --font-sans: "Fira Sans", "Segoe UI", Arial, sans-serif;
 
-  /* Nombres de shadcn/ui: comentados mientras se revisan (los componentes que los usan quedan sin color).
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--foreground);
-  --color-primary: var(--red-stamp);
-  --color-primary-foreground: #ffffff;
-  --color-secondary: var(--bone);
-  --color-secondary-foreground: var(--ink);
-  --color-muted: var(--bone);
-  --color-muted-foreground: var(--lead);
-  --color-accent: var(--bone);
-  --color-accent-foreground: var(--ink);
-  --color-destructive: var(--alert);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--red-stamp);
-  --color-chart-base: var(--chart-base);
-  --color-chart-cursor: var(--chart-cursor);
-  --color-chart-2: var(--ink);
-  --color-chart-3: var(--alert);
-  --color-chart-4: var(--active);
-  --color-chart-5: var(--lead);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--ink);
-  --color-sidebar-primary: var(--ink);
-  --color-sidebar-primary-foreground: var(--paper);
-  --color-sidebar-accent: var(--bone);
-  --color-sidebar-accent-foreground: var(--ink);
-  --color-sidebar-border: var(--line);
-  --color-sidebar-ring: var(--ring);
-  */
 }
 
 /* Decide qué valor toma light-dark(). Va en el CSS (no solo en el style que pone el ThemeProvider) porque,
@@ -108,17 +77,10 @@ html.dark {
   color-scheme: dark;
 }
 
-/* Horas y cifras: siempre tabulares (manual). */
-@utility cifra {
-  font-variant-numeric: tabular-nums;
-}
-
-@utility no-scrollbar {
-  &::-webkit-scrollbar {
-    display: none;
-  }
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+/* Barra de scroll delgada con el color de los bordes: todo contenedor con scroll del dashboard (no la de la página). */
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line) transparent;
 }
 
 /* sonner: el tamaño del texto con las dos medidas de siempre (sus colores van en ToastNotification). El selector lleva

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { AuthHeading } from '@/components/dashboard/auth/AuthHeading';
 import { AuthResult } from '@/components/dashboard/auth/AuthResult';
 import { BackLink } from '@/components/dashboard/ui/navigation/BackLink';
-import { ForgotPasswordForm } from '@/components/dashboard/auth/forgot-password/ForgotPasswordForm';
+import { OwnerForgotPasswordForm } from '@/components/dashboard/auth/forgot-password/OwnerForgotPasswordForm';
 import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
 
 export const ForgotPasswordPage = () => {
@@ -20,10 +20,8 @@ export const ForgotPasswordPage = () => {
 
   return (
     <>
-      <AuthHeading title="Recupera tu contraseña" before={<BackLink href="/iniciar-sesion">Volver a iniciar sesión</BackLink>}>
-        Escribe tu correo y te mandamos un enlace para crear una nueva. Es válido por 1 hora.
-      </AuthHeading>
-      <ForgotPasswordForm account="owner" onSuccess={() => setSent(true)} />
+      <AuthHeading title="Recupera tu contraseña" before={<BackLink href="/iniciar-sesion">Volver a iniciar sesión</BackLink>} description="Escribe tu correo y te mandamos un enlace para crear una nueva. Es válido por 1 hora." />
+      <OwnerForgotPasswordForm onSuccess={() => setSent(true)} />
       <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 text-xs leading-relaxed lg:text-sm">
         <p className="font-medium text-main">¿Eres trabajador?</p>
         <p className="text-secondary">Pídele un enlace nuevo a tu patrón. Desde ahí defines otra contraseña.</p>

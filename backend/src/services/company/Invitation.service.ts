@@ -25,16 +25,16 @@ export class InvitationService {
             InvitationRepository.countInvitations(now, status, search)
         ])
 
-        const hasMore = invitationsList.length > limit;
+        const hasMore = invitationsList.length > limit
 
-        const slicedInvitations = invitationsList.slice(0, limit);
+        const invitations = invitationsList.slice(0, limit)
 
-        const nextCursor: number | null = hasMore ? slicedInvitations[slicedInvitations.length - 1].id : null
+        const nextCursor: number | null = hasMore ? invitations[invitations.length - 1].id : null
 
-        const mappedInvitations = slicedInvitations.map((invitation) => ({
+        const mappedInvitations = invitations.map(invitation => ({
             ...invitation,
             status: resolveStatus(invitation, now)
-        }));
+        }))
 
         return {
             invitations: mappedInvitations,

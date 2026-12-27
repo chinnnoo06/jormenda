@@ -16,7 +16,7 @@ export class NotificationController {
         const cursor = req.query.cursor !== undefined ? Number(req.query.cursor) : undefined
 
         try {
-            const data = await NotificationService.getNotifications({ recipientType: NotificationRecipient.OWNER, recipientId: req.owner.id }, NOTIFICATIONS_PAGE_SIZE, cursor)
+            const data = await NotificationService.getNotifications({ recipientType: NotificationRecipient.OWNER, recipientId: req.owner.id }, req.query.status, NOTIFICATIONS_PAGE_SIZE, cursor)
 
             return res.status(200).json(data);
         } catch (error) {
@@ -60,7 +60,7 @@ export class NotificationController {
         const cursor = req.query.cursor !== undefined ? Number(req.query.cursor) : undefined
 
         try {
-            const data = await NotificationService.getNotifications({ recipientType: NotificationRecipient.WORKER, recipientId: req.worker.id }, NOTIFICATIONS_PAGE_SIZE, cursor)
+            const data = await NotificationService.getNotifications({ recipientType: NotificationRecipient.WORKER, recipientId: req.worker.id }, req.query.status, NOTIFICATIONS_PAGE_SIZE, cursor)
 
             return res.status(200).json(data);
         } catch (error) {

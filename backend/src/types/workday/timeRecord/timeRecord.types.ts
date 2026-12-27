@@ -1,6 +1,6 @@
-import { TimeRecordOrigin, TimeRecordStatus, TimeRecordType } from "../../enums/workday/timeRecord.enums"
+import { TimeRecordOrigin, TimeRecordStatus, TimeRecordType, WorkdayState } from "../../enums/workday/timeRecord.enums"
 
-export type TWorkdayState = 'none' | 'working' | 'on_break'
+export type TWorkdayState = `${WorkdayState}`
 
 export type TSequenceChange = {
     recordId: string | null

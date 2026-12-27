@@ -1,15 +1,25 @@
 import { SuccessResponseSchema } from '@/schemas/common/common.response.schemas';
+import { AdminProfileSchema, type TAdminProfile } from '@/schemas/user/admin/admin.schemas';
 import {
-  ChangeAdminPasswordFormSchema,
-  RequestAdminEmailChangeFormSchema,
-  type TChangeAdminPasswordForm,
-  type TRequestAdminEmailChangeForm,
-} from '@/schemas/user/admin/admin.form.schemas';
-import type { TActionState } from '@/types/common';
+  ChangePasswordFormSchema,
+  RequestEmailChangeFormSchema,
+  type TChangePasswordForm,
+  type TRequestEmailChangeForm,
+} from '@/schemas/user/user.form.schemas';
+import type { TActionState } from '@/types/dashboard/common';
 import { api, isAccountStateError, isNoSessionError, parseApiError } from '../../api';
 
-export const requestAdminEmailChange = async (data: TRequestAdminEmailChangeForm): Promise<TActionState> => {
-  const parsed = RequestAdminEmailChangeFormSchema.safeParse(data);
+export const getAdminProfile = async (): Promise<TAdminProfile> => {
+  const { data } = await api.get('/admin/account');
+
+  const result = AdminProfileSchema.safeParse(data);
+  if (!result.success) throw new Error('Respuesta inesperada de GET /admin/account');
+
+  return result.data;
+};
+
+export const requestAdminEmailChange = async (data: TRequestEmailChangeForm): Promise<TActionState> => {
+  const parsed = RequestEmailChangeFormSchema.safeParse(data);
 
   if (!parsed.success) {
     return { error: 'Datos inválidos', success: '' };
@@ -29,8 +39,8 @@ export const requestAdminEmailChange = async (data: TRequestAdminEmailChangeForm
   }
 };
 
-export const changeAdminPassword = async (data: TChangeAdminPasswordForm): Promise<TActionState> => {
-  const parsed = ChangeAdminPasswordFormSchema.safeParse(data);
+export const changeAdminPassword = async (data: TChangePasswordForm): Promise<TActionState> => {
+  const parsed = ChangePasswordFormSchema.safeParse(data);
 
   if (!parsed.success) {
     return { error: 'Datos inválidos', success: '' };

@@ -7,5 +7,5 @@ type TTableHeaderCellProps = ComponentProps<'th'> & {
 };
 
 export const TableHeaderCell = ({ align = 'left', className, ...props }: TTableHeaderCellProps) => (
-  <th className={cn('py-4 align-middle font-medium whitespace-nowrap text-secondary', TABLE_CELL_PADDING, TABLE_ALIGN[align], className)} {...props} />
+  <th className={cn('py-2 align-middle font-medium whitespace-nowrap text-secondary', TABLE_CELL_PADDING, TABLE_ALIGN[align], className)} {...props} />
 );

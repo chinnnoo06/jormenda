@@ -1,17 +1,13 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { HiOutlineChevronRight } from 'react-icons/hi2';
-import type { TNavSubgroup } from '@/types/navigation';
+import type { TNavSubgroup } from '@/types/dashboard/navigation';
 import { cn } from '@/utils/cn';
 import { useSidebarCollapsed } from '../sidebarContext';
 import { SIDEBAR_ITEM, SIDEBAR_ITEM_ACTIVE } from '../styles';
 import { NavSubgroupDropdown } from './NavSubgroupDropdown';
 
-type TNavSubgroupProps = {
-  item: TNavSubgroup;
-};
-
-export const NavSubgroup = ({ item }: TNavSubgroupProps) => {
+export const NavSubgroup = ({ item }: { item: TNavSubgroup }) => {
   const { pathname } = useLocation();
   const collapsed = useSidebarCollapsed();
   const [open, setOpen] = useState(() => item.items.some((sub) => sub.url === pathname));

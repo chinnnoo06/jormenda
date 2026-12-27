@@ -29,14 +29,14 @@ export class WarningDetectionService {
         const { day, nowMinute, rules, workdayTypes } = input
 
         if (!day.isOpen) {
-            return { limit: day.maxDailyMinutes, minutesLeft: Math.max(0, day.maxDailyMinutes - day.workedMinutes) }
+            return { kind: day.workdayKind, limit: day.maxDailyMinutes, minutesLeft: Math.max(0, day.maxDailyMinutes - day.workedMinutes) }
         }
 
-        const limitFor = (nightMinutes: number) => {
-            const kind = nightMinutes === 0
-                ? WorkdayKind.DAY
-                : nightMinutes < rules.nightWorkdayMinMinutes ? WorkdayKind.MIXED : WorkdayKind.NIGHT
+        const kindFor = (nightMinutes: number) => nightMinutes === 0
+            ? WorkdayKind.DAY
+            : nightMinutes < rules.nightWorkdayMinMinutes ? WorkdayKind.MIXED : WorkdayKind.NIGHT
 
+        const limitFor = (kind: WorkdayKind) => {
             const typeLimit = workdayTypes[kind].maxDailyMinutes
             return day.age < rules.minorReducedDayMaxAge ? Math.min(typeLimit, rules.minorReducedDailyMaxMinutes) : typeLimit
         }
@@ -46,14 +46,16 @@ export class WarningDetectionService {
         let night = day.nightMinutes
 
         for (let step = 0; step <= DAY_MINUTES; step++) {
-            const limit = limitFor(night)
-            if (worked >= limit) return { limit, minutesLeft: step }
+            const kind = kindFor(night)
+            const limit = limitFor(kind)
+            if (worked >= limit) return { kind, limit, minutesLeft: step }
 
             if (WarningDetectionService.isInBand((start + step) % DAY_MINUTES, rules.nightStartMinute, rules.nightEndMinute)) night++
             worked++
         }
 
-        return { limit: limitFor(night), minutesLeft: DAY_MINUTES }
+        const kind = kindFor(night)
+        return { kind, limit: limitFor(kind), minutesLeft: DAY_MINUTES }
     }
 
     static detectLiveDay(input: TDetectLiveDayInput): TWarningHit[] {
@@ -130,8 +132,9 @@ export class WarningDetectionService {
 
                 // Tolerancia (umbral del aviso): unos minutos menos no lo disparan
                 const tolerance = thresholds[WarningKey.INCOMPLETE_DAY] ?? 0
-                if (!day.isOpen && !day.needsReview && maxDaily != null && day.workedMinutes < maxDaily - tolerance) {
-                    push(WarningKey.INCOMPLETE_DAY, { worked, limit: formatDuration(maxDaily) })
+                const expected = maxDaily != null ? maxDaily - (day.dailyReductionMinutes ?? 0) : null
+                if (!day.isOpen && !day.needsReview && expected != null && day.workedMinutes < expected - tolerance) {
+                    push(WarningKey.INCOMPLETE_DAY, { worked, limit: formatDuration(expected) })
                 }
             }
 
@@ -258,7 +261,7 @@ export class WarningDetectionService {
             if (condition.modality === LactationModality.REDUCED_HOUR && day.maxDailyMinutes != null) {
                 const reducedLimit = day.maxDailyMinutes - rules.lactationDailyReductionMinutes
 
-                if (day.workedMinutes > reducedLimit) {
+                if (day.workedMinutes > reducedLimit + (thresholds[WarningKey.LACTATION_REDUCED_HOUR] ?? 0)) {
                     push(WarningKey.LACTATION_REDUCED_HOUR, { worked: formatDuration(day.workedMinutes), limit: formatDuration(reducedLimit) })
                 }
             }

@@ -7,6 +7,16 @@ import { AccountType } from "../../types/enums/user/user.enums";
 
 export class AdminController {
 
+    static getAdminProfile = async (req: TRequestWithAdmin, res: Response, next: NextFunction) => {
+        try {
+            const data = await AdminService.getAdminProfile(req.admin.id)
+
+            return res.status(200).json(data);
+        } catch (error) {
+            next(error)
+        }
+    }
+
     static requestAdminEmailChange = async (req: TRequestWithAdmin<{}, {}, TRequestEmailChangeDto>, res: Response, next: NextFunction) => {
         try {
             await AdminService.requestAdminEmailChange(req.admin.id, req.body)

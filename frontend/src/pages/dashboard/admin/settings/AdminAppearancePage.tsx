@@ -1,4 +1,4 @@
-import { ADMIN_SETTINGS_DESCRIPTION, ADMIN_SETTINGS_NAV, ADMIN_SETTINGS_TITLE } from '@/components/dashboard/admin/adminSettingsNav';
+import { ADMIN_SETTINGS_DESCRIPTION, ADMIN_SETTINGS_NAV, ADMIN_SETTINGS_TITLE } from '@/utils/data/dashboard/navigation';
 import { Card } from '@/components/dashboard/ui/data-display/Card';
 import { SettingsLayout } from '@/components/dashboard/settings/SettingsLayout';
 import { AppearanceForm } from '@/components/dashboard/settings/forms/AppearanceForm';

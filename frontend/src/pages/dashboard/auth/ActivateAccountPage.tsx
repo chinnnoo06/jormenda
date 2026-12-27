@@ -47,7 +47,7 @@ export const ActivateAccountPage = () => {
 
   return (
     <>
-      <AuthHeading title={`Hola, ${firstName}`} before={<InvitedBy initials={getInitials(data.companyName)} company={data.companyName} text="te invitó" />}>Crea tu contraseña para empezar a registrar tu jornada desde el celular.</AuthHeading>
+      <AuthHeading title={`Hola, ${firstName}`} before={<InvitedBy initials={getInitials(data.companyName)} company={data.companyName} text="te invitó" />} description="Crea tu contraseña para empezar a registrar tu jornada desde el celular." />
       <ActivateAccountForm token={token} username={data.username} onSuccess={() => setDone(true)} />
     </>
   );

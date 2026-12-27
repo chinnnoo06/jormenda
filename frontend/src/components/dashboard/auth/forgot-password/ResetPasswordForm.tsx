@@ -1,11 +1,8 @@
+import type { FormEventHandler } from 'react';
+import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { HiOutlineCheck } from 'react-icons/hi2';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
-import { toast } from 'sonner';
-import { ResetPasswordFormSchema, type TResetPasswordForm } from '@/schemas/auth/auth.form.schemas';
-import { resetAdminPassword, resetOwnerPassword } from '@/services/auth/auth.service';
-import { PASSWORD_HELP } from '@/utils/data/catalogs';
+import type { TResetPasswordForm } from '@/schemas/auth/auth.form.schemas';
+import { PASSWORD_HELP } from '@/utils/data/dashboard/formOptions';
 import { ActionButton } from '../../ui/buttons/ActionButton';
 import { FormSection } from '../../ui/form/FormSection';
 import { HelpText } from '../../ui/form/HelpText';
@@ -13,38 +10,17 @@ import { Label } from '../../ui/form/Label';
 import { PasswordInput } from '../../ui/form/PasswordInput';
 import { SpanError } from '../../ui/form/SpanError';
 
-const RESET_PASSWORD = {
-  owner: resetOwnerPassword,
-  admin: resetAdminPassword,
-} as const;
-
 type TResetPasswordFormProps = {
-  account: keyof typeof RESET_PASSWORD;
-  token: string;
-  onSuccess: () => void;
+  register: UseFormRegister<TResetPasswordForm>;
+  errors: FieldErrors<TResetPasswordForm>;
+  onSubmit: FormEventHandler<HTMLFormElement>;
+  loading: boolean;
 };
 
-export const ResetPasswordForm = ({ account, token, onSuccess }: TResetPasswordFormProps) => {
-  const { register, handleSubmit, formState: { errors } } = useForm<TResetPasswordForm>({
-    resolver: zodResolver(ResetPasswordFormSchema),
-  });
-
-  const { mutate, isPending } = useMutation({
-    mutationFn: (password: string) => RESET_PASSWORD[account](token, password),
-    onSuccess: (state) => {
-      if (state.error) {
-        toast.error(state.error, { id: 'reset-password' });
-        return;
-      }
-      onSuccess();
-    },
-  });
-
-
-  const onSubmit = (data: TResetPasswordForm) => mutate(data.password);
-
+// Campos de «restablecer contraseña» (dueño y admin). La petición y los avisos los pone el componente de cada cuenta.
+export const ResetPasswordForm = ({ register, errors, onSubmit, loading }: TResetPasswordFormProps) => {
   return (
-    <form className="flex w-full flex-col gap-4" noValidate onSubmit={handleSubmit(onSubmit)}>
+    <form className="flex w-full flex-col gap-6" noValidate onSubmit={onSubmit}>
       <FormSection>
         <div className="flex flex-col gap-2">
           <Label htmlFor="password">Contraseña nueva</Label>
@@ -71,8 +47,8 @@ export const ResetPasswordForm = ({ account, token, onSuccess }: TResetPasswordF
         </div>
       </FormSection>
 
-      <ActionButton type="submit" width="full" loading={isPending}>
-        {isPending ? 'Guardando…' : 'Guardar contraseña'}
+      <ActionButton type="submit" width="full" loading={loading}>
+        {loading ? 'Guardando…' : 'Guardar contraseña'}
         <HiOutlineCheck aria-hidden />
       </ActionButton>
     </form>

@@ -27,9 +27,9 @@ export const Card = ({ title, description, action, footer, children, flush = fal
       <div className={cn('flex flex-col gap-4', (hasHeader || !flush) && PADDING_TOP, !flush && PADDING_BOTTOM)}>
         {hasHeader && (
           <header className={cn('flex flex-wrap items-start justify-between gap-x-4 gap-y-2', PADDING_X)}>
-            <div className="flex min-w-0 flex-col gap-2">
+            <div className="flex min-w-0 flex-col gap-1">
               {title && <SectionTitle as="h2" size="card">{title}</SectionTitle>}
-              {description && <SectionDescription>{description}</SectionDescription>}
+              {description && <SectionDescription><p>{description}</p></SectionDescription>}
             </div>
             {action}
           </header>

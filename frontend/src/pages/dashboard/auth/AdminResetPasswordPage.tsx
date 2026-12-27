@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { AuthHeading } from '@/components/dashboard/auth/AuthHeading';
 import { AuthResult } from '@/components/dashboard/auth/AuthResult';
-import { ResetPasswordForm } from '@/components/dashboard/auth/forgot-password/ResetPasswordForm';
+import { AdminResetPasswordForm } from '@/components/dashboard/auth/forgot-password/AdminResetPasswordForm';
 import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
 import { Spinner } from '@/components/dashboard/ui/feedback/Spinner';
 import { useCheckResetPasswordToken } from '@/hooks/auth/useCheckResetPasswordToken';
@@ -35,8 +35,8 @@ export const AdminResetPasswordPage = () => {
 
   return (
     <>
-      <AuthHeading title="Crea una contraseña nueva">Elige una que no uses en otros sitios.</AuthHeading>
-      <ResetPasswordForm account="admin" token={token} onSuccess={() => setDone(true)} />
+      <AuthHeading title="Crea una contraseña nueva" description="Elige una que no uses en otros sitios." />
+      <AdminResetPasswordForm token={token} onSuccess={() => setDone(true)} />
     </>
   );
 };

@@ -32,6 +32,7 @@ export type TNotificationRecipientRef = {
 
 export type TNotificationInListQuery = {
     id: number
+    publicId: string
     type: NotificationType
     data: Record<string, string | number | null>
     readAt: Date | null

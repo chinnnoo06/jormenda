@@ -58,9 +58,7 @@ export const RegisterPage = () => {
 
   return (
     <>
-      <AuthHeading title="Registra tu empresa" before={<Badge tone="active">Invitación válida</Badge>}>
-        Lo llenas una sola vez. Revisamos tus datos y te avisamos cuando tu empresa quede lista para operar.
-      </AuthHeading>
+      <AuthHeading title="Registra tu empresa" before={<Badge tone="active">Invitación válida</Badge>} description="Lo llenas una sola vez. Revisamos tus datos y te avisamos cuando tu empresa quede lista para operar." />
       <RegisterForm token={token} onSuccess={setSentTo} />
     </>
   );

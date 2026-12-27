@@ -17,6 +17,10 @@ router.get('/',
     CorrectionController.getCorrectionsForOwner
 )
 
+router.get('/pending-count',
+    CorrectionController.getPendingCountForOwner
+)
+
 router.patch('/:correctionId/approve',
     planActive,
     validateCorrectionIdParam,

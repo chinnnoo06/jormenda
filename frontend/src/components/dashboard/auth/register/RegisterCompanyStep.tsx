@@ -1,8 +1,8 @@
-import { HiOutlineArrowRight, HiOutlineBuildingOffice2, HiOutlineUser } from 'react-icons/hi2';
+import { HiOutlineArrowRight } from 'react-icons/hi2';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { RegisterCompanyFormSchema, type TRegisterCompanyForm, type TRegisterCompanyFormInput } from '@/schemas/auth/auth.form.schemas';
-import { MEXICO_TIME_ZONES, WEEK_DAY_OPTIONS } from '@/utils/data/catalogs';
+import { RegisterCompanyFormSchema, type TRegisterCompanyForm } from '@/schemas/auth/auth.form.schemas';
+import { MEXICO_TIME_ZONES, WEEK_DAY_OPTIONS } from '@/utils/data/dashboard/formOptions';
 import { getInitials } from '@/utils/initials';
 import { ActionButton } from '../../ui/buttons/ActionButton';
 import { FormSection } from '../../ui/form/FormSection';
@@ -11,10 +11,11 @@ import { ImageField } from '../../ui/form/ImageField';
 import { Input } from '../../ui/form/Input';
 import { Label } from '../../ui/form/Label';
 import { MaskedInput } from '../../ui/form/MaskedInput';
+import { PERSON_TYPE_OPTIONS } from '@/utils/data/dashboard/companyLabels';
 import { OptionCards } from '../../ui/form/OptionCards';
 import { Select } from '../../ui/form/Select';
 import { SpanError } from '../../ui/form/SpanError';
-import { Spinner } from '../../ui/feedback/Spinner';
+import { FormSkeleton } from '../../ui/skeletons/FormSkeleton';
 import { useGetCompanyFormCatalog } from '@/hooks/catalog/useGetCompanyFormCatalog';
 
 type TRegisterCompanyStepProps = {
@@ -22,7 +23,7 @@ type TRegisterCompanyStepProps = {
   onSubmit: (company: TRegisterCompanyForm) => void;
 };
 
-const EMPTY_COMPANY: TRegisterCompanyFormInput = {
+const EMPTY_COMPANY: TRegisterCompanyForm = {
   personType: 'legal_entity',
   legalName: '',
   tradeName: '',
@@ -35,7 +36,7 @@ const EMPTY_COMPANY: TRegisterCompanyFormInput = {
 };
 
 export const RegisterCompanyStep = ({ defaultValues, onSubmit }: TRegisterCompanyStepProps) => {
-  const { register, handleSubmit, control, setValue, formState: { errors } } = useForm<TRegisterCompanyFormInput, unknown, TRegisterCompanyForm>({
+  const { register, handleSubmit, control, setValue, formState: { errors } } = useForm<TRegisterCompanyForm>({
     resolver: zodResolver(RegisterCompanyFormSchema),
     defaultValues: defaultValues ?? EMPTY_COMPANY,
   });
@@ -45,7 +46,7 @@ export const RegisterCompanyStep = ({ defaultValues, onSubmit }: TRegisterCompan
   const [tradeName, legalName] = useWatch({ control, name: ['tradeName', 'legalName'] });
 
   const { data: catalog } = useGetCompanyFormCatalog();
-  if (!catalog) return <Spinner label="Cargando el formulario…" />;
+  if (!catalog) return <FormSkeleton fields={8} />;
 
   // Al elegir el estado se prellena su zona horaria; después se puede cambiar.
   const stateField = register('stateId', {
@@ -56,7 +57,7 @@ export const RegisterCompanyStep = ({ defaultValues, onSubmit }: TRegisterCompan
   });
 
   return (
-    <form className="flex w-full flex-col gap-4" noValidate onSubmit={handleSubmit(onSubmit)}>
+    <form className="flex w-full flex-col gap-6" noValidate onSubmit={handleSubmit(onSubmit)}>
       <FormSection>
         <Controller
           name="personType"
@@ -67,10 +68,7 @@ export const RegisterCompanyStep = ({ defaultValues, onSubmit }: TRegisterCompan
               name={field.name}
               defaultValue={field.value}
               onValueChange={field.onChange}
-              options={[
-                { value: 'legal_entity', title: 'Persona moral', detail: 'S.A., S. de R.L., etc.', icon: <HiOutlineBuildingOffice2 className="size-4 lg:size-4.5" aria-hidden /> },
-                { value: 'individual', title: 'Persona física', detail: 'Con actividad empresarial', icon: <HiOutlineUser className="size-4 lg:size-4.5" aria-hidden /> },
-              ]}
+              options={PERSON_TYPE_OPTIONS}
             />
           )}
         />
@@ -84,8 +82,12 @@ export const RegisterCompanyStep = ({ defaultValues, onSubmit }: TRegisterCompan
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <Label htmlFor="tradeName" optional>Nombre comercial</Label>
-            <Input id="tradeName" autoComplete="off" placeholder="Como te conocen" aria-invalid={!!errors.tradeName} {...register('tradeName')} />
-            <SpanError message={errors.tradeName?.message} />
+            <Input id="tradeName" autoComplete="off" placeholder="Ej. Abarrotes Pérez – Sucursal Centro" aria-invalid={!!errors.tradeName} {...register('tradeName')} />
+            {errors.tradeName ? (
+              <SpanError message={errors.tradeName.message} />
+            ) : (
+              <HelpText>Si tienes sucursales en cuentas distintas, pon aquí cuál es para distinguirlas.</HelpText>
+            )}
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="rfc">RFC</Label>

@@ -1,28 +1,26 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { HiOutlineArrowRightOnRectangle } from 'react-icons/hi2';
 import { useModal } from '@/hooks/ui/useModal';
-import type { TSessionUser } from '@/types/navigation';
+import type { TSessionUser } from '@/types/dashboard/navigation';
 import { cn } from '@/utils/cn';
 import { Avatar } from '../../data-display/Avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../../shadcn/dropdown-menu';
 import { FOCUS_RING } from '../../styles';
 import { SignOutModal } from '../SignOutModal';
 
-type TProfileDropdownProps = {
-  user: TSessionUser;
-};
-
-export const ProfileDropdown = ({ user }: TProfileDropdownProps) => {
+export const ProfileDropdown = ({ user }: { user: TSessionUser }) => {
   const signOut = useModal();
+  const { pathname } = useLocation();
+  const current = (url: string) => (pathname === url ? 'page' : undefined);
 
   return (
     <>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger aria-label={`Menú de ${user.name}`} className={cn('cursor-pointer rounded-full', FOCUS_RING)}>
-          <Avatar initials={user.initials} />
+          <Avatar initials={user.initials} src={user.avatar} />
         </DropdownMenuTrigger>
         <DropdownMenuContent className="min-w-56" align="end">
-          <DropdownMenuLabel className="flex flex-col">
+          <DropdownMenuLabel className="flex flex-col gap-1">
             <span className="truncate">{user.name}</span>
             <span className="truncate font-normal text-secondary">{user.email}</span>
           </DropdownMenuLabel>
@@ -30,7 +28,7 @@ export const ProfileDropdown = ({ user }: TProfileDropdownProps) => {
           {user.highlight && (
             <>
               <DropdownMenuItem asChild>
-                <Link to={user.highlight.url}>
+                <Link to={user.highlight.url} aria-current={current(user.highlight.url)}>
                   <user.highlight.icon aria-hidden />
                   {user.highlight.title}
                 </Link>
@@ -41,7 +39,7 @@ export const ProfileDropdown = ({ user }: TProfileDropdownProps) => {
           <DropdownMenuGroup>
             {user.links.map((link) => (
               <DropdownMenuItem key={link.url} asChild>
-                <Link to={link.url}>
+                <Link to={link.url} aria-current={current(link.url)} {...(/^https?:\/\//.test(link.url) && { target: '_blank', rel: 'noopener noreferrer' })}>
                   <link.icon aria-hidden />
                   {link.title}
                 </Link>

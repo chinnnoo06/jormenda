@@ -8,7 +8,7 @@ import { validateCatalogCompany } from "../middleware/validateCatalog"
 import { companyLogoUploads } from "../middleware/uploads"
 import { converToWebP } from "../middleware/convertToWebp"
 import { CompanyController } from "../controllers/company/Company.controller"
-import { validateGetAuditLogsQueryParams } from "../middleware/auditLog"
+import { validateGetAuditLogsForOwnerQueryParams } from "../middleware/auditLog"
 import { AuditLogController } from "../controllers/AuditLog.controller"
 import { validateUpdateWeekStartInput } from "../middleware/company/companyWeekStart"
 import { CompanyWeekStartController } from "../controllers/company/CompanyWeekStart.controller"
@@ -35,7 +35,7 @@ router.get('/legal-warnings',
 
 router.get('/audit-logs',
     companyApproved,
-    validateGetAuditLogsQueryParams,
+    validateGetAuditLogsForOwnerQueryParams,
     handleInputErrors,
     AuditLogController.getAuditLogsForOwner
 )

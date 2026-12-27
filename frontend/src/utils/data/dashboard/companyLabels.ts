@@ -1,6 +1,8 @@
+import { HiOutlineBuildingOffice2, HiOutlineUser } from 'react-icons/hi2';
 import type { PERSON_TYPES } from '@/schemas/auth/auth.form.schemas';
-import type { TBadgeLabel } from '@/types/badge';
-import type { TServiceStatus, TValidationStatus } from '@/schemas/company/company.schemas';
+import type { TBadgeLabel } from '@/types/dashboard/badge';
+import type { TValidationStatus } from '@/schemas/company/company.schemas';
+import type { TServiceStatus } from '@/schemas/company/service-period/service-period.schemas';
 import type { TServicePeriodStatus } from '@/utils/servicePeriodStatus';
 
 export const COMPANY_VALIDATION: Record<TValidationStatus, TBadgeLabel> = {
@@ -25,3 +27,8 @@ export const SERVICE_PERIOD_STATUS: Record<TServicePeriodStatus, TBadgeLabel> = 
 };
 
 export const PERSON_TYPE_LABEL: Record<(typeof PERSON_TYPES)[number], string> = { legal_entity: 'Persona moral', individual: 'Persona física' };
+
+export const PERSON_TYPE_OPTIONS = [
+  { value: 'legal_entity', title: 'Persona moral', detail: 'S.A., S. de R.L., etc.', icon: HiOutlineBuildingOffice2 },
+  { value: 'individual', title: 'Persona física', detail: 'Con actividad empresarial', icon: HiOutlineUser },
+];

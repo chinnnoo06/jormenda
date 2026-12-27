@@ -17,7 +17,7 @@ export const BUTTON_VARIANT: Record<TButtonVariant, string> = {
 export const BUTTON_WIDTH: Record<TButtonWidth, string> = {
   fit: 'w-fit',
   full: 'w-full',
-  responsive: 'w-full sm:w-fit',
+  responsive: 'w-full small:w-fit',
 };
 
 export const BUTTON_DISABLED = 'disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50';

@@ -8,6 +8,14 @@ export enum AuditEntity {
     INCIDENT = 'incident'
 }
 
+// El admin solo ve lo de la empresa y sus periodos. Las entradas de trabajadores (datos personales,
+// embarazo y lactancia, salarios, correcciones) son solo del dueño
+export const ADMIN_AUDIT_ENTITIES = [AuditEntity.COMPANY, AuditEntity.SERVICE_PERIOD]
+
+// El dueño ve todo lo de su empresa, salvo lo interno del admin: periodos anulados y notas de pago
+// (los periodos anulados tampoco aparecen en "Mi plan")
+export const OWNER_AUDIT_ENTITIES = Object.values(AuditEntity).filter(entity => entity !== AuditEntity.SERVICE_PERIOD)
+
 export enum AuditAction {
     RESET_WORKER_ACCESS = 'reset_worker_access',
     UPDATE_WORKER = 'update_worker',

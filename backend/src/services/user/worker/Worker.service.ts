@@ -12,7 +12,7 @@ import { Transaction } from "sequelize";
 import { AuditLogRepository } from "../../../repositories/AuditLog.repository";
 import { AuditAction, AuditEntity } from "../../../types/enums/auditLog.enums";
 import { AccountType } from "../../../types/enums/user/user.enums";
-import { WorkerConditionType, WorkerStatus, WorkerTokenType } from "../../../types/enums/user/worker.enums";
+import { WorkerAccountStatus, WorkerConditionType, WorkerStatus, WorkerTokenType } from "../../../types/enums/user/worker.enums";
 import { WorkerConditionRepository } from "../../../repositories/user/worker/WorkerCondition.repository";
 import { generateUniqueToken } from "../../../utils/token";
 import { HttpError } from "../../../utils/error";
@@ -44,19 +44,19 @@ export class WorkerService {
 
     // --- Dueño ---
 
-    static async getWorkers(companyId: number, limit: number, cursor?: number, status?: WorkerStatus) {
+    static async getWorkers(companyId: number, limit: number, cursor?: number, status?: WorkerStatus, account?: WorkerAccountStatus, search?: string) {
         const [workersList, totalCount] = await Promise.all([
-            WorkerRepository.getWorkersQuery(companyId, limit + 1, cursor, status),
-            WorkerRepository.countWorkers(companyId, status)
+            WorkerRepository.getWorkersQuery(companyId, limit + 1, cursor, status, account, search),
+            WorkerRepository.countWorkers(companyId, status, account, search)
         ])
 
         const hasMore = workersList.length > limit
 
-        const slicedWorkers = workersList.slice(0, limit)
+        const workers = workersList.slice(0, limit)
 
-        const nextCursor: number | null = hasMore ? slicedWorkers[slicedWorkers.length - 1].id : null
+        const nextCursor: number | null = hasMore ? workers[workers.length - 1].id : null
 
-        const mappedWorkers = slicedWorkers.map(({ id, password, ...worker }) => ({
+        const mappedWorkers = workers.map(({ id, password, ...worker }) => ({
             ...worker,
             hasAccess: password !== null
         }))
@@ -122,7 +122,7 @@ export class WorkerService {
                 email: data.email || null,
                 birthDate: data.birthDate,
                 curp: data.curp,
-                position: data.position || null,
+                position: data.position,
                 startTime: data.startTime || null,
                 endTime: data.endTime || null,
                 restDay: data.restDay,
@@ -167,7 +167,7 @@ export class WorkerService {
             email: data.email || null,
             birthDate: data.birthDate,
             curp: data.curp,
-            position: data.position || null,
+            position: data.position,
             startTime: data.startTime ? `${data.startTime}:00` : null,
             endTime: data.endTime ? `${data.endTime}:00` : null,
             restDay: data.restDay,

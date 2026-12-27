@@ -1,11 +1,48 @@
-import { HiOutlineBell, HiOutlineBookOpen, HiOutlineBuildingOffice2, HiOutlineCalendarDays, HiOutlineCheckBadge, HiOutlineClipboardDocumentCheck, HiOutlineClipboardDocumentList, HiOutlineClock, HiOutlineCog6Tooth, HiOutlineCreditCard, HiOutlineKey, HiOutlineLink, HiOutlineQueueList, HiOutlineScale, HiOutlineSparkles, HiOutlineSquares2X2, HiOutlineSwatch, HiOutlineUser, HiOutlineUserCircle, HiOutlineUsers, HiOutlineWallet, HiOutlineWrench } from 'react-icons/hi2';
-import type { TBottomNav, TMenuLink, TNavGroup, TUserMenu } from '@/types/navigation';
-import { CORRECTIONS } from '@/utils/data/corrections';
-import { OWNER_NOTIFICATIONS, WORKER_NOTIFICATIONS } from '@/utils/data/notifications';
+import { HiOutlineArrowDownTray, HiOutlineArrowTrendingUp, HiOutlineBell, HiOutlineBookOpen, HiOutlineBuildingOffice2, HiOutlineCalendarDays, HiOutlineClipboardDocumentCheck, HiOutlineClipboardDocumentList, HiOutlineClock, HiOutlineCog6Tooth, HiOutlineCreditCard, HiOutlineDevicePhoneMobile, HiOutlineDocumentText, HiOutlineKey, HiOutlineLink, HiOutlineQueueList, HiOutlineScale, HiOutlineSquares2X2, HiOutlineSwatch, HiOutlineUserCircle, HiOutlineUsers, HiOutlineWallet } from 'react-icons/hi2';
+import { FaWhatsapp } from 'react-icons/fa6';
+import type { TBottomNav, TMenuLink, TNavGroup, TSettingsNavItem, TUserMenu } from '@/types/dashboard/navigation';
 
-const pendingCorrections = CORRECTIONS.filter((correction) => correction.status === 'pending').length;
-const ownerUnread = OWNER_NOTIFICATIONS.filter((notification) => !notification.read).length;
-const workerUnread = WORKER_NOTIFICATIONS.filter((notification) => !notification.read).length;
+// Menús de ajustes (SettingsLayout): pestañas, título y descripción de la sección. Mismo orden en los tres paneles:
+// la cuenta (perfil, contraseña), la empresa (datos, semana, plan), los documentos legales y al final la app
+// (apariencia, instalar); cada panel solo lleva lo que le toca.
+export const OWNER_SETTINGS_NAV: TSettingsNavItem[] = [
+  { title: 'Perfil', href: '/empresa/ajustes/perfil', icon: HiOutlineUserCircle },
+  { title: 'Contraseña', href: '/empresa/ajustes/contrasena', icon: HiOutlineKey },
+  { title: 'Empresa', href: '/empresa/ajustes/empresa', icon: HiOutlineBuildingOffice2 },
+  { title: 'Semana laboral', href: '/empresa/ajustes/semana', icon: HiOutlineCalendarDays },
+  { title: 'Plan', href: '/empresa/ajustes/plan', icon: HiOutlineCreditCard },
+  { title: 'Documentos legales', href: '/empresa/ajustes/documentos', icon: HiOutlineDocumentText },
+  { title: 'Apariencia', href: '/empresa/ajustes/apariencia', icon: HiOutlineSwatch },
+  { title: 'Instalar la app', href: '/empresa/ajustes/instalar', icon: HiOutlineDevicePhoneMobile },
+];
+
+export const OWNER_SETTINGS_TITLE = 'Ajustes';
+export const OWNER_SETTINGS_DESCRIPTION = 'Administra tu perfil, tu empresa y tu plan.';
+
+export const ADMIN_SETTINGS_NAV: TSettingsNavItem[] = [
+  { title: 'Perfil', href: '/admin/ajustes/perfil', icon: HiOutlineUserCircle },
+  { title: 'Contraseña', href: '/admin/ajustes/contrasena', icon: HiOutlineKey },
+  { title: 'Apariencia', href: '/admin/ajustes/apariencia', icon: HiOutlineSwatch },
+  { title: 'Instalar la app', href: '/admin/ajustes/instalar', icon: HiOutlineDevicePhoneMobile },
+];
+
+export const ADMIN_SETTINGS_TITLE = 'Ajustes';
+export const ADMIN_SETTINGS_DESCRIPTION = 'Tu acceso al panel de administración.';
+
+// Sin «Contraseña»: el trabajador no la cambia; si la olvida, su patrón le genera un enlace nuevo.
+export const WORKER_SETTINGS_NAV: TSettingsNavItem[] = [
+  { title: 'Perfil', href: '/trabajador/ajustes/perfil', icon: HiOutlineUserCircle },
+  { title: 'Empresa', href: '/trabajador/ajustes/empresa', icon: HiOutlineBuildingOffice2 },
+  { title: 'Documentos legales', href: '/trabajador/ajustes/documentos', icon: HiOutlineDocumentText },
+  { title: 'Apariencia', href: '/trabajador/ajustes/apariencia', icon: HiOutlineSwatch },
+  { title: 'Instalar la app', href: '/trabajador/ajustes/instalar', icon: HiOutlineDevicePhoneMobile },
+];
+
+export const WORKER_SETTINGS_TITLE = 'Ajustes';
+export const WORKER_SETTINGS_DESCRIPTION = 'Tu perfil, tu empresa y tus preferencias.';
+
+// La barra lateral lista bajo «Ajustes» las mismas pestañas que SettingsLayout.
+const toSidebarItems = (nav: TSettingsNavItem[]) => nav.map(({ title, href, icon }) => ({ title, url: href, icon }));
 
 export const OWNER_NAV: TNavGroup[] = [
   {
@@ -14,10 +51,11 @@ export const OWNER_NAV: TNavGroup[] = [
       { title: 'Inicio', url: '/empresa/inicio', icon: HiOutlineSquares2X2 },
       { title: 'Trabajadores', shortTitle: 'Equipo', url: '/empresa/trabajadores', icon: HiOutlineUsers },
       { title: 'Corte semanal', shortTitle: 'Corte', url: '/empresa/corte-semanal', icon: HiOutlineWallet },
-      { title: 'Correcciones', shortTitle: 'Cambios', url: '/empresa/correcciones', icon: HiOutlineClipboardDocumentCheck, badge: pendingCorrections ? String(pendingCorrections) : undefined },
+      { title: 'Correcciones', shortTitle: 'Cambios', url: '/empresa/correcciones', icon: HiOutlineClipboardDocumentCheck },
+      { title: 'Reportes', url: '/empresa/reportes', icon: HiOutlineArrowDownTray },
       { title: 'Avisos legales', url: '/empresa/avisos-legales', icon: HiOutlineScale },
       { title: 'Bitácora', url: '/empresa/bitacora', icon: HiOutlineBookOpen },
-      { title: 'Notificaciones', url: '/empresa/notificaciones', icon: HiOutlineBell, badge: ownerUnread ? String(ownerUnread) : undefined },
+      { title: 'Notificaciones', url: '/empresa/notificaciones', icon: HiOutlineBell },
     ],
   },
   {
@@ -25,14 +63,9 @@ export const OWNER_NAV: TNavGroup[] = [
     items: [
       {
         title: 'Ajustes',
-        url: '/empresa/perfil',
+        url: '/empresa/ajustes/perfil',
         icon: HiOutlineCog6Tooth,
-        items: [
-          { title: 'Perfil', url: '/empresa/perfil', icon: HiOutlineUserCircle },
-          { title: 'Cuenta', url: '/empresa/perfil/cuenta', icon: HiOutlineWrench },
-          { title: 'Contraseña', url: '/empresa/perfil/contrasena', icon: HiOutlineKey },
-          { title: 'Apariencia', url: '/empresa/perfil/apariencia', icon: HiOutlineSwatch },
-        ],
+        items: toSidebarItems(OWNER_SETTINGS_NAV),
       },
     ],
   },
@@ -50,14 +83,10 @@ export const ADMIN_NAV: TNavGroup[] = [
     title: 'Otros',
     items: [
       {
-        title: 'Mi cuenta',
-        url: '/admin/mi-cuenta',
+        title: 'Ajustes',
+        url: '/admin/ajustes/perfil',
         icon: HiOutlineCog6Tooth,
-        items: [
-          { title: 'Cuenta', url: '/admin/mi-cuenta', icon: HiOutlineUserCircle },
-          { title: 'Contraseña', url: '/admin/mi-cuenta/contrasena', icon: HiOutlineKey },
-          { title: 'Apariencia', url: '/admin/mi-cuenta/apariencia', icon: HiOutlineSwatch },
-        ],
+        items: toSidebarItems(ADMIN_SETTINGS_NAV),
       },
     ],
   },
@@ -71,65 +100,92 @@ export const WORKER_NAV: TNavGroup[] = [
       { title: 'Semana', url: '/trabajador/semana', icon: HiOutlineCalendarDays },
       { title: 'Historial', url: '/trabajador/historial', icon: HiOutlineQueueList },
       { title: 'Correcciones', shortTitle: 'Cambios', url: '/trabajador/correcciones', icon: HiOutlineClipboardDocumentList },
-      { title: 'Notificaciones', url: '/trabajador/notificaciones', icon: HiOutlineBell, badge: workerUnread ? String(workerUnread) : undefined },
-      { title: 'Perfil', url: '/trabajador/perfil', icon: HiOutlineUser },
+      { title: 'Notificaciones', url: '/trabajador/notificaciones', icon: HiOutlineBell },
+    ],
+  },
+  {
+    title: 'Otros',
+    items: [
+      {
+        title: 'Ajustes',
+        url: '/trabajador/ajustes/perfil',
+        icon: HiOutlineCog6Tooth,
+        items: toSidebarItems(WORKER_SETTINGS_NAV),
+      },
     ],
   },
 ];
 
-// Menú de la empresa del dueño (tarjeta al pie de la barra lateral y «Más» en el celular).
+// Menú de la empresa del dueño (tarjeta al pie de la barra lateral).
 export const OWNER_COMPANY_LINKS: TMenuLink[] = [
-  { title: 'Datos de la empresa', url: '/empresa/datos', icon: HiOutlineBuildingOffice2 },
-  { title: 'Semana laboral', url: '/empresa/datos/semana', icon: HiOutlineCalendarDays },
-  { title: 'Plan', url: '/empresa/plan', icon: HiOutlineCreditCard },
+  { title: 'Datos de la empresa', url: '/empresa/ajustes/empresa', icon: HiOutlineBuildingOffice2 },
+  { title: 'Semana laboral', url: '/empresa/ajustes/semana', icon: HiOutlineCalendarDays },
+  { title: 'Plan', url: '/empresa/ajustes/plan', icon: HiOutlineCreditCard },
 ];
+
+// Empresa del trabajador (tarjeta al pie de la barra lateral), sin plan: solo sus datos.
+export const WORKER_COMPANY_LINKS: TMenuLink[] = [{ title: 'Datos de la empresa', url: '/trabajador/ajustes/empresa', icon: HiOutlineBuildingOffice2 }];
 
 // Barra inferior del celular. Lo de la cuenta (perfil, contraseña, apariencia) va en el avatar del header.
 const OWNER_SECTIONS = OWNER_NAV[0].items;
 
 export const OWNER_BOTTOM_NAV: TBottomNav = {
   items: OWNER_SECTIONS.slice(0, 4),
-  more: [...OWNER_SECTIONS.slice(4).map(({ title, url, icon, badge }) => ({ title, url, icon, badge })), ...OWNER_COMPANY_LINKS],
+  more: [
+    ...OWNER_SECTIONS.slice(4).map(({ title, url, icon, badge }) => ({ title, url, icon, badge })),
+    // /empresa/ajustes (redirige a Perfil): así «Más» queda activo en cualquier pestaña de Ajustes.
+    { title: 'Ajustes', url: '/empresa/ajustes', icon: HiOutlineCog6Tooth },
+  ],
 };
 
 export const ADMIN_BOTTOM_NAV: TBottomNav = { items: ADMIN_NAV[0].items };
 
+const WORKER_SECTIONS = WORKER_NAV[0].items;
+
 export const WORKER_BOTTOM_NAV: TBottomNav = {
-  items: WORKER_NAV[0].items.filter((item) => item.url !== '/trabajador/notificaciones'),
+  items: WORKER_SECTIONS.slice(0, 4),
+  more: [
+    ...WORKER_SECTIONS.slice(4).map(({ title, url, icon, badge }) => ({ title, url, icon, badge })),
+    // /trabajador/ajustes (redirige a Perfil): así «Más» queda activo en cualquier pestaña de Ajustes.
+    { title: 'Ajustes', url: '/trabajador/ajustes', icon: HiOutlineCog6Tooth },
+  ],
 };
 
-// Menú del avatar en el header (perfil, cuenta y cerrar sesión).
+// Contadores que salen de la API (p. ej. no leídas), por URL: se ponen en la barra lateral y en la de abajo.
+const badgeFor = (badges: Record<string, number>, url: string) => (badges[url] ? String(badges[url]) : undefined);
+
+export const withNavBadges = (nav: TNavGroup[], badges: Record<string, number>): TNavGroup[] =>
+  nav.map((group) => ({ ...group, items: group.items.map((item) => ({ ...item, badge: badgeFor(badges, item.url) ?? item.badge })) }));
+
+export const withBottomNavBadges = ({ items, more }: TBottomNav, badges: Record<string, number>): TBottomNav => ({
+  items: items.map((item) => ({ ...item, badge: badgeFor(badges, item.url) ?? item.badge })),
+  more: more?.map((link) => ({ ...link, badge: badgeFor(badges, link.url) ?? link.badge })),
+});
+
+// Menú del avatar en el header: lo personal de la cuenta (perfil y contraseña) y cerrar sesión; el dueño, además, su plan y ayuda.
+// Notificaciones y Apariencia no van aquí: ya están en la barra lateral y en el botón de tema del header.
 export const OWNER_USER_MENU: TUserMenu = {
-  highlight: { title: 'Mejorar mi plan', url: '/empresa/plan', icon: HiOutlineSparkles },
+  highlight: { title: 'Mejorar mi plan', url: '/empresa/ajustes/plan', icon: HiOutlineArrowTrendingUp },
   links: [
-    { title: 'Perfil', url: '/empresa/perfil', icon: HiOutlineUserCircle },
-    { title: 'Cuenta', url: '/empresa/perfil/cuenta', icon: HiOutlineCheckBadge },
-    { title: 'Plan', url: '/empresa/plan', icon: HiOutlineCreditCard },
-    { title: 'Notificaciones', url: '/empresa/notificaciones', icon: HiOutlineBell },
+    { title: 'Perfil', url: '/empresa/ajustes/perfil', icon: HiOutlineUserCircle },
+    { title: 'Contraseña', url: '/empresa/ajustes/contrasena', icon: HiOutlineKey },
+    { title: 'Ayuda por WhatsApp', url: 'https://wa.me/', icon: FaWhatsapp },
   ],
   logoutUrl: '/iniciar-sesion?rol=dueno',
 };
 
 export const ADMIN_USER_MENU: TUserMenu = {
   links: [
-    { title: 'Mi cuenta', url: '/admin/mi-cuenta', icon: HiOutlineUserCircle },
-    { title: 'Contraseña', url: '/admin/mi-cuenta/contrasena', icon: HiOutlineKey },
-    { title: 'Apariencia', url: '/admin/mi-cuenta/apariencia', icon: HiOutlineSwatch },
+    { title: 'Perfil', url: '/admin/ajustes/perfil', icon: HiOutlineUserCircle },
+    { title: 'Contraseña', url: '/admin/ajustes/contrasena', icon: HiOutlineKey },
   ],
   logoutUrl: '/admin/iniciar-sesion',
 };
 
 export const WORKER_USER_MENU: TUserMenu = {
   links: [
-    { title: 'Perfil', url: '/trabajador/perfil', icon: HiOutlineUser },
+    { title: 'Perfil', url: '/trabajador/ajustes/perfil', icon: HiOutlineUserCircle },
     { title: 'Notificaciones', url: '/trabajador/notificaciones', icon: HiOutlineBell },
   ],
   logoutUrl: '/iniciar-sesion?rol=trabajador',
 };
-
-/** Encuentra el título de la sección actual (para el buscador y los títulos de la pestaña). */
-export const findNavItem = (groups: TNavGroup[], pathname: string) =>
-  groups
-    .flatMap((group) => group.items.flatMap((item) => (item.items ? item.items.map((sub) => ({ ...item, ...sub, icon: sub.icon ?? item.icon, items: undefined })) : [item])))
-    .sort((a, b) => b.url.length - a.url.length)
-    .find((item) => pathname === item.url || pathname.startsWith(`${item.url}/`));

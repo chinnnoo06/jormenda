@@ -12,9 +12,9 @@ type TInfoListProps = {
 export const InfoList = ({ items, layout = 'columns', className = '' }: TInfoListProps) => (
   <dl className={cn('divide-y divide-line', className)}>
     {items.map(({ label, value }) => (
-      <div key={label} className={cn('grid gap-2 py-4 text-xs first:pt-0 last:pb-0 lg:text-sm', layout === 'columns' && 'sm:grid-cols-[11rem_1fr] sm:gap-4')}>
+      <div key={label} className={cn('grid gap-1 py-4 text-xs first:pt-0 last:pb-0 lg:text-sm', layout === 'columns' && 'sm:grid-cols-[11rem_1fr] sm:gap-4')}>
         <dt className="text-secondary">{label}</dt>
-        <dd className="cifra font-medium">{value}</dd>
+        <dd className="tabular-nums font-medium">{value}</dd>
       </div>
     ))}
   </dl>

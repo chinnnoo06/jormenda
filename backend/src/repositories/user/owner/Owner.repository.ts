@@ -1,7 +1,9 @@
 import { CreationAttributes, Op, Transaction, literal } from "sequelize"
 import Owner from "../../../models/user/owner/Owner"
 import Company from "../../../models/company/Company"
-import { TOwnerMeQuery, TOwnerProfileQuery } from "../../../types/user/owner/owner.types"
+import PrivacyNotice from "../../../models/legal/PrivacyNotice"
+import TermsOfService from "../../../models/legal/TermsOfService"
+import { TOwnerLegalAcceptancesQuery, TOwnerMeQuery, TOwnerProfileQuery } from "../../../types/user/owner/owner.types"
 import { TOwnerSessionQuery } from "../../../types/user/user.types"
 
 export class OwnerRepository {
@@ -100,11 +102,11 @@ export class OwnerRepository {
 
     static async getMeQuery(id: Owner['id']): Promise<TOwnerMeQuery | null> {
         const owner = await Owner.findByPk(id, {
-            attributes: ['fullName', 'email', 'avatar', 'lastAccessAt'],
+            attributes: ['fullName', 'email', 'avatar'],
             include: [{
                 model: Company,
                 as: 'company',
-                attributes: ['id', 'legalName', 'tradeName', 'logo', 'validationStatus', 'rejectionReason', 'isSuspended', 'suspensionReason', 'timeZone']
+                attributes: ['id', 'legalName', 'tradeName', 'logo', 'validationStatus', 'isSuspended', 'suspensionReason', 'timeZone']
             }]
         })
 
@@ -117,6 +119,18 @@ export class OwnerRepository {
         })
 
         return owner ? owner.get({ plain: true }) as unknown as TOwnerProfileQuery : null
+    }
+
+    static async getLegalAcceptancesQuery(id: Owner['id']): Promise<TOwnerLegalAcceptancesQuery | null> {
+        const owner = await Owner.findByPk(id, {
+            attributes: ['privacyAcceptedAt', 'termsAcceptedAt'],
+            include: [
+                { model: PrivacyNotice, as: 'privacyNotice', attributes: ['version'] },
+                { model: TermsOfService, as: 'termsOfService', attributes: ['version'] }
+            ]
+        })
+
+        return owner ? owner.get({ plain: true }) as unknown as TOwnerLegalAcceptancesQuery : null
     }
 
     static async findByEmail(email: Owner['email'], transaction?: Transaction) {

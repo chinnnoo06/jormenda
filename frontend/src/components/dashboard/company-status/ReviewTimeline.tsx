@@ -23,7 +23,7 @@ export const ReviewTimeline = () => (
         <span className={cn('grid size-8 shrink-0 place-items-center rounded-full lg:size-10', DOT[state])}>
           <Icon className="size-4 lg:size-4.5" aria-hidden />
         </span>
-        <div className="flex flex-col gap-2 pt-2">
+        <div className="flex flex-col gap-1 pt-2">
           <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-main lg:text-sm">
             {title}
             {state === 'current' && <span className="text-xs text-brand lg:text-sm">· Ahora</span>}

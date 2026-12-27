@@ -5,11 +5,13 @@ import db from "../../config/db";
 import Company from "../../models/company/Company";
 import Worker from "../../models/user/worker/Worker";
 import { TimeRecordRepository } from "../../repositories/workday/TimeRecord.repository";
-import { TimeRecordOrigin, TimeRecordStatus, TimeRecordType } from "../../types/enums/workday/timeRecord.enums";
+import { TimeRecordOrigin, TimeRecordStatus, TimeRecordType, WorkdayState } from "../../types/enums/workday/timeRecord.enums";
+import { WarningSeverity } from "../../types/enums/legal/warning.enums";
+import { TWorkerInTodayPanelQuery } from "../../types/user/worker/worker.types";
 import { SettingKey } from "../../types/enums/setting.enums";
 import { SettingRepository } from "../../repositories/Setting.repository";
 import { TCreateTimeRecordDto } from "../../types/workday/timeRecord/timeRecord.dtos";
-import { TSequenceChange, TTimeRecordQuery, TWorkdayState } from "../../types/workday/timeRecord/timeRecord.types";
+import { TLastTimeRecordRow, TSequenceChange, TTimeRecordQuery, TWorkdayState } from "../../types/workday/timeRecord/timeRecord.types";
 import { DailySummaryService } from "./DailySummary.service";
 import { WorkdayCalculationService } from "./WorkdayCalculation.service";
 import { WorkdayRulesService } from "./WorkdayRules.service";
@@ -19,12 +21,19 @@ import { WarningService } from "../legal/Warning.service";
 import { AccountType } from "../../types/enums/user/user.enums";
 import { NotificationService } from "../Notification.service";
 import { HttpError } from "../../utils/error";
+import { groupBy } from "../../utils/groupBy";
 
 const STATE_AFTER: Record<TimeRecordType, TWorkdayState> = {
     [TimeRecordType.CLOCK_IN]: 'working',
     [TimeRecordType.BREAK_START]: 'on_break',
     [TimeRecordType.BREAK_END]: 'working',
     [TimeRecordType.CLOCK_OUT]: 'none',
+}
+
+const SEVERITY_ORDER: Record<WarningSeverity, number> = {
+    [WarningSeverity.CRITICAL]: 0,
+    [WarningSeverity.WARNING]: 1,
+    [WarningSeverity.INFO]: 2,
 }
 
 // Marcas que siguen la secuencia en cada estado (la salida en descanso no: primero termina el descanso)
@@ -70,12 +79,12 @@ export class TimeRecordService {
         // El "ahora" en la zona de la jornada abierta (la de su entrada), para proyectar su tipo
         const timeZone = records.at(-1)?.timeZone ?? company.timeZone
 
-        const warnings = await WarningService.getLiveWarnings({
-            workerWeek,
-            localDate,
-            nowMinute: localMinuteOfDay(now, timeZone),
-            audience: AccountType.WORKER
-        })
+        const nowMinute = localMinuteOfDay(now, timeZone)
+
+        const [warnings, projected] = await Promise.all([
+            WarningService.getLiveWarnings({ workerWeek, localDate, nowMinute, audience: AccountType.WORKER }),
+            WarningService.projectDailyLimit({ day, rules: workerWeek.rules, nowMinute })
+        ])
 
         return {
             state,
@@ -85,9 +94,14 @@ export class TimeRecordService {
             workedMinutes: day.workedMinutes,
             breakMinutes: day.breakMinutes,
             paidBreakMinutes: day.paidBreakMinutes,
+            // Hasta cuánto suman los descansos de una jornada y siguen contando como trabajados (la tolerancia no se muestra)
+            paidBreakMaxMinutes: Number(workerWeek.rules.paidBreakMaxMinutes),
             nightMinutes: day.nightMinutes,
             workdayKind: day.workdayKind,
             maxDailyMinutes: day.maxDailyMinutes,
+            // Con la jornada abierta, el tipo en que caería si sigue trabajando (el de los avisos); cerrada, el real
+            projectedWorkdayKind: projected.workdayKind,
+            projectedMaxDailyMinutes: projected.maxDailyMinutes,
             ordinaryMinutes: split.ordinaryMinutes,
             doubleOvertimeMinutes: split.doubleOvertimeMinutes,
             tripleOvertimeMinutes: split.tripleOvertimeMinutes,
@@ -124,39 +138,116 @@ export class TimeRecordService {
         return { from, to, days }
     }
 
-    static async getWorkersToday(company: Company) {
+    // Las del trabajador llevan desde qué fecha (en la de su empresa) todavía puede pedir una corrección, para que la
+    // app solo ofrezca solicitarla en esos días; createCorrectionRequest valida el mismo plazo.
+    static async getRecordsForWorker(workerId: Worker['id'], company: Company, from: string, to: string) {
+        const [records, correctionRequestDays] = await Promise.all([
+            TimeRecordService.getRecords(workerId, from, to),
+            SettingRepository.getValue(SettingKey.CORRECTION_REQUEST_DAYS)
+        ])
+
+        const correctionRequestFrom = addDays(todayInTimeZone(company.timeZone), -correctionRequestDays)
+
+        return { ...records, correctionRequestDays, correctionRequestFrom }
+    }
+
+    // --- Panel «ahora» del dueño ---
+
+    // Lista paginada (como la de trabajadores): horas, límite y avisos solo de la página
+    static async getWorkersToday(company: Company, limit: number, cursor?: number, state?: WorkdayState, search?: string) {
+        const now = new Date()
+
+        const [workersList, totalCount] = await Promise.all([
+            WorkerRepository.getActiveWorkersForTodayQuery(company.id, limit + 1, cursor, state, search),
+            WorkerRepository.countActiveWorkersForToday(company.id, state, search)
+        ])
+
+        const hasMore = workersList.length > limit
+
+        const workers = workersList.slice(0, limit)
+
+        const nextCursor: number | null = hasMore ? workers[workers.length - 1].id : null
+
+        const lastRecords = await TimeRecordRepository.findLastByWorkerIds(workers.map(worker => worker.id))
+        const rows = await TimeRecordService.buildTodayRows(company, workers, new Map(lastRecords.map(record => [record.workerId, record])), now)
+
+        const mappedWorkers = rows.map(({ warnings, ...row }) => ({ ...row, warningsCount: warnings.length }))
+
+        return {
+            serverNow: now,
+            workers: mappedWorkers,
+            hasMore,
+            nextCursor,
+            totalCount
+        }
+    }
+
+    static async getWorkersTodayCounts(company: Company) {
+        const rows = await WorkerRepository.countActiveWorkersByState(company.id)
+        const countOf = (state: WorkdayState) => rows.find(row => row.state === state)?.count ?? 0
+
+        const working = countOf(WorkdayState.WORKING)
+        const onBreak = countOf(WorkdayState.ON_BREAK)
+        const off = countOf(WorkdayState.NONE)
+
+        return { activeCount: working + onBreak + off, working, onBreak, off }
+    }
+
+    // Todos los avisos de hoy, con quién, los críticos primero y luego por nombre. Sin paginar: solo salen de quien
+    // tiene la jornada abierta o marcó hoy, así que son pocos aunque la cuenta tenga cientos de trabajadores
+    static async getWorkersTodayWarnings(company: Company) {
         const today = todayInTimeZone(company.timeZone)
         const now = new Date()
 
-        const workers = await WorkerRepository.getActiveWorkersForTodayQuery(company.id)
+        const workers = await WorkerRepository.getAllActiveWorkersForTodayQuery(company.id)
         const lastRecords = await TimeRecordRepository.findLastByWorkerIds(workers.map(worker => worker.id))
-
         const lastByWorker = new Map(lastRecords.map(record => [record.workerId, record]))
+
+        // Solo puede tener avisos de jornada quien la tiene abierta o marcó hoy: no se calcula a los demás
+        const candidates = workers.filter(worker => {
+            const last = lastByWorker.get(worker.id)
+            return last && (STATE_AFTER[last.type] !== WorkdayState.NONE || last.localDate === today)
+        })
+
+        const rows = await TimeRecordService.buildTodayRows(company, candidates, lastByWorker, now)
+
+        const warnings = rows
+            .flatMap(row => row.warnings.map(warning => ({ worker: { publicId: row.publicId, fullName: row.fullName }, ...warning })))
+            .sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity])
+
+        return { warnings }
+    }
+
+    // Por trabajador, su jornada abierta (o la de hoy) con lo trabajado contra su límite del día y sus avisos
+    private static async buildTodayRows(company: Company, workers: TWorkerInTodayPanelQuery[], lastByWorker: Map<number, TLastTimeRecordRow>, now: Date) {
+        if (workers.length === 0) return []
+
+        const today = todayInTimeZone(company.timeZone)
 
         const dayOf = (workerId: number) => {
             const last = lastByWorker.get(workerId)
-            return last && STATE_AFTER[last.type] !== 'none' ? last.localDate : today
+            return last && STATE_AFTER[last.type] !== WorkdayState.NONE ? last.localDate : today
         }
 
         const dates = [...new Set(workers.map(worker => dayOf(worker.id)))]
 
         const [records, workdayTypes] = await Promise.all([
-            TimeRecordRepository.findByCompanyAndDates(company.id, dates),
+            TimeRecordRepository.findByWorkersAndDates(workers.map(worker => worker.id), dates),
             WorkdayRulesService.getWorkdayTypes()
         ])
 
         const years = [...new Set(dates.map(date => Number(date.slice(0, 4))))]
         const rulesByYear = new Map(await Promise.all(years.map(async year => [year, await WorkdayRulesService.getAnnualRule(year)] as const)))
 
-        const counts = { working: 0, onBreak: 0, off: 0 }
+        const recordsByWorker = groupBy(records, record => record.workerId)
 
         const rows = workers.map(({ id, birthDate, restDay, ...worker }) => {
             const last = lastByWorker.get(id)
-            const state: TWorkdayState = last ? STATE_AFTER[last.type] : 'none'
+            const state: TWorkdayState = last ? STATE_AFTER[last.type] : WorkdayState.NONE
             const localDate = dayOf(id)
             const rules = rulesByYear.get(Number(localDate.slice(0, 4)))!
             const timeZone = last ? last.timeZone : company.timeZone
-            const dayRecords = records.filter(record => record.workerId === id && record.localDate === localDate)
+            const dayRecords = (recordsByWorker.get(id) ?? []).filter(record => record.localDate === localDate)
 
             const day = WorkdayCalculationService.classifyDay({
                 localDate,
@@ -166,10 +257,6 @@ export class TimeRecordService {
                 rules,
                 workdayTypes
             })
-
-            if (state === 'working') counts.working++
-            else if (state === 'on_break') counts.onBreak++
-            else counts.off++
 
             return {
                 worker,
@@ -187,7 +274,7 @@ export class TimeRecordService {
             nowMinute: localMinuteOfDay(now, timeZone)
         })))
 
-        const result = rows.map(({ worker, state, since, timeZone, day }, index) => ({
+        return rows.map(({ worker, state, since, timeZone, day }, index) => ({
             ...worker,
             state,
             since,
@@ -198,8 +285,6 @@ export class TimeRecordService {
             maxDailyMinutes: day.maxDailyMinutes,
             warnings: warnings[index]
         }))
-
-        return { serverNow: now, counts, workers: result }
     }
 
     static async createTimeRecord(workerId: Worker['id'], company: Company, data: TCreateTimeRecordDto) {

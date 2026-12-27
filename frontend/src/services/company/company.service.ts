@@ -1,20 +1,23 @@
-import { CompanyForAdminSchema, CompanyForOwnerSchema, type TCompanyForAdmin, type TCompanyForOwner } from '@/schemas/company/company.schemas';
+import { CompanyForAdminSchema, CompanyForOwnerSchema, CompanyPlanSchema, type TCompanyForAdmin, type TCompanyForOwner, type TCompanyPlan } from '@/schemas/company/company.schemas';
 import {
   ApproveCompanyFormSchema,
   RejectCompanyFormSchema,
   ResubmitCompanyFormSchema,
   SuspendCompanyFormSchema,
+  UpdateCompanyFormSchema,
   UpdateCompanyLegalNameFormSchema,
   type TApproveCompanyForm,
   type TRejectCompanyForm,
   type TResubmitCompanyForm,
   type TSuspendCompanyForm,
+  type TUpdateCompanyForm,
   type TUpdateCompanyLegalNameForm,
 } from '@/schemas/company/company.form.schemas';
+import { ImageFileSchema } from '@/schemas/common/common.form.schemas';
 import { CompaniesResponseSchema, type TCompaniesResponse } from '@/schemas/company/company.response.schemas';
 import { SuccessResponseSchema } from '@/schemas/common/common.response.schemas';
-import type { TActionState } from '@/types/common';
-import type { TCompanyStatusFilter } from '@/types/company';
+import type { TActionState } from '@/types/dashboard/common';
+import type { TCompanyStatusFilter } from '@/schemas/company/company.schemas';
 import { api, isAccountStateError, isNoSessionError, isNotFoundError, parseApiError } from '../api';
 
 // --- Dueño ---
@@ -26,6 +29,69 @@ export const getCompanyForOwner = async (): Promise<TCompanyForOwner> => {
   if (!result.success) throw new Error('Respuesta inesperada de GET /company');
 
   return result.data;
+};
+
+export const getCompanyPlan = async (): Promise<TCompanyPlan> => {
+  const { data } = await api.get('/company/plan');
+
+  const result = CompanyPlanSchema.safeParse(data);
+  if (!result.success) throw new Error('Respuesta inesperada de GET /company/plan');
+
+  return result.data;
+};
+
+export const updateCompany = async (data: TUpdateCompanyForm): Promise<TActionState> => {
+  const parsed = UpdateCompanyFormSchema.safeParse(data);
+  if (!parsed.success) return { error: 'Datos inválidos', success: '' };
+
+  try {
+    const { data: json } = await api.patch('/company', parsed.data);
+
+    const result = SuccessResponseSchema.safeParse(json);
+    if (!result.success) return { error: 'Respuesta inesperada de PATCH /company', success: '' };
+
+    return { error: '', success: result.data.message };
+  } catch (error) {
+    if (isNoSessionError(error) || isAccountStateError(error)) throw error;
+    const { message, code } = parseApiError(error);
+    return { error: message, success: '', code };
+  }
+};
+
+export const updateCompanyLogo = async (logo: File): Promise<TActionState> => {
+  const parsed = ImageFileSchema.safeParse(logo);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Datos inválidos', success: '' };
+
+  const formData = new FormData();
+  formData.append('companyLogo', parsed.data);
+
+  try {
+    const { data: json } = await api.patch('/company/logo', formData);
+
+    const result = SuccessResponseSchema.safeParse(json);
+    if (!result.success) return { error: 'Respuesta inesperada de PATCH /company/logo', success: '' };
+
+    return { error: '', success: result.data.message };
+  } catch (error) {
+    if (isNoSessionError(error) || isAccountStateError(error)) throw error;
+    const { message, code } = parseApiError(error);
+    return { error: message, success: '', code };
+  }
+};
+
+export const deleteCompanyLogo = async (): Promise<TActionState> => {
+  try {
+    const { data: json } = await api.delete('/company/logo');
+
+    const result = SuccessResponseSchema.safeParse(json);
+    if (!result.success) return { error: 'Respuesta inesperada de DELETE /company/logo', success: '' };
+
+    return { error: '', success: result.data.message };
+  } catch (error) {
+    if (isNoSessionError(error) || isAccountStateError(error)) throw error;
+    const { message, code } = parseApiError(error);
+    return { error: message, success: '', code };
+  }
 };
 
 export const resubmitCompany = async (data: TResubmitCompanyForm): Promise<TActionState> => {

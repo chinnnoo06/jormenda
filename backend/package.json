@@ -8,6 +8,7 @@
     "build": "tsc -p tsconfig.build.json",
     "start": "cross-env NODE_ENV=production node dist/index.js",
     "seed": "node -r @swc-node/register src/seeds/seed.ts",
+    "seed:demo": "node -r @swc-node/register src/seeds/demo.ts",
     "test": "jest"
   },
   "keywords": [],

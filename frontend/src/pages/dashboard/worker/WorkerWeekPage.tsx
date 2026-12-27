@@ -1,65 +1,94 @@
-import { CalendarDays, Clock, Coins } from 'lucide-react';
-import { Card } from '@/components/dashboard/ui/data-display/Card';
-import { StatCard } from '@/components/dashboard/ui/data-display/StatCard';
-import { WorkerWeekChart } from '@/components/dashboard/worker/week/WorkerWeekChart';
-import { stagger } from '@/utils/motion/variants';
-import { WorkerPageTitle } from '@/components/dashboard/ui/layout/WorkerPageTitle';
+import { useSearchParams } from 'react-router';
+import { HiOutlineArrowRight } from 'react-icons/hi2';
 import { WarningsLegend } from '@/components/dashboard/legal/WarningsLegend';
-import { Badge } from '@/components/dashboard/ui/data-display/Badge';
-import { WarningList } from '@/components/dashboard/warnings/WarningList';
+import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
+import { Card } from '@/components/dashboard/ui/data-display/Card';
+import { EmptyState } from '@/components/dashboard/ui/feedback/EmptyState';
+import { PageContent } from '@/components/dashboard/ui/layout/PageContent';
+import { PageHeading } from '@/components/dashboard/ui/layout/PageHeading';
+import { DashboardSkeleton } from '@/components/dashboard/ui/skeletons/DashboardSkeleton';
+import { WarningMessages } from '@/components/dashboard/warnings/WarningMessages';
+import { WeekHoursChart } from '@/components/dashboard/week/WeekHoursChart';
 import { WeekNavigator } from '@/components/dashboard/week/WeekNavigator';
-import { RULES_2027, TODAY } from '@/utils/data/today';
-import { MY_WARNINGS } from '@/utils/data/warnings';
-import { LAST_WEEK, LAST_WEEK_TOTALS } from '@/utils/data/workdays';
+import { WeekSummaryTable } from '@/components/dashboard/week/WeekSummaryTable';
+import { OfflineUnavailable } from '@/components/dashboard/worker/offline/OfflineUnavailable';
+import { useGetWeekSummary } from '@/hooks/workday/daily-summary/useGetWeekSummary';
+import { cn } from '@/utils/cn';
+import { formatLocalDate } from '@/utils/formatDate';
 
-const COLUMNS = [
-  { key: 'ordinary', label: 'Ordinarias' },
-  { key: 'double', label: 'Dobles' },
-  { key: 'triple', label: 'Triples' },
-  { key: 'breaks', label: 'Descansos' },
-] as const;
+// /trabajador/semana?semana= (el primer día de una semana de su empresa; sin él, la semana en curso). Solo horas.
+export const WorkerWeekPage = () => {
+  const [params, setParams] = useSearchParams();
+  const { data: summary, isPlaceholderData, fetchStatus } = useGetWeekSummary({ weekStart: params.get('semana') ?? undefined });
 
-// /trabajador/semana?semana= — solo horas, los 7 días.
-export const WorkerWeekPage = () => (
-  <>
-    <WorkerPageTitle description="Solo horas, día por día.">Mi semana</WorkerPageTitle>
-    <div className="mb-4 flex justify-center sm:justify-start">
-      <WeekNavigator label={TODAY.lastClosedWeek} />
-    </div>
+  const goToWeek = (weekStart?: string) => setParams(weekStart ? { semana: weekStart } : {});
 
-    <section className="mb-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-      <StatCard style={stagger(0)} label="Trabajadas" value={LAST_WEEK_TOTALS.worked} caption="horas en total" icon={<Clock />} highlight />
-      <StatCard style={stagger(1)} label="Ordinarias" value={LAST_WEEK_TOTALS.ordinary} caption={`de ${RULES_2027.weeklyLimit} a la semana`} icon={<CalendarDays />} hint="Las horas de tu jornada normal. En 2027 el máximo es de 46 a la semana." />
-      <StatCard style={stagger(2)} label="Extra dobles" value={LAST_WEEK_TOTALS.double} caption={`de ${RULES_2027.weeklyOvertimeCap} permitidas`} icon={<Coins />} hint="Las primeras horas extra de la semana. Se pagan al doble." />
-      <StatCard style={stagger(3)} label="Extra triples" value={LAST_WEEK_TOTALS.triple} caption="pasando el tope" icon={<Coins />} hint="Las horas extra que pasan del tope semanal. Se pagan al triple." />
-    </section>
+  const heading = <PageHeading title="Tu semana" description="Tus horas día por día: ordinarias, extra dobles, extra triples y descansos." />;
 
-    <Card className="mb-4" title="Horas por día" description="Pasa el cursor o toca una barra para ver las horas exactas de ese día.">
-      <WorkerWeekChart days={LAST_WEEK} />
-    </Card>
+  // Sin conexión, una semana que no se había abierto no tiene datos (o solo los de la anterior, como placeholder).
+  if (fetchStatus === 'paused' && (summary === undefined || isPlaceholderData)) {
+    return (
+      <>
+        {heading}
+        <OfflineUnavailable
+          action={
+            params.get('semana') && (
+              <ActionButton variant="outline" onClick={() => goToWeek()}>
+                Ir a la semana en curso
+                <HiOutlineArrowRight aria-hidden />
+              </ActionButton>
+            )
+          }
+        />
+      </>
+    );
+  }
+  if (summary === undefined) return <DashboardSkeleton />;
 
-    <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {LAST_WEEK.map((day) => (
-        <li key={day.date} className="rounded-xl border bg-card p-5 shadow-sm">
-          <div className="flex items-center justify-between gap-2.5">
-            <p className="text-sm font-semibold text-foreground">{day.day} <span className="font-normal text-muted-foreground">{day.date}</span></p>
-            {day.toReview ? <Badge tone="alert">A revisar</Badge> : day.isRestDay ? <Badge tone="muted">Descanso</Badge> : <span className="text-sm font-semibold text-foreground tabular-nums">{day.worked}</span>}
-          </div>
-          <dl className="mt-2.5 grid grid-cols-4 gap-2.5 text-center">
-            {COLUMNS.map(({ key, label }) => (
-              <div key={key} className="rounded-md bg-muted py-1">
-                <dt className="text-[0.6875rem] text-muted-foreground">{label}</dt>
-                <dd className="text-sm font-semibold text-foreground tabular-nums">{day[key]}</dd>
-              </div>
-            ))}
-          </dl>
-        </li>
-      ))}
-    </ul>
+  if (summary === null) {
+    return (
+      <>
+        {heading}
+        <Card>
+          <EmptyState
+            title="No encontramos esa semana"
+            action={
+              <ActionButton variant="outline" onClick={() => goToWeek()}>
+                Ir a la semana en curso
+                <HiOutlineArrowRight aria-hidden />
+              </ActionButton>
+            }
+          >
+            La fecha no es el primer día de una semana de tu empresa, o esa semana todavía no empieza.
+          </EmptyState>
+        </Card>
+      </>
+    );
+  }
 
-    <section className="mt-4 overflow-hidden rounded-xl border bg-card shadow-sm">
-      <WarningList warnings={MY_WARNINGS} variant="compact" />
-      <WarningsLegend className="border-t px-6 py-3" />
-    </section>
-  </>
-);
+  const { week, warnings } = summary;
+  const { previousStartDate, nextStartDate } = week;
+
+  return (
+    <>
+      {heading}
+      <PageContent className={cn('transition-opacity duration-300', isPlaceholderData && 'opacity-60')}>
+        <WeekNavigator
+          label={`${formatLocalDate(week.startDate)} al ${formatLocalDate(week.endDate)}`}
+          caption={week.isCurrent ? 'En curso' : week.lengthDays < 7 ? `Semana corta de ${week.lengthDays} días` : undefined}
+          onPrevious={previousStartDate ? () => goToWeek(previousStartDate) : undefined}
+          onNext={nextStartDate ? () => goToWeek(nextStartDate) : undefined}
+        />
+        <Card title="Horas por día" description="La línea punteada es tu límite de horas ordinarias de cada día, según el tipo de jornada de ese día.">
+          <WeekHoursChart days={summary.days} />
+        </Card>
+        <Card title="Día por día" description="Las horas extra se cuentan con los topes de esta semana." flush>
+          <WeekSummaryTable days={summary.days} totals={summary.totals} limits={summary.limits} />
+        </Card>
+        <Card title="Tus avisos de la semana" footer={<WarningsLegend />} flush={warnings.length > 0}>
+          {warnings.length > 0 ? <WarningMessages warnings={warnings} /> : <p className="text-xs text-secondary lg:text-sm">Sin avisos esta semana.</p>}
+        </Card>
+      </PageContent>
+    </>
+  );
+};

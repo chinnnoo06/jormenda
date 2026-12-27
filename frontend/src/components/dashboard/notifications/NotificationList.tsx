@@ -1,34 +1,56 @@
-import type { IconType } from 'react-icons';
-import { HiOutlineClipboardDocumentCheck, HiOutlineCreditCard, HiOutlineExclamationTriangle, HiOutlineUserCircle } from 'react-icons/hi2';
-import type { TNotification } from '@/types/notification';
+import { Link } from 'react-router';
+import type { TNotificationItem } from '@/types/dashboard/notification';
+import { cn } from '@/utils/cn';
+import { FOCUS_RING } from '@/components/dashboard/ui/styles';
 
 type TNotificationListProps = {
-  notifications: TNotification[];
+  notifications: TNotificationItem[];
+  /** Al abrir una (la marca como leída). */
+  onOpen?: (notification: TNotificationItem) => void;
 };
 
-const KIND: Record<TNotification['kind'], { icon: IconType; box: string }> = {
-  correction: { icon: HiOutlineClipboardDocumentCheck, box: 'bg-ink/8 text-foreground' },
-  warning: { icon: HiOutlineExclamationTriangle, box: 'bg-alert/10 text-alert' },
-  service: { icon: HiOutlineCreditCard, box: 'bg-red-stamp/10 text-red-stamp' },
-  account: { icon: HiOutlineUserCircle, box: 'bg-bone text-muted-foreground' },
-};
+const TONE = {
+  // En hover el renglón ya es `surface`: el cuadro pasa a `card` para no perderse.
+  neutral: 'bg-surface text-secondary group-hover:bg-card',
+  warning: 'bg-warning/15 text-warning',
+} as const;
 
-// Lista de notificaciones; las no leídas llevan fondo y punto.
-export const NotificationList = ({ notifications }: TNotificationListProps) => (
-  <ul>
+// Lista de notificaciones (dueño y trabajador). Cada renglón lleva a su destino; las no leídas van en `font-medium` y con punto.
+export const NotificationList = ({ notifications, onOpen }: TNotificationListProps) => (
+  <ul className="flex flex-col divide-y divide-line">
     {notifications.map((notification) => {
-      const { icon: Icon, box } = KIND[notification.kind];
-      return (
-        <li key={notification.id} className={`flex gap-5 border-b border-border px-5 py-5 last:border-0 ${notification.read ? '' : 'bg-paper'}`}>
-          <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${box}`}>
-            <Icon className="size-5" aria-hidden />
+      const content = (
+        <>
+          <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl transition-colors duration-300', TONE[notification.tone])}>
+            <notification.icon className="size-4 lg:size-4.5" aria-hidden />
           </span>
-          <div className="min-w-0 flex-1">
-            <p className={`text-sm text-foreground ${notification.read ? '' : 'font-semibold'}`}>{notification.title}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{notification.detail}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{notification.when}</p>
-          </div>
-          {!notification.read && <span className="mt-2 size-2.5 shrink-0 rounded-full bg-red-stamp" aria-label="Sin leer" />}
+          <span className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className={notification.read ? undefined : 'font-medium'}>{notification.title}</span>
+            {notification.detail && <span className="text-secondary">{notification.detail}</span>}
+            <span className="tabular-nums text-secondary">{notification.date}</span>
+          </span>
+          {!notification.read && (
+            <span className="mt-2 size-2 shrink-0 rounded-full bg-brand">
+              <span className="sr-only">Sin leer</span>
+            </span>
+          )}
+        </>
+      );
+      const row = 'flex gap-4 px-4 py-4 text-left text-xs lg:px-6 lg:text-sm';
+
+      return (
+        <li key={notification.id}>
+          {notification.href ? (
+            <Link
+              to={notification.href}
+              onClick={() => onOpen?.(notification)}
+              className={cn(row, 'group transition-colors duration-300 hover:bg-surface focus-visible:ring-inset', FOCUS_RING)}
+            >
+              {content}
+            </Link>
+          ) : (
+            <div className={row}>{content}</div>
+          )}
         </li>
       );
     })}

@@ -1,25 +1,22 @@
-import { useState } from 'react';
-import { Navigate, Outlet, useSearchParams } from 'react-router';
+import { Navigate, Outlet } from 'react-router';
 import { DashboardShell } from '@/components/dashboard/ui/layout/DashboardShell';
-import { WORKER_BOTTOM_NAV, WORKER_NAV, WORKER_USER_MENU } from '@/utils/data/dashboard/navigation';
-import { TermsUpdateModal } from '@/components/dashboard/legal/TermsUpdateModal';
-import { WorkerSkeleton } from '@/components/dashboard/ui/skeletons/WorkerSkeleton';
-import { useDemoLoading } from '@/hooks/useDemoLoading';
-import type { TWorkerAppState, TWorkerOutletContext } from '@/types/layout';
+import { WORKER_BOTTOM_NAV, WORKER_COMPANY_LINKS, WORKER_NAV, WORKER_USER_MENU, withBottomNavBadges, withNavBadges } from '@/utils/data/dashboard/navigation';
+import { LegalUpdateModal } from '@/components/dashboard/legal/LegalUpdateModal';
+import { AcceptWorkerLegalForm } from '@/components/dashboard/worker/legal/AcceptWorkerLegalForm';
+import { WorkerServiceBanner } from '@/components/dashboard/worker/service-periods/WorkerServiceBanner';
+import { WorkerOfflineBanner } from '@/components/dashboard/worker/offline/WorkerOfflineBanner';
 import { Spinner } from '@/components/dashboard/ui/feedback/Spinner';
+import { getUploadUrl } from '@/utils/files';
 import { getInitials } from '@/utils/initials';
 import { useGetWorkerMe } from '@/hooks/auth/useGetWorkerMe';
+import { useGetUnreadNotificationsCountForWorker } from '@/hooks/notification/useGetUnreadNotificationsCountForWorker';
+import { useOnline } from '@/hooks/ui/useOnline';
 
-const APP_STATES: Record<string, TWorkerAppState> = { suspendida: 'suspended', vencido: 'expired', 'sin-conexion': 'offline' };
-
-// App del trabajador: en celular, barra inferior; en escritorio, la misma barra lateral que el resto del panel.
 export const WorkerLayout = () => {
-  const [params] = useSearchParams();
-  // Provisional: «Aceptar» solo cierra el modal; falta el POST /api/legal/worker/accept.
-  const [legalAccepted, setLegalAccepted] = useState(false);
-  const loading = useDemoLoading();
   const { data: session, isPending } = useGetWorkerMe();
-  const context: TWorkerOutletContext = { appState: APP_STATES[params.get('estado') ?? ''] ?? 'normal' };
+  const canOperate = session?.company.validationStatus === 'approved' && !session.company.isSuspended;
+  const { data: unreadCount = 0 } = useGetUnreadNotificationsCountForWorker({ enabled: canOperate });
+  const online = useOnline();
 
   if (isPending) {
     return (
@@ -29,20 +26,33 @@ export const WorkerLayout = () => {
     );
   }
   if (!session) return <Navigate to="/iniciar-sesion?rol=trabajador" replace />;
+  if (session.company.isSuspended) return <Navigate to="/trabajador/suspendida" replace />;
+  if (session.company.validationStatus !== 'approved') return <Navigate to="/trabajador/sin-verificar" replace />;
+
+  const companyName = session.company.tradeName ?? session.company.legalName;
+  const badges = { '/trabajador/notificaciones': unreadCount };
 
   return (
     <>
       <DashboardShell
-        nav={WORKER_NAV}
+        nav={withNavBadges(WORKER_NAV, badges)}
+        company={{ name: companyName, detail: session.company.tradeName ? session.company.legalName : undefined, initials: getInitials(companyName), logo: getUploadUrl('companies', session.company.logo), links: WORKER_COMPANY_LINKS }}
         exactUrls={['/trabajador']}
-        user={{ ...WORKER_USER_MENU, name: session.fullName, email: `@${session.username}`, initials: getInitials(session.fullName) }}
-        bottomNav={WORKER_BOTTOM_NAV}
+        user={{ ...WORKER_USER_MENU, name: session.fullName, email: `@${session.username}`, initials: getInitials(session.fullName), avatar: getUploadUrl('workers', session.avatar) }}
+        bottomNav={withBottomNavBadges(WORKER_BOTTOM_NAV, badges)}
+        banner={
+          <>
+            <WorkerOfflineBanner timeZone={session.company.timeZone} />
+            <WorkerServiceBanner serviceStatus={session.company.serviceStatus} />
+          </>
+        }
       >
-        <div id="content" className="w-full py-6">
-          {loading ? <WorkerSkeleton /> : <Outlet context={context} />}
-        </div>
+        {/* readOnly: con el servicio vencido o sin conexión consulta, pero no marca ni pide correcciones. */}
+        <Outlet context={session.company.serviceStatus === 'expired' || !online} />
       </DashboardShell>
-      <TermsUpdateModal open={session.pendingLegal && !legalAccepted} onAccept={() => setLegalAccepted(true)} includeTerms={false} />
+      <LegalUpdateModal open={session.pendingLegal} title="Hay una nueva versión del aviso de privacidad">
+        <AcceptWorkerLegalForm />
+      </LegalUpdateModal>
     </>
   );
 };

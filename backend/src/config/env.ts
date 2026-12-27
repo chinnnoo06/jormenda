@@ -14,3 +14,4 @@ export const SMTP_PORT = process.env.SMTP_PORT!
 export const SMTP_USER = process.env.SMTP_USER!
 export const SMTP_PASS = process.env.SMTP_PASS!
 export const ADMIN_SEED_PASSWORD = process.env.ADMIN_SEED_PASSWORD
+export const SEED_OWNER_EMAIL = process.env.SEED_OWNER_EMAIL

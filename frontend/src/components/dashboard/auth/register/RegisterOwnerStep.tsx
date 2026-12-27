@@ -1,8 +1,8 @@
 import { HiOutlineArrowLeft, HiOutlineArrowRight } from 'react-icons/hi2';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { RegisterOwnerFormSchema, type TRegisterOwnerForm, type TRegisterOwnerFormInput } from '@/schemas/auth/auth.form.schemas';
-import { PASSWORD_HELP } from '@/utils/data/catalogs';
+import { RegisterOwnerFormSchema, type TRegisterOwnerForm } from '@/schemas/auth/auth.form.schemas';
+import { PASSWORD_HELP } from '@/utils/data/dashboard/formOptions';
 import { getInitials } from '@/utils/initials';
 import { ActionButton } from '../../ui/buttons/ActionButton';
 import { FormSection } from '../../ui/form/FormSection';
@@ -15,24 +15,23 @@ import { MaskedInput } from '../../ui/form/MaskedInput';
 import { SpanError } from '../../ui/form/SpanError';
 
 type TRegisterOwnerStepProps = {
-  defaultValues?: TRegisterOwnerFormInput;
-  onBack: (draft: TRegisterOwnerFormInput) => void;
+  defaultValues?: TRegisterOwnerForm;
+  onBack: (draft: TRegisterOwnerForm) => void;
   onSubmit: (owner: TRegisterOwnerForm) => void;
 };
 
-const EMPTY_OWNER: TRegisterOwnerFormInput = { fullName: '', email: '', phone: '', password: '', confirmPassword: '' };
+const EMPTY_OWNER: TRegisterOwnerForm = { fullName: '', email: '', phone: '', password: '', confirmPassword: '' };
 
 export const RegisterOwnerStep = ({ defaultValues, onBack, onSubmit }: TRegisterOwnerStepProps) => {
-  const { register, handleSubmit, control, setValue, getValues, formState: { errors } } = useForm<TRegisterOwnerFormInput, unknown, TRegisterOwnerForm>({
+  const { register, handleSubmit, control, setValue, getValues, formState: { errors } } = useForm<TRegisterOwnerForm>({
     resolver: zodResolver(RegisterOwnerFormSchema),
     defaultValues: defaultValues ?? EMPTY_OWNER,
   });
 
   const [ownerAvatar, fullName] = useWatch({ control, name: ['ownerAvatar', 'fullName'] });
 
-
   return (
-    <form className="flex w-full flex-col gap-4" noValidate onSubmit={handleSubmit(onSubmit)}>
+    <form className="flex w-full flex-col gap-6" noValidate onSubmit={handleSubmit(onSubmit)}>
       <FormSection>
         <div className="flex flex-col gap-2">
           <Label htmlFor="fullName">Nombre completo</Label>

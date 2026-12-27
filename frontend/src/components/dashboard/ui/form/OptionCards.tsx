@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ElementType } from 'react';
 import { cn } from '@/utils/cn';
 
-type TOption = { value: string; title: string; detail?: string; icon?: ReactNode };
+type TOption = { value: string; title: string; detail?: string; icon?: ElementType };
 
 type TOptionCardsProps = {
   legend: string;
@@ -42,8 +42,8 @@ export const OptionCards = ({ legend, name, options, defaultValue, columns = 2, 
                 }}
                 className="sr-only"
               />
-              {option.icon && <span className={selected ? 'text-brand' : 'text-secondary'}>{option.icon}</span>}
-              <span className="flex flex-1 flex-col gap-2">
+              {option.icon && <option.icon className={cn('size-4 shrink-0 lg:size-4.5', selected ? 'text-brand' : 'text-secondary')} aria-hidden />}
+              <span className="flex flex-1 flex-col gap-1">
                 <span className="text-xs leading-none font-medium text-main lg:text-sm">{option.title}</span>
                 {option.detail && <span className="text-xs text-secondary lg:text-sm">{option.detail}</span>}
               </span>

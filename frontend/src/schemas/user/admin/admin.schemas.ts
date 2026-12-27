@@ -7,10 +7,20 @@ export const AdminSchema = z.object({
   email: z.string(),
 });
 
-// GET /auth/admin/me: el admin con su último acceso (null si nunca ha iniciado sesión)
-export const AdminSessionSchema = AdminSchema.extend({
+// GET /auth/admin/me: lo que necesita el layout
+export const AdminSessionSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  email: z.string(),
+});
+
+// GET /admin/account: su perfil, con el correo pendiente de confirmar y su último acceso (null si nunca ha iniciado sesión)
+export const AdminProfileSchema = z.object({
+  name: z.string(),
+  email: z.string(),
+  pendingEmail: z.string().nullable(),
   lastAccessAt: z.string().datetime({ offset: true }).nullable(),
 });
 
-export type TAdmin = z.infer<typeof AdminSchema>;
 export type TAdminSession = z.infer<typeof AdminSessionSchema>;
+export type TAdminProfile = z.infer<typeof AdminProfileSchema>;

@@ -1,7 +1,7 @@
 import { LegalRepository } from "../../repositories/Legal.repository"
 import Company from "../../models/company/Company"
 import { WorkdayKind } from "../../types/enums/workdayType.enums"
-import { TLiveWarningsInput, TPanelWarningsInput, TRecordObligation, TWarningDay, TWarningDefinition, TWarningHit, TWarningsCache, TWeekWarningsInput } from "../../types/legal/warning.types"
+import { TLiveWarningsInput, TPanelWarningsInput, TProjectDailyLimitInput, TRecordObligation, TWarningDay, TWarningDefinition, TWarningHit, TWarningsCache, TWeekWarningsInput } from "../../types/legal/warning.types"
 import { RecordObligationReason } from "../../types/enums/legal/legal.enums"
 import { catalogRepository } from "../../repositories/Catalog.repository"
 import { WorkerRepository } from "../../repositories/user/worker/Worker.repository"
@@ -12,6 +12,8 @@ import { formatDateOnlyLong, todayInTimeZone } from "../../utils/date"
 import { TWorkerWeek } from "../../types/workday/workdayCalculation.types"
 import { WorkdayRulesService } from "../workday/WorkdayRules.service"
 import { WarningDetectionService } from "./WarningDetection.service"
+import { SettingRepository } from "../../repositories/Setting.repository"
+import { SettingKey } from "../../types/enums/setting.enums"
 
 const CACHE_TTL_MS = 10 * 60 * 1000
 
@@ -40,12 +42,16 @@ export class WarningService {
     static async getLegalWarnings(company: Company) {
         const year = Number(todayInTimeZone(company.timeZone).slice(0, 4))
 
-        const [warnings, rules, workdayTypes, recordObligation] = await Promise.all([
+        const [warnings, rules, workdayTypes, recordObligation, correctionRequestDays, definitions] = await Promise.all([
             LegalRepository.getLegalWarningsQuery(company.industryId),
             WorkdayRulesService.getAnnualRule(year),
             WorkdayRulesService.getWorkdayTypes(),
-            WarningService.getRecordObligation(company)
+            WarningService.getRecordObligation(company),
+            SettingRepository.getValue(SettingKey.CORRECTION_REQUEST_DAYS),
+            WarningService.getDefinitions()
         ])
+
+        const thresholds = WarningDetectionService.thresholdsFrom(definitions)
 
         return {
             disclaimer: LEGAL_WARNINGS_DISCLAIMER,
@@ -63,6 +69,26 @@ export class WarningService {
                 dailyTotalMaxMinutes: rules.dailyTotalMaxMinutes,
                 overtimeMaxDaysPerWeek: rules.overtimeMaxDaysPerWeek,
                 workdaysPerRestDay: rules.workdaysPerRestDay
+            },
+            // Cifras para explicar cómo se calcula (tarjetas «Cómo se calcula» y «Decisiones de Jormenda»)
+            rules: {
+                nightStartMinute: rules.nightStartMinute,
+                nightEndMinute: rules.nightEndMinute,
+                nightWorkdayMinMinutes: rules.nightWorkdayMinMinutes,
+                doubleOvertimeMultiplier: rules.doubleOvertimeMultiplier,
+                tripleOvertimeMultiplier: rules.tripleOvertimeMultiplier,
+                sundayPremiumPercent: rules.sundayPremiumPercent,
+                restDayWorkedExtraSalaries: rules.restDayWorkedExtraSalaries,
+                paidBreakMaxMinutes: Number(rules.paidBreakMaxMinutes),
+                paidBreakToleranceMinutes: Number(rules.paidBreakToleranceMinutes),
+                adultAge: rules.adultAge,
+                minorReducedDayMaxAge: rules.minorReducedDayMaxAge,
+                minorReducedDailyMaxMinutes: rules.minorReducedDailyMaxMinutes,
+                minorNightStartMinute: rules.minorNightStartMinute,
+                minorOvertimeMultiplier: rules.minorOvertimeMultiplier,
+                lactationDailyReductionMinutes: rules.lactationDailyReductionMinutes,
+                correctionRequestDays,
+                overtimeWarningToleranceMinutes: thresholds[WarningKey.OVERTIME_DAYS_EXCEEDED] ?? null
             },
             warnings,
             recordObligation
@@ -139,6 +165,15 @@ export class WarningService {
             : []
 
         return WarningDetectionService.render([...dayHits, ...weekHits], definitions, audience)
+    }
+
+    // El límite del día con el tipo proyectado, el mismo que usan los avisos en vivo, para que /today los muestre iguales.
+    // Con la jornada cerrada (o sin marcas), el tipo real
+    static async projectDailyLimit({ day, rules, nowMinute }: Omit<TProjectDailyLimitInput, 'workdayTypes'>) {
+        const workdayTypes = await WorkdayRulesService.getWorkdayTypes()
+
+        const { kind, limit } = WarningDetectionService.projectDailyLimit({ day, nowMinute, rules, workdayTypes })
+        return { workdayKind: kind, maxDailyMinutes: limit }
     }
 
     // Resumen de una semana (/summary): los avisos de todos sus días. `extraHits` = los que necesitan historial

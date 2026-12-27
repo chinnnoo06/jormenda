@@ -8,8 +8,8 @@ import {
 } from '@/schemas/company/service-period/service-period.form.schemas';
 import { SuccessResponseSchema } from '@/schemas/common/common.response.schemas';
 import type { TCompanyForAdmin } from '@/schemas/company/company.schemas';
-import type { TServicePeriod } from '@/schemas/company/service-period/service-period.schemas';
-import type { TActionState } from '@/types/common';
+import type { TServicePeriodForAdmin } from '@/schemas/company/service-period/service-period.schemas';
+import type { TActionState } from '@/types/dashboard/common';
 import { api, isAccountStateError, isNoSessionError, parseApiError } from '../api';
 
 export const createServicePeriod = async (companyId: TCompanyForAdmin['id'], data: TCreateServicePeriodForm): Promise<TActionState> => {
@@ -30,7 +30,7 @@ export const createServicePeriod = async (companyId: TCompanyForAdmin['id'], dat
   }
 };
 
-export const voidServicePeriod = async (companyId: TCompanyForAdmin['id'], servicePeriodId: TServicePeriod['id'], data: TVoidServicePeriodForm): Promise<TActionState> => {
+export const voidServicePeriod = async (companyId: TCompanyForAdmin['id'], servicePeriodId: TServicePeriodForAdmin['id'], data: TVoidServicePeriodForm): Promise<TActionState> => {
   const parsed = VoidServicePeriodFormSchema.safeParse(data);
   if (!parsed.success) return { error: 'Datos inválidos', success: '' };
 
@@ -48,7 +48,7 @@ export const voidServicePeriod = async (companyId: TCompanyForAdmin['id'], servi
   }
 };
 
-export const updateServicePeriodNote = async (companyId: TCompanyForAdmin['id'], servicePeriodId: TServicePeriod['id'], data: TUpdateServicePeriodNoteForm): Promise<TActionState> => {
+export const updateServicePeriodNote = async (companyId: TCompanyForAdmin['id'], servicePeriodId: TServicePeriodForAdmin['id'], data: TUpdateServicePeriodNoteForm): Promise<TActionState> => {
   const parsed = UpdateServicePeriodNoteFormSchema.safeParse(data);
   if (!parsed.success) return { error: 'Datos inválidos', success: '' };
 

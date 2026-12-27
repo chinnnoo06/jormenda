@@ -5,7 +5,6 @@ import { ActionButton } from '../buttons/ActionButton';
 import { Badge } from '../data-display/Badge';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '../shadcn/command';
 import { Popover, PopoverContent, PopoverTrigger } from '../shadcn/popover';
-import { Separator } from '../shadcn/separator';
 
 export type TDataTableFilterOption = {
   label: string;
@@ -43,7 +42,7 @@ export const DataTableFacetedFilter = ({ title, options, value, onChange, single
           {title}
           {selected.size > 0 && (
             <>
-              <Separator orientation="vertical" className="h-4" />
+              <span className="h-4 w-px shrink-0 bg-line" aria-hidden />
               <Badge tone="muted" className="lg:hidden">
                 {selected.size}
               </Badge>

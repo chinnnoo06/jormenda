@@ -364,7 +364,7 @@ const warnings: TWarningSeed[] = [
         legalSource: 'Art. 166 LFT',
     },
     {
-        key: WarningKey.LACTATION_REDUCED_HOUR, level: WarningLevel.CONDITION, condition: WarningCondition.LACTATION, severity: WarningSeverity.INFO,
+        key: WarningKey.LACTATION_REDUCED_HOUR, level: WarningLevel.CONDITION, condition: WarningCondition.LACTATION, severity: WarningSeverity.INFO, thresholdMinutes: 15,
         workerTemplate: null,
         ownerTemplate: 'Tiene jornada reducida por lactancia y el {date} trabajó {worked}; con la reducción de una hora, su jornada de ese día era de {limit}.',
         description: 'Lactancia con jornada reducida: si acordaste reducirle una hora la jornada en lugar de los dos descansos de media hora, te avisa cuando trabaja más que eso.',

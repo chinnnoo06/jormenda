@@ -1,5 +1,4 @@
 import { Navigate } from 'react-router';
-import { useQueryClient } from '@tanstack/react-query';
 import { HiOutlineExclamationTriangle } from 'react-icons/hi2';
 import { AuthHeading } from '@/components/dashboard/auth/AuthHeading';
 import { ContactCard } from '@/components/dashboard/company-status/ContactCard';
@@ -7,12 +6,12 @@ import { RejectedCompanyForm } from '@/components/dashboard/company-status/Rejec
 import { ReviewTimeline } from '@/components/dashboard/company-status/ReviewTimeline';
 import { Badge } from '@/components/dashboard/ui/data-display/Badge';
 import { Spinner } from '@/components/dashboard/ui/feedback/Spinner';
+import { FormSkeleton } from '@/components/dashboard/ui/skeletons/FormSkeleton';
 import { useGetOwnerMe } from '@/hooks/auth/useGetOwnerMe';
 import { useGetCompanyForOwner } from '@/hooks/company/useGetCompanyForOwner';
 import { useGetCompanyFormCatalog } from '@/hooks/catalog/useGetCompanyFormCatalog';
 
 export const UnverifiedCompanyPage = () => {
-  const queryClient = useQueryClient();
   const { data: session, isPending } = useGetOwnerMe();
   
   // Los datos para corregir solo se piden si la empresa está rechazada.
@@ -31,32 +30,30 @@ export const UnverifiedCompanyPage = () => {
   if (rejected) {
     return (
       <>
-        <AuthHeading title="Necesitamos que corrijas tus datos" before={<Badge tone="alert">Rechazada</Badge>}>
-          <p>
-            Revisamos el registro de <strong className="font-medium text-main">{companyName}</strong> y encontramos un problema. Corrígelo y lo volvemos a revisar.
-          </p>
-        </AuthHeading>
-        {session.company.rejectionReason && (
-          <div role="status" className="flex gap-2 rounded-xl border border-warning/30 bg-warning/10 p-4 text-xs lg:text-sm">
-            <HiOutlineExclamationTriangle className="mt-px size-4 shrink-0 text-warning lg:size-4.5" aria-hidden />
-            <div className="flex flex-col gap-2">
-              <p className="font-medium text-warning">Motivo del rechazo</p>
-              <p className="leading-relaxed text-main">{session.company.rejectionReason}</p>
-            </div>
-          </div>
-        )}
-        {company && catalog ? (
-          <RejectedCompanyForm
-            company={company}
-            states={catalog.states}
-            // Ya quedó pendiente: al recargar la sesión, esta misma página muestra «En revisión».
-            onSuccess={() => {
-              queryClient.invalidateQueries({ queryKey: ['company', 'owner'] });
-              queryClient.invalidateQueries({ queryKey: ['session', 'owner'] });
-            }}
-          />
+        <AuthHeading
+          title="Necesitamos que corrijas tus datos"
+          before={<Badge tone="alert">Rechazada</Badge>}
+          description={
+            <>
+              Revisamos el registro de <strong className="font-medium text-main">{companyName}</strong> y encontramos un problema. Corrígelo y lo volvemos a revisar.
+            </>
+          }
+        />
+        {!company || !catalog ? (
+          <FormSkeleton fields={5} />
         ) : (
-          <Spinner label="Cargando tus datos…" />
+          <>
+            {company.rejectionReason && (
+              <div role="status" className="flex gap-2 rounded-xl border border-warning/30 bg-warning/10 p-4 text-xs lg:text-sm">
+                <HiOutlineExclamationTriangle className="mt-px size-4 shrink-0 text-warning lg:size-4.5" aria-hidden />
+                <div className="flex flex-col gap-2">
+                  <p className="font-medium text-warning">Motivo del rechazo</p>
+                  <p className="leading-relaxed text-main">{company.rejectionReason}</p>
+                </div>
+              </div>
+            )}
+            <RejectedCompanyForm company={company} states={catalog.states} />
+          </>
         )}
       </>
     );
@@ -64,12 +61,15 @@ export const UnverifiedCompanyPage = () => {
 
   return (
     <>
-      <AuthHeading title="Estamos revisando tus datos" before={<Badge tone="alert">En revisión</Badge>}>
-        <p>
-          <strong className="font-medium text-main">{companyName}</strong> quedó registrada. En cuanto revisemos tus datos te avisamos por correo a{' '}
-          <strong className="font-medium text-main">{session.email}</strong>.
-        </p>
-      </AuthHeading>
+      <AuthHeading
+        title="Estamos revisando tus datos"
+        before={<Badge tone="alert">En revisión</Badge>}
+        description={
+          <>
+            <strong className="font-medium text-main">{companyName}</strong> quedó registrada. En cuanto revisemos tus datos te avisamos por correo a <strong className="font-medium text-main">{session.email}</strong>.
+          </>
+        }
+      />
       <ReviewTimeline />
       <ContactCard title="¿Tienes prisa o algo cambió?" text="Escríbenos y lo revisamos contigo. Respondemos de lunes a sábado, de 9:00 a 19:00." />
     </>

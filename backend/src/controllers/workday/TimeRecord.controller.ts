@@ -2,8 +2,10 @@ import type { NextFunction, Response } from "express"
 import { TimeRecordService } from "../../services/workday/TimeRecord.service";
 import { TRequestWithWorker } from "../../types/express/user/worker/worker";
 import { TRequestWithCompany } from "../../types/express/company/company";
-import { TCreateTimeRecordDto, TGetTimeRecordsQueryDto } from "../../types/workday/timeRecord/timeRecord.dtos";
+import { TCreateTimeRecordDto, TGetTimeRecordsQueryDto, TGetWorkersTodayQueryParams } from "../../types/workday/timeRecord/timeRecord.dtos";
 import { TRequestWithTargetWorker } from "../../types/express/user/worker/targetWorker";
+
+const WORKERS_TODAY_PAGE_SIZE = 20
 
 export class TimeRecordController {
 
@@ -19,11 +21,11 @@ export class TimeRecordController {
         }
     }
 
-    static getRecordsForWorker = async (req: TRequestWithWorker<{}, {}, {}, TGetTimeRecordsQueryDto>, res: Response, next: NextFunction) => {
+    static getRecordsForWorker = async (req: TRequestWithWorker<{}, {}, {}, TGetTimeRecordsQueryDto> & TRequestWithCompany<{}, {}, {}, TGetTimeRecordsQueryDto>, res: Response, next: NextFunction) => {
         try {
             const { from, to } = req.query
 
-            const data = await TimeRecordService.getRecords(req.worker.id, from, to)
+            const data = await TimeRecordService.getRecordsForWorker(req.worker.id, req.company, from, to)
 
             return res.status(200).json(data);
         } catch (error) {
@@ -48,9 +50,31 @@ export class TimeRecordController {
 
     // --- Dueño ---
 
-    static getWorkersToday = async (req: TRequestWithCompany, res: Response, next: NextFunction) => {
+    static getWorkersToday = async (req: TRequestWithCompany<{}, {}, {}, TGetWorkersTodayQueryParams>, res: Response, next: NextFunction) => {
+        const cursor = req.query.cursor !== undefined ? Number(req.query.cursor) : undefined
+
         try {
-            const data = await TimeRecordService.getWorkersToday(req.company)
+            const data = await TimeRecordService.getWorkersToday(req.company, WORKERS_TODAY_PAGE_SIZE, cursor, req.query.state, req.query.search)
+
+            return res.status(200).json(data);
+        } catch (error) {
+            next(error)
+        }
+    }
+
+    static getWorkersTodayCounts = async (req: TRequestWithCompany, res: Response, next: NextFunction) => {
+        try {
+            const data = await TimeRecordService.getWorkersTodayCounts(req.company)
+
+            return res.status(200).json(data);
+        } catch (error) {
+            next(error)
+        }
+    }
+
+    static getWorkersTodayWarnings = async (req: TRequestWithCompany, res: Response, next: NextFunction) => {
+        try {
+            const data = await TimeRecordService.getWorkersTodayWarnings(req.company)
 
             return res.status(200).json(data);
         } catch (error) {

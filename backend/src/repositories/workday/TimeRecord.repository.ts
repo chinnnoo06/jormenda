@@ -115,9 +115,11 @@ export class TimeRecordRepository {
         })
     }
 
-    static async findByCompanyAndDates(companyId: TimeRecord['companyId'], localDates: string[]) {
+    static async findByWorkersAndDates(workerIds: TimeRecord['workerId'][], localDates: string[]) {
+        if (workerIds.length === 0) return []
+
         return TimeRecord.findAll({
-            where: { companyId, localDate: localDates, voidedAt: null },
+            where: { workerId: workerIds, localDate: localDates, voidedAt: null },
             attributes: ['workerId', 'type', 'serverTime', 'correctedTime', 'timeZone', 'localDate', 'status'],
             order: [[EFFECTIVE_TIME, 'ASC'], ['createdAt', 'ASC']]
         })

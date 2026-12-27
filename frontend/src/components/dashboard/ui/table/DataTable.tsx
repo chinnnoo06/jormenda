@@ -12,8 +12,10 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { HiOutlineChevronDown } from 'react-icons/hi2';
+import { useCardLayout } from '@/hooks/ui/useCardLayout';
 import { cn } from '@/utils/cn';
 import { ActionButton } from '../buttons/ActionButton';
+import { DataTableCards } from './DataTableCards';
 import { Table } from './Table';
 import { TableBody } from './TableBody';
 import { TableCell } from './TableCell';
@@ -76,6 +78,7 @@ export const DataTable = <TData,>({
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>(initialFilters);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [visible, setVisible] = useState(pageSize);
+  const cardLayout = useCardLayout();
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
@@ -127,46 +130,54 @@ export const DataTable = <TData,>({
   return (
     <div className="flex flex-1 flex-col gap-4">
       {!hideToolbar && <DataTableToolbar table={table} search={toolbarSearch} filters={toolbarFilters} />}
-      <div aria-busy={refreshing || undefined} className={cn('overflow-hidden rounded-xl border border-line bg-card transition-opacity duration-300', refreshing && 'opacity-60')}>
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHeaderCell
-                    key={header.id}
-                    colSpan={header.colSpan}
-                    className={cn(header.column.columnDef.meta?.className, header.column.columnDef.meta?.thClassName)}
-                  >
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
-                  </TableHeaderCell>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {shown.length ? (
-              shown.map((row) => (
-                <TableRow key={row.id} data-state={row.getIsSelected() ? 'selected' : undefined}>
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className={cn(cell.column.columnDef.meta?.className, cell.column.columnDef.meta?.tdClassName)}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
+      {/* En tarjetas cada fila lleva su propio borde: el contenedor solo atenúa mientras llega la consulta. */}
+      <div
+        aria-busy={refreshing || undefined}
+        className={cn('transition-opacity duration-300', !cardLayout && 'overflow-hidden rounded-xl border border-line bg-card', refreshing && 'opacity-60')}
+      >
+        {cardLayout ? (
+          <DataTableCards rows={shown} emptyText={emptyText} />
+        ) : (
+          <Table>
+            <TableHeader>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => (
+                    <TableHeaderCell
+                      key={header.id}
+                      colSpan={header.colSpan}
+                      className={cn(header.column.columnDef.meta?.className, header.column.columnDef.meta?.thClassName)}
+                    >
+                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    </TableHeaderCell>
                   ))}
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} align="center" className="h-24 text-secondary">
-                  {emptyText}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {shown.length ? (
+                shown.map((row) => (
+                  <TableRow key={row.id} data-state={row.getIsSelected() ? 'selected' : undefined}>
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id} className={cn(cell.column.columnDef.meta?.className, cell.column.columnDef.meta?.tdClassName)}>
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={columns.length} align="center" className="h-24 text-secondary">
+                    {emptyText}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-secondary lg:text-sm">
-        <span className="cifra">
+        <span className="tabular-nums">
           {enableRowSelection && selectedCount > 0 ? `${selectedCount} de ${total} seleccionados` : `Mostrando ${shown.length} de ${total}`}
         </span>
         {hasMore && (

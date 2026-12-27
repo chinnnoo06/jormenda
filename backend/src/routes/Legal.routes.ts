@@ -26,11 +26,21 @@ router.post('/owner/accept',
     LegalController.acceptOwnerLegal
 )
 
+router.get('/owner/acceptances',
+    authOwner,
+    LegalController.getOwnerAcceptances
+)
+
 router.post('/worker/accept',
     authWorker,
     validateAcceptLegalInput,
     handleInputErrors,
     LegalController.acceptWorkerLegal
+)
+
+router.get('/worker/acceptances',
+    authWorker,
+    LegalController.getWorkerAcceptances
 )
 
 export default router

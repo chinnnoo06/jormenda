@@ -25,6 +25,21 @@ export class DailySummaryRepository {
         }) as unknown as Promise<TWorkedDay[]>
     }
 
+    static async getByWorkersAndDateRangeQuery(workerIds: DailySummary['workerId'][], from: string, to: string): Promise<TDailySummaryInCompanyQuery[]> {
+        if (workerIds.length === 0) return []
+
+        const summaries = await DailySummary.findAll({
+            where: { workerId: workerIds, localDate: { [Op.between]: [from, to] } },
+            attributes: [
+                'workerId', 'localDate', 'workedMinutes', 'ordinaryMinutes', 'doubleOvertimeMinutes', 'tripleOvertimeMinutes',
+                'breakMinutes', 'maxDailyMinutes', 'isRestDayWorked', 'status'
+            ],
+            order: [['localDate', 'ASC']]
+        })
+
+        return summaries.map(summary => summary.get({ plain: true })) as TDailySummaryInCompanyQuery[]
+    }
+
     static async getByWorkerAndDateRangeQuery(workerId: DailySummary['workerId'], from: string, to: string): Promise<TDailySummaryQuery[]> {
         const summaries = await DailySummary.findAll({
             where: { workerId, localDate: { [Op.between]: [from, to] } },

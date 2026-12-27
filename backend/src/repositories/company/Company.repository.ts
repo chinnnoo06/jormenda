@@ -8,7 +8,7 @@ import Owner from "../../models/user/owner/Owner"
 import ServicePeriod from "../../models/company/ServicePeriod"
 import Plan from "../../models/company/Plan"
 import { unaccentILike } from "../../utils/search"
-import { TCompaniesFilter, TCompanyInListQuery, TCompanyForAdminQuery, TCompanyForOwnerQuery } from "../../types/company/company.types"
+import { TCompaniesFilter, TCompanyInListQuery, TCompanyForAdminQuery, TCompanyForOwnerQuery, TSameRfcCompany } from "../../types/company/company.types"
 
 export class CompanyRepository {
 
@@ -28,12 +28,19 @@ export class CompanyRepository {
         })
     }
 
-    static async findByRfc(rfc: Company['rfc'], transaction?: Transaction) {
-        return Company.findOne({
-            where: { rfc },
-            attributes: ['id'],
-            transaction
+    static async findSameRfc(rfc: Company['rfc'], excludeId: Company['id']): Promise<TSameRfcCompany[]> {
+        const companies = await Company.findAll({
+            where: { rfc, id: { [Op.ne]: excludeId } },
+            attributes: ['id', 'legalName', 'tradeName', 'validationStatus', 'isSuspended', 'createdAt'],
+            include: [{
+                model: Owner,
+                as: 'owner',
+                attributes: ['fullName', 'email']
+            }],
+            order: [['createdAt', 'ASC']]
         })
+
+        return companies.map(company => company.get({ plain: true }) as unknown as TSameRfcCompany)
     }
 
     static async approve(id: Company['id'], adminId: number, transaction: Transaction) {

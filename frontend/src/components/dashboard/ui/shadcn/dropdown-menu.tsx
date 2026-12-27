@@ -5,11 +5,11 @@ import { cn } from '@/utils/cn';
 
 // Estilos compartidos, con las reglas del dashboard (tokens, rounded-xl, dos tamaños de texto e icono, duration-300).
 const CONTENT =
-  'z-50 min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-xl border border-line bg-card p-2 text-main shadow-md duration-300 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95';
+  'z-50 min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) scrollbar-thin overflow-x-hidden overflow-y-auto rounded-xl border border-line bg-card p-2 text-main shadow-md duration-300 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95';
 
-// Renglón: peso normal (como la barra lateral); el icono toma el color del texto.
+// Renglón: peso normal (como la barra lateral) y el de la página actual (aria-current) en surface y font-medium; el icono toma el color del texto.
 const ITEM =
-  "relative flex cursor-pointer items-center gap-2 rounded-xl px-2 py-2 text-xs text-main transition-colors duration-300 outline-hidden select-none focus:bg-surface data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-8 lg:text-sm [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 lg:[&_svg:not([class*='size-'])]:size-4.5";
+  "relative flex cursor-pointer items-center gap-2 rounded-xl px-2 py-2 text-xs text-main transition-colors duration-300 outline-hidden select-none focus:bg-surface aria-[current=page]:bg-surface aria-[current=page]:font-medium data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-8 lg:text-sm [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 lg:[&_svg:not([class*='size-'])]:size-4.5";
 
 // Casilla o radio: espacio a la izquierda para su marca.
 const INDICATOR = 'pointer-events-none absolute left-2 flex size-4 items-center justify-center lg:size-4.5';

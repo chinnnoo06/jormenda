@@ -1,39 +1,35 @@
+import { useEffect } from 'react';
 import { HiOutlineArrowPath } from 'react-icons/hi2';
-import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useCountdown } from '@/hooks/ui/useCountdown';
-import { resendOwnerVerifyEmail } from '@/services/auth/auth.service';
+import { useAuthOwner } from '@/hooks/auth/useAuthOwner';
 import { ActionButton } from '../ui/buttons/ActionButton';
-
-type TResendVerifyEmailButtonProps = {
-  email: string;
-};
 
 const RESEND_SECONDS = 60;
 
 const formatSeconds = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
-export const ResendVerifyEmailButton = ({ email }: TResendVerifyEmailButtonProps) => {
+export const ResendVerifyEmailButton = ({ email }: { email: string }) => {
   const { seconds, restart } = useCountdown(RESEND_SECONDS);
 
-  const { mutate, isPending } = useMutation({
-    mutationFn: resendOwnerVerifyEmail,
-    onSuccess: (state) => {
-      if (state.error) {
-        toast.error(state.error, { id: 'resend-verify-email' });
-        return;
-      }
-      toast.success(state.success, { id: 'resend-verify-email' });
-      restart();
-    },
-  });
+  const { resendVerifyEmail } = useAuthOwner();
+
+  useEffect(() => {
+    if (resendVerifyEmail.error) toast.error(resendVerifyEmail.error, { id: 'resend-verify-email' });
+  }, [resendVerifyEmail.error]);
+
+  useEffect(() => {
+    if (!resendVerifyEmail.success) return;
+    toast.success(resendVerifyEmail.success, { id: 'resend-verify-email' });
+    restart();
+  }, [resendVerifyEmail.success, restart]);
 
   const waiting = seconds > 0;
 
   return (
-    <ActionButton variant="primary" width="full" disabled={waiting || isPending} onClick={() => mutate(email)}>
+    <ActionButton variant="primary" width="full" disabled={waiting || resendVerifyEmail.loading} onClick={() => resendVerifyEmail.handleResendVerifyEmail(email)}>
       <HiOutlineArrowPath aria-hidden />
-      {isPending ? 'Reenviando…' : waiting ? <span className="tabular-nums">Reenviar correo en {formatSeconds(seconds)}</span> : 'Reenviar correo'}
+      {resendVerifyEmail.loading ? 'Reenviando…' : waiting ? <span className="tabular-nums">Reenviar correo en {formatSeconds(seconds)}</span> : 'Reenviar correo'}
     </ActionButton>
   );
 };

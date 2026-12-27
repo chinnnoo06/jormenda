@@ -1,7 +1,6 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
-import type { TCompanyInList } from '@/schemas/company/company.schemas';
+import type { TCompanyInList, TCompanyStatusFilter } from '@/schemas/company/company.schemas';
 import { getCompanies } from '@/services/company/company.service';
-import type { TCompanyStatusFilter } from '@/types/company';
 
 type TUseGetCompaniesParams = {
   search: string;

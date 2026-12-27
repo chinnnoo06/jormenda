@@ -1,8 +1,5 @@
-type TSpanErrorProps = {
-  message?: string;
-};
 
-export const SpanError = ({ message }: TSpanErrorProps) => {
+export const SpanError = ({ message }: { message?: string }) => {
   if (!message) return null;
 
   return (

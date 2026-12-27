@@ -1,18 +1,19 @@
-import { HiOutlineBuildingOffice2, HiOutlinePaperAirplane, HiOutlineUser } from 'react-icons/hi2';
+import { useEffect } from 'react';
+import { HiOutlinePaperAirplane } from 'react-icons/hi2';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ResubmitCompanyFormSchema, type TResubmitCompanyForm, type TResubmitCompanyFormInput } from '@/schemas/company/company.form.schemas';
+import { ResubmitCompanyFormSchema, type TResubmitCompanyForm } from '@/schemas/company/company.form.schemas';
 import type { TCompanyForOwner } from '@/schemas/company/company.schemas';
 import type { TState } from '@/schemas/catalog/catalog.response.schemas';
-import { resubmitCompany } from '@/services/company/company.service';
+import { useCompany } from '@/hooks/company/useCompany';
 import { ActionButton } from '../ui/buttons/ActionButton';
 import { FormSection } from '../ui/form/FormSection';
 import { HelpText } from '../ui/form/HelpText';
 import { Input } from '../ui/form/Input';
 import { Label } from '../ui/form/Label';
 import { MaskedInput } from '../ui/form/MaskedInput';
+import { PERSON_TYPE_OPTIONS } from '@/utils/data/dashboard/companyLabels';
 import { OptionCards } from '../ui/form/OptionCards';
 import { Select } from '../ui/form/Select';
 import { SpanError } from '../ui/form/SpanError';
@@ -20,12 +21,13 @@ import { SpanError } from '../ui/form/SpanError';
 type TRejectedCompanyFormProps = {
   company: TCompanyForOwner;
   states: TState[];
-  onSuccess: () => void;
 };
 
 // Corregir los datos que rechazamos y reenviar la empresa a revisión.
-export const RejectedCompanyForm = ({ company, states, onSuccess }: TRejectedCompanyFormProps) => {
-  const { register, handleSubmit, control, formState: { errors } } = useForm<TResubmitCompanyFormInput, unknown, TResubmitCompanyForm>({
+export const RejectedCompanyForm = ({ company, states }: TRejectedCompanyFormProps) => {
+  const { resubmitCompany } = useCompany();
+
+  const { register, handleSubmit, control, formState: { errors } } = useForm<TResubmitCompanyForm>({
     resolver: zodResolver(ResubmitCompanyFormSchema),
     defaultValues: {
       personType: company.personType,
@@ -38,20 +40,18 @@ export const RejectedCompanyForm = ({ company, states, onSuccess }: TRejectedCom
 
   const isLegalEntity = useWatch({ control, name: 'personType' }) === 'legal_entity';
 
-  const { mutate, isPending } = useMutation({
-    mutationFn: resubmitCompany,
-    onSuccess: (state) => {
-      if (state.error) {
-        toast.error(state.error, { id: 'resubmit-company' });
-        return;
-      }
-      toast.success(state.success, { id: 'resubmit-company' });
-      onSuccess();
-    },
-  });
+  useEffect(() => {
+    if (resubmitCompany.error) toast.error(resubmitCompany.error, { id: 'resubmit-company' });
+  }, [resubmitCompany.error]);
+
+  useEffect(() => {
+    if (resubmitCompany.success) toast.success(resubmitCompany.success, { id: 'resubmit-company' });
+  }, [resubmitCompany.success]);
+
+  const onSubmit = (data: TResubmitCompanyForm) => resubmitCompany.handleResubmitCompany(data);
 
   return (
-    <form className="flex w-full flex-col gap-4" noValidate onSubmit={handleSubmit((data) => mutate(data))}>
+    <form className="flex w-full flex-col gap-6" noValidate onSubmit={handleSubmit(onSubmit)}>
       <FormSection>
         <Controller
           name="personType"
@@ -62,10 +62,7 @@ export const RejectedCompanyForm = ({ company, states, onSuccess }: TRejectedCom
               name={field.name}
               defaultValue={field.value}
               onValueChange={field.onChange}
-              options={[
-                { value: 'legal_entity', title: 'Persona moral', detail: 'S.A., S. de R.L., etc.', icon: <HiOutlineBuildingOffice2 className="size-4 lg:size-4.5" aria-hidden /> },
-                { value: 'individual', title: 'Persona física', detail: 'Con actividad empresarial', icon: <HiOutlineUser className="size-4 lg:size-4.5" aria-hidden /> },
-              ]}
+              options={PERSON_TYPE_OPTIONS}
             />
           )}
         />
@@ -110,8 +107,8 @@ export const RejectedCompanyForm = ({ company, states, onSuccess }: TRejectedCom
         </div>
       </FormSection>
 
-      <ActionButton type="submit" width="full" loading={isPending}>
-        {isPending ? 'Enviando…' : 'Reenviar a revisión'}
+      <ActionButton type="submit" width="full" loading={resubmitCompany.loading}>
+        {resubmitCompany.loading ? 'Enviando…' : 'Reenviar a revisión'}
         <HiOutlinePaperAirplane aria-hidden />
       </ActionButton>
     </form>

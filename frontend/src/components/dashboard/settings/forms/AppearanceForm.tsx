@@ -1,34 +1,29 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useTheme } from '@/hooks/useTheme';
-import type { TTheme } from '@/types/theme';
+import { cn } from '@/utils/cn';
+import type { TTheme } from '@/types/dashboard/theme';
 import { HiOutlineCheck } from 'react-icons/hi2';
 import { ActionButton } from '../../ui/buttons/ActionButton';
-import { RadioGroup, RadioGroupItem } from '../../ui/shadcn/radio-group';
 
-// Miniaturas del tema, como en la referencia, con los colores del manual (Hueso / Tinta).
-const PREVIEW = {
-  light: { frame: 'bg-[#f1ece6]', card: 'bg-white', line: 'bg-[#f1ece6]' },
-  dark: { frame: 'bg-[#171213]', card: 'bg-[#2a2324]', line: 'bg-[#6a6360]' },
-};
+// Miniatura de un tema con los mismos tokens de la app: scheme-light / scheme-dark fijan el valor de light-dark()
+// dentro de la miniatura, sin importar el tema que esté puesto.
+const SCHEME = { light: 'scheme-light', dark: 'scheme-dark' } as const;
 
-const ThemePreview = ({ tone }: { tone: 'light' | 'dark' }) => {
-  const colors = PREVIEW[tone];
-  return (
-    <div className={`space-y-2 rounded-sm p-2 ${colors.frame}`}>
-      <div className={`space-y-2 rounded-md p-2 shadow-xs ${colors.card}`}>
-        <div className={`h-2 w-20 rounded-lg ${colors.line}`} />
-        <div className={`h-2 w-25 max-w-full rounded-lg ${colors.line}`} />
-      </div>
-      {[0, 1].map((row) => (
-        <div key={row} className={`flex items-center space-x-2 rounded-md p-2 shadow-xs ${colors.card}`}>
-          <div className={`h-4 w-4 shrink-0 rounded-full ${colors.line}`} />
-          <div className={`h-2 w-25 max-w-full rounded-lg ${colors.line}`} />
-        </div>
-      ))}
+const ThemePreview = ({ tone }: { tone: 'light' | 'dark' }) => (
+  <div className={`flex flex-col gap-2 bg-surface p-2 ${SCHEME[tone]}`}>
+    <div className="flex flex-col gap-2 rounded-xl bg-card p-2 shadow-xs">
+      <div className="h-2 w-20 max-w-full rounded-full bg-line" />
+      <div className="h-2 w-24 max-w-full rounded-full bg-line" />
     </div>
-  );
-};
+    {[0, 1].map((row) => (
+      <div key={row} className="flex items-center gap-2 rounded-xl bg-card p-2 shadow-xs">
+        <div className="size-4 shrink-0 rounded-full bg-line" />
+        <div className="h-2 w-24 max-w-full rounded-full bg-line" />
+      </div>
+    ))}
+  </div>
+);
 
 const OPTIONS: { value: TTheme; label: string }[] = [
   { value: 'light', label: 'Claro' },
@@ -48,28 +43,37 @@ export const AppearanceForm = () => {
         setTheme(value);
         toast.success('Actualizamos tu apariencia', { id: 'update-appearance' });
       }}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-6"
     >
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="flex min-w-0 flex-col gap-2">
         <legend className="sr-only">Tema</legend>
-        <RadioGroup value={value} onValueChange={(next) => setValue(next as TTheme)} className="flex max-w-xl flex-col gap-4 pt-2 sm:flex-row">
+        <div className="grid max-w-xl grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-4">
           {OPTIONS.map((option) => (
-            <label key={option.value} className="block cursor-pointer text-xs text-main sm:flex-1 lg:text-sm [&:has([data-state=checked])>div]:border-brand">
-              <RadioGroupItem value={option.value} className="sr-only" />
-              <div className="items-center rounded-xl border-2 border-line p-2 transition-colors duration-300 hover:border-secondary">
-                {option.value === 'system' ? (
-                  <div className="grid grid-cols-2 overflow-hidden rounded-sm">
-                    <ThemePreview tone="light" />
-                    <ThemePreview tone="dark" />
-                  </div>
-                ) : (
-                  <ThemePreview tone={option.value} />
-                )}
+            <label key={option.value} className="group block min-w-0 cursor-pointer text-xs text-main lg:text-sm [&:has(:checked)>div]:border-brand">
+              <input
+                type="radio"
+                name="theme"
+                value={option.value}
+                checked={value === option.value}
+                onChange={() => setValue(option.value)}
+                className="peer sr-only"
+              />
+              <div className="items-center rounded-xl border-2 border-line p-2 transition-colors duration-300 group-hover:border-secondary peer-focus-visible:ring-[1px] peer-focus-visible:ring-secondary/50">
+                <div className={cn('overflow-hidden rounded-xl', option.value === 'system' && 'grid grid-cols-2')}>
+                  {option.value === 'system' ? (
+                    <>
+                      <ThemePreview tone="light" />
+                      <ThemePreview tone="dark" />
+                    </>
+                  ) : (
+                    <ThemePreview tone={option.value} />
+                  )}
+                </div>
               </div>
               <span className="block w-full p-2 text-center font-normal">{option.label}</span>
             </label>
           ))}
-        </RadioGroup>
+        </div>
       </fieldset>
       <ActionButton type="submit">
         Actualizar preferencias

@@ -1,14 +1,26 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { approveCompany, reactivateCompany, rejectCompany, suspendCompany, updateCompanyLegalName } from '@/services/company/company.service';
+import {
+  approveCompany,
+  deleteCompanyLogo,
+  reactivateCompany,
+  rejectCompany,
+  resubmitCompany,
+  suspendCompany,
+  updateCompany,
+  updateCompanyLegalName,
+  updateCompanyLogo,
+} from '@/services/company/company.service';
 import type { TApproveCompanyForm, TRejectCompanyForm, TSuspendCompanyForm, TUpdateCompanyLegalNameForm } from '@/schemas/company/company.form.schemas';
 
-export const useCompany = ({ companyId }: { companyId: number }) => {
+// companyId solo para las acciones del admin; las del dueño (reenviar a revisión, editar sus datos y su logo) no lo mandan: su empresa sale de la sesión.
+export const useCompany = ({ companyId }: { companyId?: number } = {}) => {
   const queryClient = useQueryClient();
 
   const invalidate = () => {
-    queryClient.invalidateQueries({ queryKey: ['company'] });
+    queryClient.invalidateQueries({ queryKey: ['company', companyId] });
     queryClient.invalidateQueries({ queryKey: ['companies'] });
+    queryClient.invalidateQueries({ queryKey: ['audit-logs', companyId] });
   };
 
   const [errorApproveCompany, setErrorApproveCompany] = useState<string | null>(null);
@@ -26,8 +38,20 @@ export const useCompany = ({ companyId }: { companyId: number }) => {
   const [errorUpdateCompanyLegalName, setErrorUpdateCompanyLegalName] = useState<string | null>(null);
   const [successUpdateCompanyLegalName, setSuccessUpdateCompanyLegalName] = useState<string | null>(null);
 
+  const [errorUpdateCompany, setErrorUpdateCompany] = useState<string | null>(null);
+  const [successUpdateCompany, setSuccessUpdateCompany] = useState<string | null>(null);
+
+  const [errorUpdateLogo, setErrorUpdateLogo] = useState<string | null>(null);
+  const [successUpdateLogo, setSuccessUpdateLogo] = useState<string | null>(null);
+
+  const [errorDeleteLogo, setErrorDeleteLogo] = useState<string | null>(null);
+  const [successDeleteLogo, setSuccessDeleteLogo] = useState<string | null>(null);
+
+  const [errorResubmitCompany, setErrorResubmitCompany] = useState<string | null>(null);
+  const [successResubmitCompany, setSuccessResubmitCompany] = useState<string | null>(null);
+
   const approve = useMutation({
-    mutationFn: (data: TApproveCompanyForm) => approveCompany(companyId, data),
+    mutationFn: (data: TApproveCompanyForm) => approveCompany(companyId as number, data),
     onMutate: () => {
       setErrorApproveCompany(null);
       setSuccessApproveCompany(null);
@@ -40,7 +64,7 @@ export const useCompany = ({ companyId }: { companyId: number }) => {
   });
 
   const reject = useMutation({
-    mutationFn: (data: TRejectCompanyForm) => rejectCompany(companyId, data),
+    mutationFn: (data: TRejectCompanyForm) => rejectCompany(companyId as number, data),
     onMutate: () => {
       setErrorRejectCompany(null);
       setSuccessRejectCompany(null);
@@ -53,7 +77,7 @@ export const useCompany = ({ companyId }: { companyId: number }) => {
   });
 
   const suspend = useMutation({
-    mutationFn: (data: TSuspendCompanyForm) => suspendCompany(companyId, data),
+    mutationFn: (data: TSuspendCompanyForm) => suspendCompany(companyId as number, data),
     onMutate: () => {
       setErrorSuspendCompany(null);
       setSuccessSuspendCompany(null);
@@ -66,7 +90,7 @@ export const useCompany = ({ companyId }: { companyId: number }) => {
   });
 
   const reactivate = useMutation({
-    mutationFn: () => reactivateCompany(companyId),
+    mutationFn: () => reactivateCompany(companyId as number),
     onMutate: () => {
       setErrorReactivateCompany(null);
       setSuccessReactivateCompany(null);
@@ -79,7 +103,7 @@ export const useCompany = ({ companyId }: { companyId: number }) => {
   });
 
   const updateLegalName = useMutation({
-    mutationFn: (data: TUpdateCompanyLegalNameForm) => updateCompanyLegalName(companyId, data),
+    mutationFn: (data: TUpdateCompanyLegalNameForm) => updateCompanyLegalName(companyId as number, data),
     onMutate: () => {
       setErrorUpdateCompanyLegalName(null);
       setSuccessUpdateCompanyLegalName(null);
@@ -88,6 +112,65 @@ export const useCompany = ({ companyId }: { companyId: number }) => {
       if (state.error) return setErrorUpdateCompanyLegalName(state.error);
       setSuccessUpdateCompanyLegalName(state.success);
       invalidate();
+    },
+  });
+
+  // Dueño: el nombre comercial y el logo también salen en la barra lateral, así que se invalida la sesión.
+  const invalidateOwnerCompany = () => {
+    queryClient.invalidateQueries({ queryKey: ['company', 'owner'] });
+    queryClient.invalidateQueries({ queryKey: ['session', 'owner'] });
+  };
+
+  const update = useMutation({
+    mutationFn: updateCompany,
+    onMutate: () => {
+      setErrorUpdateCompany(null);
+      setSuccessUpdateCompany(null);
+    },
+    onSuccess: (state) => {
+      if (state.error) return setErrorUpdateCompany(state.error);
+      setSuccessUpdateCompany(state.success);
+      invalidateOwnerCompany();
+    },
+  });
+
+  const updateLogo = useMutation({
+    mutationFn: updateCompanyLogo,
+    onMutate: () => {
+      setErrorUpdateLogo(null);
+      setSuccessUpdateLogo(null);
+    },
+    onSuccess: (state) => {
+      if (state.error) return setErrorUpdateLogo(state.error);
+      setSuccessUpdateLogo(state.success);
+      invalidateOwnerCompany();
+    },
+  });
+
+  const deleteLogo = useMutation({
+    mutationFn: deleteCompanyLogo,
+    onMutate: () => {
+      setErrorDeleteLogo(null);
+      setSuccessDeleteLogo(null);
+    },
+    onSuccess: (state) => {
+      if (state.error) return setErrorDeleteLogo(state.error);
+      setSuccessDeleteLogo(state.success);
+      invalidateOwnerCompany();
+    },
+  });
+
+  // Ya queda pendiente: al recargar la sesión, la pantalla de la empresa sin verificar muestra «En revisión».
+  const resubmit = useMutation({
+    mutationFn: resubmitCompany,
+    onMutate: () => {
+      setErrorResubmitCompany(null);
+      setSuccessResubmitCompany(null);
+    },
+    onSuccess: (state) => {
+      if (state.error) return setErrorResubmitCompany(state.error);
+      setSuccessResubmitCompany(state.success);
+      invalidateOwnerCompany();
     },
   });
 
@@ -121,6 +204,30 @@ export const useCompany = ({ companyId }: { companyId: number }) => {
       loading: updateLegalName.isPending,
       error: errorUpdateCompanyLegalName,
       success: successUpdateCompanyLegalName,
+    },
+    updateCompany: {
+      handleUpdateCompany: update.mutate,
+      loading: update.isPending,
+      error: errorUpdateCompany,
+      success: successUpdateCompany,
+    },
+    updateLogo: {
+      handleUpdateLogo: updateLogo.mutate,
+      loading: updateLogo.isPending,
+      error: errorUpdateLogo,
+      success: successUpdateLogo,
+    },
+    deleteLogo: {
+      handleDeleteLogo: deleteLogo.mutate,
+      loading: deleteLogo.isPending,
+      error: errorDeleteLogo,
+      success: successDeleteLogo,
+    },
+    resubmitCompany: {
+      handleResubmitCompany: resubmit.mutate,
+      loading: resubmit.isPending,
+      error: errorResubmitCompany,
+      success: successResubmitCompany,
     },
   };
 };

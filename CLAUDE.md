@@ -1,7 +1,6 @@
 # Jormenda — control de jornada laboral (SaaS) — MVP
 
 > Contexto general del proyecto. Los detalles técnicos están en `backend/CLAUDE.md` (Express) y `frontend/CLAUDE.md` (React + Vite).
-> Requerimientos completos: `docs/requerimientos.md` (fuente de verdad para funcionalidades).
 
 ## Qué es
 
@@ -17,7 +16,7 @@ Aplicación web (PWA) para registrar electrónicamente la jornada laboral (entra
 ```
 JORMENDA/
 ├── CLAUDE.md        ← este archivo
-├── docs/            ← requerimientos
+├── docs/            ← guías (hoy: landing.md, para pasar la landing de Next.js a este proyecto)
 ├── backend/         ← API en Express + PostgreSQL (ver backend/CLAUDE.md)
 └── frontend/        ← SPA en React + Vite: landing pública + paneles del dueño, del trabajador y del admin, PWA
                        (ver frontend/CLAUDE.md)
@@ -26,7 +25,7 @@ JORMENDA/
 - Stack: **React + Vite (SPA)** para la landing y los paneles + **Express** (API) + **PostgreSQL**.
 - **La landing va dentro del mismo frontend** (decidido el 2026-12-05), con sus propios componentes (`components/landing/`), separados de los del dashboard. Se pierde algo de SEO frente a un HTML estático, porque el contenido se arma en el navegador: se compensa con title, meta description y Open Graph en `index.html` (y por ruta), `sitemap.xml` y `robots.txt`. Si hiciera falta más SEO, se pueden prerenderizar solo las rutas públicas en el build, sin cambiar de framework.
 - **Por qué no Next.js:** Jormenda es un dashboard detrás de un login, con datos pedidos desde el cliente y una app del trabajador que debe abrir sin conexión. Una SPA encaja mejor, se sirve como archivos estáticos y escala solo escalando Express. Next.js no aporta aquí porque no hay contenido público dinámico que necesite SEO.
-- **Todo bajo el mismo dominio con Nginx (HTTPS):** `/api/...` → Express (`127.0.0.1:4000`) · todo lo demás → la SPA (archivos estáticos, con fallback a `index.html`). Dentro de la SPA, React Router separa la landing (`/`, páginas públicas) de los paneles (`/app/...`). Mismo dominio = la cookie de sesión se comparte. Como el frontend es una SPA que llama a la API desde el navegador, Express usa `cors` con lista blanca (`FRONTEND_URL`) y `credentials: true`.
+- **Todo bajo el mismo dominio con Nginx (HTTPS):** `/api/...` → Express (`127.0.0.1:4000`) · `/files/...` → la carpeta de uploads, directo desde Nginx (imágenes subidas: fotos y logos) · todo lo demás → la SPA (archivos estáticos, con fallback a `index.html`). Dentro de la SPA, React Router separa la landing (`/`, páginas públicas) de los paneles (`/app/...`). Mismo dominio = la cookie de sesión se comparte. Como el frontend es una SPA que llama a la API desde el navegador, Express usa `cors` con lista blanca (`FRONTEND_URL`) y `credentials: true`.
 - Express y PostgreSQL escuchan solo en `127.0.0.1`; el firewall solo abre SSH y 80/443. Nginx es la única puerta y pasa la IP real a Express (`X-Forwarded-For`), que la usa con `app.set('trust proxy', 'loopback')` para el rate limit.
 - Gestor de paquetes: pnpm. Todo en TypeScript (`strict: false`, con `strictNullChecks`).
 - Interfaz en español de México; zona horaria de la empresa.
@@ -100,7 +99,7 @@ dueños (Owner)      id, empresa_id, nombre_completo, email (único, login), cor
 trabajadores        id, public_id, empresa_id, numero_empleado? (interno del dueño, único por empresa),
 (Worker)            nombre_completo, username (único, login; siempre lo captura el dueño),
                     telefono?, email?, avatar?, password (null hasta activar),
-                    fecha_nacimiento, curp (obligatoria, única por empresa), puesto, hora_entrada?, hora_salida? (horario pactado, opcional), dia_descanso,
+                    fecha_nacimiento, curp (obligatoria, única por empresa), puesto (obligatorio desde el 2026-12-24: la STPS lo pide en el registro), hora_entrada?, hora_salida? (horario pactado, opcional), dia_descanso,
                     fecha_alta, fecha_baja, activo, token_version, ultimo_acceso,
                     aviso_privacidad_id?, privacidad_aceptada_en? (al activar su cuenta; no acepta términos)
 tokens_dueño        id, owner_id, tipo (email_verification|password_reset|email_change), token_hash, expira_en, usado_en,
@@ -205,7 +204,7 @@ Notas:
   - **Cambio de plan a mitad de periodo** (sin prorrateo, como Hostinger): el periodo nuevo empieza de inmediato (hoy) y se cobra completo. El periodo actual se corta llenando `cortado_en` con el día anterior; su `fecha_fin` original no se modifica.
   - **Registrar un periodo nuevo (hecho el 2026-12-07):** el admin elige renovación o cambio de plan y la fecha de inicio la calcula el backend. Renovación con el servicio vigente, por vencer o en gracia → el día siguiente al fin del último periodo (cubre los días de gracia); renovación con el servicio ya vencido → hoy. Cambio de plan → hoy, y el periodo vigente se corta ayer. El estado del servicio (vigente, por vencer, en gracia, vencido) ya se calcula. Detalles en `backend/CLAUDE.md`.
   - **Errores de captura (hecho el 2026-12-07):** un periodo no se edita. Si se capturó mal (plan, meses, renovación duplicada, empresa equivocada, pago que no llegó), el admin lo **anula** con motivo (queda en la bitácora y en el historial del admin, marcado; deja de contar para todo y el dueño ya no lo ve) y registra el correcto. Solo se puede anular el último periodo. Lo único editable es la nota, también con bitácora.
-- En las URLs se usa `public_id` (UUID), no el ID numérico, solo en recursos que viajan en la URL (trabajadores, correcciones). La empresa no lo lleva. Excepción: las rutas del admin (`/api/admin/companies/:companyId`) sí llevan el `id` numérico de la empresa, porque el admin gestiona todas y su ruta está protegida con `authAdmin`.
+- En las URLs se usa `public_id` (UUID), no el ID numérico, solo en recursos que viajan en la URL (trabajadores, correcciones, incidencias y notificaciones). La empresa no lo lleva. Excepción: las rutas del admin (`/api/admin/companies/:companyId`) sí llevan el `id` numérico de la empresa, porque el admin gestiona todas y su ruta está protegida con `authAdmin`.
 - Los nombres de este borrador están en español para describir; en el código todo va en inglés (ver `backend/CLAUDE.md`).
 
 ## Reglas de negocio clave
@@ -213,10 +212,13 @@ Notas:
 - **Datos legales de la empresa** (`tipo_persona`, `razon_social`, `rfc`):
   - Obligatorios al registrarse. La app valida el formato y el admin los valida manualmente antes de aprobar.
   - Una vez **aprobada** la empresa, el dueño **no** puede editarlos ni solicitar su cambio desde la app (no hay formulario de solicitud; sale del MVP). Si necesita cambiar la razón social, contacta al admin por fuera (WhatsApp o correo).
-  - **Única excepción: empresa rechazada.** Mientras su estado sea `rechazada`, el dueño puede corregir `tipo_persona`, `razon_social` y `rfc`, además de `domicilio` y `estado` (lo que puede motivar un rechazo; el giro y lo demás los corrige cuando ya esté aprobada), y volver a enviarla a revisión: vuelve a `pendiente` y se borra el motivo de rechazo. Misma validación que en el registro (formato según el tipo de persona; RFC único, sin contar a la propia empresa). No va a la bitácora: la empresa nunca operó.
+  - **Única excepción: empresa rechazada.** Mientras su estado sea `rechazada`, el dueño puede corregir `tipo_persona`, `razon_social` y `rfc`, además de `domicilio` y `estado` (lo que puede motivar un rechazo; el giro y lo demás los corrige cuando ya esté aprobada), y volver a enviarla a revisión: vuelve a `pendiente` y se borra el motivo de rechazo. Misma validación que en el registro (formato según el tipo de persona). No va a la bitácora: la empresa nunca operó.
   - El admin puede cambiar **solo** la `razon_social` desde su panel, indicando un motivo; queda en la bitácora con valor anterior, nuevo y motivo (RF-ADM-12).
   - Una vez aprobada, `rfc` y `tipo_persona` nunca cambian, ni por el admin: si cambian, es otra empresa y otra cuenta.
-  - `rfc` es único siempre. Si un cliente con plan vencido regresa, se reactiva su cuenta anterior; no se crea otra con el mismo RFC.
+  - **Una cuenta = una zona horaria, una semana y un plan** (decidido el 2026-12-23). No hay centros de trabajo dentro de una cuenta: todo en ella comparte zona horaria, día de inicio de semana, domicilio, plan (límite de trabajadores) y reportes. **No se limita a una sucursal:** un patrón puede llevar varias sucursales en la misma cuenta si comparten zona horaria (p. ej. dos en la misma ciudad, 10 y 10 trabajadores en un plan de 20); cómo las organiza es decisión suya. Si tiene sucursales con otra zona horaria (otro estado), se recomienda una cuenta por cada una, con un correo de dueño distinto (el correo es el login), y las distingue con el nombre comercial (p. ej. «Abarrotes Pérez – Centro»). No hay reportes consolidados entre cuentas. Limitaciones de agrupar sucursales en una cuenta: los reportes no las separan, y la leyenda de si el registro electrónico es obligatorio (`recordObligation`) cuenta a todos los activos de la cuenta, aunque la STPS cuenta por centro de trabajo (podría decir que es obligatorio antes de lo que le toca). **Esto se explica en la landing, los términos y las preguntas frecuentes** (pendiente).
+  - Por eso `rfc` **no es único** (desde el 2026-12-23; antes sí lo era): varias cuentas pueden tener el mismo RFC. El admin ve en el detalle de la empresa las otras cuentas con ese RFC (`sameRfcCompanies`) y, si no son del mismo patrón, la rechaza con motivo.
+  - Un trabajador que labora en dos sucursales se da de alta en cada cuenta, y cada una calcula sus horas y extras por separado (legalmente se sumarían: es decisión del patrón cómo lo maneja). Jormenda da las horas de cada centro de trabajo.
+  - Si un cliente con plan vencido regresa, se reactiva la cuenta de esa sucursal; no se crea otra para el mismo centro de trabajo.
   - Los reportes usan la razón social actual; los PDF ya generados no cambian.
   - El dueño sí puede editar: nombre comercial, giro, domicilio, estado, logo, zona horaria y día de inicio de semana, **solo con la empresa aprobada y el servicio vigente**. Mientras está pendiente o rechazada no edita nada de esto (se queda lo que capturó al registrarse); la rechazada solo corrige sus datos legales, domicilio y estado al reenviarla. La empresa no tiene teléfono (el de contacto es el del dueño). El giro no es un dato legal: solo decide qué avisos por giro aplican, y cambiarlo afecta los avisos desde ese momento.
 - **Catálogos con `activo`** (giros, motivos de corrección, planes): inactivo = ya no se ofrece para registros nuevos; nunca invalida lo que ya lo usa. Se filtra solo en las listas de los formularios y al validar un valor **nuevo** o que **cambia**; conservar el mismo valor al editar se acepta aunque esté inactivo. Estados y tipos de jornada son fijos (no tienen `activo`).
@@ -375,8 +377,9 @@ Notas:
 ## Infraestructura
 
 - Monolito en un VPS Hostinger KVM 1 (1 vCPU, 4 GB RAM) compartido con otros sitios mientras sea MVP; VPS propio al pasar de ~5 clientes.
-- Base de datos y usuario de PostgreSQL propios (solo en `127.0.0.1`), bloque de Nginx propio (SPA con la landing y los paneles, y `/api`), HTTPS. Express solo en `127.0.0.1`.
+- Base de datos y usuario de PostgreSQL propios (solo en `127.0.0.1`), bloque de Nginx propio (SPA con la landing y los paneles, `/api` y `/files`), HTTPS. Express solo en `127.0.0.1`.
 - La SPA se compila con `vite build` (local o GitHub Actions) y se suben solo los archivos estáticos.
+- **Imágenes subidas (`/files/`):** van aparte de `/api` (son archivos estáticos: sin sesión ni rate limit) y en producción las sirve **Nginx directo del disco**, sin pasar por Express: `location /files/ { alias <UPLOADS_PATH>/; expires 30d; }`. En desarrollo las sirve Express (`express.static`) y el frontend las pide al backend con `VITE_UPLOADS_URL`.
 - PM2 o Docker Compose para reinicio automático. Respaldo diario con `pg_dump` fuera del VPS.
 
 ## Privacidad y legal
@@ -406,10 +409,12 @@ Para después del MVP (lista revisada el 2026-12-18): pagos en línea, facturaci
 
 ## Pendientes
 
+- Explicar en la landing, los términos y las preguntas frecuentes para qué es una cuenta (una zona horaria, una semana y un plan) y cuándo conviene otra cuenta (sucursales en otra zona horaria), con sus limitaciones (ver «Una cuenta = una zona horaria…» en Reglas de negocio).
+
 - Verificar y registrar el dominio .com.mx y la marca Jormenda en MARCia (IMPI).
 - Disposiciones de la STPS: decidido el 2026-12-18. JSON no se hará (basta CSV); marcar sin conexión, después del MVP.
-- **CURP del trabajador:** backend hecho el 2026-12-18, también en los reportes (PDF, Excel y CSV). Falta: frontend (campo con máscara en el alta y la edición, esquema de zod igual al validador) y mencionarla en el aviso de privacidad del trabajador.
-- **Incidencias:** backend hecho el 2026-12-18, también en `/summary` (cada día trae su `incident`), en los reportes (PDF, Excel y CSV) y quitando el aviso de "día sin registro". Falta: frontend.
+- **CURP del trabajador:** backend hecho el 2026-12-18, también en los reportes (PDF, Excel y CSV); frontend hecho (campo con máscara en el alta y la edición, esquema de zod igual al validador, en el detalle del trabajador y en su perfil). Falta: mencionarla en el aviso de privacidad del trabajador.
+- **Incidencias:** backend hecho el 2026-12-18, también en `/summary` (cada día trae su `incident`), en los reportes (PDF, Excel y CSV) y quitando el aviso de "día sin registro". Frontend hecho: el dueño las registra y anula en el detalle del trabajador y el trabajador las ve en su Historial.
 - **Avisos por giro (decidido el 2026-12-18): se quedan, pero se hacen después del MVP.** Se conservan el giro y el nivel `giro` de los avisos (el de transporte saldría de la NOM-087). La leyenda de si el registro electrónico es obligatorio para la empresa ya está hecha (2026-12-18): `recordObligation` en `GET /api/company/legal-warnings` (ver `backend/CLAUDE.md`).
 - Aviso de privacidad y términos.
 - Confirmar los precios de los planes (se ve al final, antes del lanzamiento) (cargados en el seed como propuesta; referencia de competencia: ~$50 MXN por persona al mes + IVA).

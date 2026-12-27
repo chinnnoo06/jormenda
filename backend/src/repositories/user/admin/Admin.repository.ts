@@ -1,7 +1,7 @@
 import { CreationAttributes, Op, Transaction, literal } from "sequelize"
 import Admin from "../../../models/user/admin/Admin"
 import { TSessionQuery } from "../../../types/user/user.types"
-import { TAdminMeQuery } from "../../../types/user/admin.types"
+import { TAdminMeQuery, TAdminProfileQuery } from "../../../types/user/admin.types"
 
 export class AdminRepository {
 
@@ -25,10 +25,18 @@ export class AdminRepository {
 
     static async getMeQuery(id: Admin['id']): Promise<TAdminMeQuery | null> {
         const admin = await Admin.findByPk(id, {
-            attributes: ['id', 'name', 'email', 'lastAccessAt']
+            attributes: ['id', 'name', 'email']
         })
 
         return admin ? admin.get({ plain: true }) as unknown as TAdminMeQuery : null
+    }
+
+    static async getAdminProfileQuery(id: Admin['id']): Promise<TAdminProfileQuery | null> {
+        const admin = await Admin.findByPk(id, {
+            attributes: ['name', 'email', 'pendingEmail', 'lastAccessAt']
+        })
+
+        return admin ? admin.get({ plain: true }) as unknown as TAdminProfileQuery : null
     }
 
     static async findNamesByIds(ids: Admin['id'][]) {

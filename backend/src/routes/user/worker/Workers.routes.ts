@@ -10,7 +10,7 @@ import { validateCreateWorkerInput, validateDeactivateWorkerInput, validateGetWo
 import { WorkerController } from "../../../controllers/user/worker/Worker.controller"
 import { validateEndWorkerConditionInput, validateWorkerConditionInput } from "../../../middleware/user/worker/workerCondition"
 import { WorkerConditionController } from "../../../controllers/user/worker/WorkerCondition.controller"
-import { validateGetTimeRecordsQueryParams } from "../../../middleware/workday/timeRecord"
+import { validateGetTimeRecordsQueryParams, validateGetWorkersTodayQueryParams } from "../../../middleware/workday/timeRecord"
 import { TimeRecordController } from "../../../controllers/workday/TimeRecord.controller"
 import { validateGetWeekSummaryQueryParams } from "../../../middleware/workday/dailySummary"
 import { DailySummaryController } from "../../../controllers/workday/DailySummary.controller"
@@ -21,7 +21,7 @@ import { validateGetWorkerReportQueryParams, validateGetWorkersReportQueryParams
 import { ReportController } from "../../../controllers/workday/Report.controller"
 import { validateCreateIncidentInput, validateGetIncidentsQueryParams, validateIncidentExists, validateIncidentIdParam, validateVoidIncidentInput } from "../../../middleware/workday/incident"
 import { IncidentController } from "../../../controllers/workday/Incident.controller"
-import { validateGetWeeklyCloseQueryParams, validateUpsertWeeklySalariesInput, validateUpsertWeeklySalaryInput, validateWeekStartDateParam } from "../../../middleware/workday/weeklySalary"
+import { validateGetWeeklyCloseQueryParams, validateGetWeeklyCloseWorkersQueryParams, validateUpsertWeeklySalariesInput, validateUpsertWeeklySalaryInput, validateWeekStartDateParam } from "../../../middleware/workday/weeklySalary"
 
 const router: Router = Router()
 
@@ -34,13 +34,33 @@ router.get('/',
 )
 
 router.get('/today',
+    validateGetWorkersTodayQueryParams,
+    handleInputErrors,
     TimeRecordController.getWorkersToday
+)
+
+router.get('/today/counts',
+    TimeRecordController.getWorkersTodayCounts
+)
+
+router.get('/today/warnings',
+    TimeRecordController.getWorkersTodayWarnings
+)
+
+router.get('/week-hours',
+    DailySummaryController.getTeamWeekHours
 )
 
 router.get('/weekly-close',
     validateGetWeeklyCloseQueryParams,
     handleInputErrors,
     WeeklySalaryController.getWeeklyClose
+)
+
+router.get('/weekly-close/workers',
+    validateGetWeeklyCloseWorkersQueryParams,
+    handleInputErrors,
+    WeeklySalaryController.getWeeklyCloseWorkers
 )
 
 router.get('/report',

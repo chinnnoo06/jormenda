@@ -8,7 +8,7 @@ import { TReportWeek, TWorkerReport } from "../types/workday/report/report.types
 import { formatDuration } from "../utils/date"
 import {
     CORRECTION_KIND_LABELS, CORRECTION_SOURCE_LABELS, CORRECTION_STATUS_LABELS, REPORT_TITLE, WORKDAY_KIND_LABELS,
-    correctionMarkLabel, correctionNotes, correctionTimes, dayFlags, formatDayLabel, formatGeneratedAt, formatIncidentPeriod, formatInstantDate, formatMark, formatMinutes, formatPeriod, formatWeekTitle, money, emptyDayLabel, plural
+    correctionMarkLabel, correctionNotes, correctionTimes, timeZoneLabel, dayFlags, formatDayLabel, formatGeneratedAt, formatIncidentPeriod, formatInstantDate, formatMark, formatMinutes, formatPeriod, formatWeekTitle, money, emptyDayLabel, plural
 } from "./labels"
 
 type TDoc = PDFKit.PDFDocument
@@ -122,14 +122,14 @@ const drawCover = (doc: TDoc, report: TWorkerReport) => {
         ["Patrón (razón social)", company.legalName],
         ["RFC", company.rfc],
         ["Nombre comercial", company.tradeName ?? "—"],
-        ["Zona horaria", company.timeZone],
+        ["Zona horaria", timeZoneLabel(company.timeZone)],
         ["Generado", formatGeneratedAt(report)],
     ]
     const right = [
         ["Trabajador", worker.fullName],
         ["Número de empleado", worker.employeeNumber ?? "—"],
         ["CURP", worker.curp],
-        ["Puesto", worker.position ?? "—"],
+        ["Puesto", worker.position],
     ]
 
     const width = contentWidth(doc)
@@ -191,7 +191,7 @@ const drawWeek = (doc: TDoc, report: TWorkerReport, week: TReportWeek) => {
 
     const rows: TRow[] = week.days.map(day => {
         const flags = dayFlags(day)
-        const marks = day.marks.length > 0 ? day.marks.map(mark => formatMark(mark, day.localDate)).join(" · ") : emptyDayLabel(day)
+        const marks = day.marks.length > 0 ? day.marks.map(mark => formatMark(mark, day.localDate, report.company.timeZone)).join(" · ") : emptyDayLabel(day)
 
         return {
             cells: [
@@ -330,7 +330,7 @@ const drawCorrections = (doc: TDoc, report: TWorkerReport) => {
     }
 
     const rows: TRow[] = report.corrections.map(correction => {
-        const times = correctionTimes(correction)
+        const times = correctionTimes(correction, report.company.timeZone)
         const resolvedAt = correction.resolvedAt ? `\nResuelta el ${formatInstantDate(correction.resolvedAt, correction.timeZone)}` : ""
 
         return {

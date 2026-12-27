@@ -1,7 +1,6 @@
 import type { Transition } from 'framer-motion';
 import { EASE_BRAND } from './base';
 
-
 const CYCLE = 4; // segundos de la vuelta completa
 const PRE = 0.2; // respiro antes de la primera
 const MOVE = 0.6; // lo que tarda una en entrar o salir

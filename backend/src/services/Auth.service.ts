@@ -169,10 +169,6 @@ export class AuthService {
                 throw new HttpError(400, "El enlace de invitación no es válido o ya expiró")
             }
 
-            if (await CompanyRepository.findByRfc(data.company.rfc, t)) {
-                throw new HttpError(409, "Ya existe una empresa registrada con este RFC")
-            }
-
             if (await OwnerRepository.findByEmail(data.owner.email, t)) {
                 throw new HttpError(409, "Este correo ya está registrado")
             }
@@ -228,7 +224,7 @@ export class AuthService {
             await t.rollback()
             deleteAllUploadedFiles(files);
             if (error instanceof UniqueConstraintError) {
-                throw new HttpError(409, "El RFC o el correo ya están registrados")
+                throw new HttpError(409, "Este correo ya está registrado")
             }
             throw error
         }
@@ -329,9 +325,9 @@ export class AuthService {
         if (!owner) throw new HttpError(401, "Sesión no válida")
 
         const service = await ServicePeriodService.getCompanyServiceStatus(owner.company)
-        const { id, timeZone, ...company } = owner.company
+        const { id, ...company } = owner.company
 
-        return { ...owner, company: { ...company, service }, pendingLegal }
+        return { ...owner, company: { ...company, serviceStatus: service?.status ?? null }, pendingLegal }
     }
 
     static async meWorker(session: TWorkerSessionQuery) {
@@ -342,7 +338,7 @@ export class AuthService {
         if (!worker) throw new HttpError(401, "Sesión no válida")
 
         const service = await ServicePeriodService.getCompanyServiceStatus(worker.company)
-        const { id, timeZone, ...company } = worker.company
+        const { id, ...company } = worker.company
 
         // El trabajador solo necesita saber si puede marcar: sin fechas del cobro
         return { ...worker, company: { ...company, serviceStatus: service?.status ?? null }, pendingLegal }

@@ -1,10 +1,16 @@
-import { CreationAttributes, Op, Transaction } from "sequelize"
+import { CreationAttributes, Op, Transaction, WhereOptions } from "sequelize"
 import Notification from "../models/Notification"
 import Company from "../models/company/Company"
 import Worker from "../models/user/worker/Worker"
 import Correction from "../models/workday/Correction"
-import { NotificationEmailStatus } from "../types/enums/notification.enums"
+import { NotificationEmailStatus, NotificationReadStatus } from "../types/enums/notification.enums"
 import { TNotificationInListQuery, TNotificationRecipientRef, TPendingEmailNotification } from "../types/notification/notification.types"
+
+const notificationsWhere = (recipient: TNotificationRecipientRef, status?: NotificationReadStatus): WhereOptions<Notification> => ({
+    ...recipient,
+    ...(status === NotificationReadStatus.UNREAD ? { readAt: null } : {}),
+    ...(status === NotificationReadStatus.READ ? { readAt: { [Op.ne]: null } } : {})
+})
 
 export class NotificationRepository {
 
@@ -21,13 +27,13 @@ export class NotificationRepository {
         return notification?.id != null
     }
 
-    static async getNotificationsQuery(recipient: TNotificationRecipientRef, limit: number, cursor?: number): Promise<TNotificationInListQuery[]> {
+    static async getNotificationsQuery(recipient: TNotificationRecipientRef, status: NotificationReadStatus | undefined, limit: number, cursor?: number): Promise<TNotificationInListQuery[]> {
         const notifications = await Notification.findAll({
             where: {
-                ...recipient,
+                ...notificationsWhere(recipient, status),
                 ...(cursor ? { id: { [Op.lt]: cursor } } : {})
             },
-            attributes: ['id', 'type', 'data', 'readAt', 'createdAt'],
+            attributes: ['id', 'publicId', 'type', 'data', 'readAt', 'createdAt'],
             include: [
                 { model: Worker, as: 'worker', attributes: ['publicId', 'fullName'] },
                 { model: Correction, as: 'correction', attributes: ['publicId', 'kind', 'recordType', 'localDate', 'status'] }
@@ -39,8 +45,8 @@ export class NotificationRepository {
         return notifications.map(notification => notification.get({ plain: true })) as unknown as TNotificationInListQuery[]
     }
 
-    static async findByIdAndRecipient(id: Notification['id'], recipient: TNotificationRecipientRef) {
-        return Notification.findOne({ where: { id, ...recipient } })
+    static async findByPublicIdAndRecipient(publicId: Notification['publicId'], recipient: TNotificationRecipientRef) {
+        return Notification.findOne({ where: { publicId, ...recipient } })
     }
 
     static async markAllAsRead(recipient: TNotificationRecipientRef) {
@@ -51,8 +57,8 @@ export class NotificationRepository {
         return affectedRows
     }
 
-    static async countUnread(recipient: TNotificationRecipientRef) {
-        return Notification.count({ where: { ...recipient, readAt: null } })
+    static async countNotifications(recipient: TNotificationRecipientRef, status?: NotificationReadStatus) {
+        return Notification.count({ where: notificationsWhere(recipient, status) })
     }
 
     static async findPendingEmails(limit: number) {

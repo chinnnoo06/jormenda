@@ -57,7 +57,7 @@ export type TPanelWarningsInput = {
 export type TProjectionRules = Pick<TDayRules, 'nightStartMinute' | 'nightEndMinute' | 'nightWorkdayMinMinutes' | 'minorReducedDayMaxAge' | 'minorReducedDailyMaxMinutes'>
 
 export type TProjectDailyLimitInput = {
-    day: Pick<TClassifiedDay, 'workedMinutes' | 'nightMinutes' | 'maxDailyMinutes' | 'age' | 'isOpen'>
+    day: Pick<TClassifiedDay, 'workedMinutes' | 'nightMinutes' | 'maxDailyMinutes' | 'workdayKind' | 'age' | 'isOpen'>
     nowMinute: number
     rules: TProjectionRules
     workdayTypes: TWorkdayTypeLimits
@@ -83,6 +83,8 @@ export type TWarningDay = {
     isRestDayWorked: boolean
     needsReview: boolean
     isOpen: boolean
+    // Jornada reducida por lactancia vigente ese día (art. 170, fr. IV): su jornada esperada es el límite menos esto
+    dailyReductionMinutes?: number
 }
 
 export type TWarningWeekRules = Pick<AnnualRule,

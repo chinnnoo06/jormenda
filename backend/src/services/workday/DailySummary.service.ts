@@ -9,7 +9,7 @@ import { DailySummaryStatus } from "../../types/enums/workday/dailySummary.enums
 import { TimeRecordStatus, TimeRecordType } from "../../types/enums/workday/timeRecord.enums";
 import { WorkdayKind } from "../../types/enums/workdayType.enums";
 import { TWorkerWeek } from "../../types/workday/workdayCalculation.types";
-import { TDailySummaryQuery, TSummaryDay, TWeekSummaryDay } from "../../types/workday/dailySummary/dailySummary.types";
+import { TDailySummaryInCompanyQuery, TDailySummaryQuery, TSummaryDay, TWeekSummaryDay } from "../../types/workday/dailySummary/dailySummary.types";
 import { IncidentRepository } from "../../repositories/workday/Incident.repository";
 import { addDays, ageOn, todayInTimeZone, weekDayOf } from "../../utils/date";
 import AnnualRule from "../../models/legal/AnnualRule";
@@ -20,12 +20,14 @@ import { TWeekRange, TWeekStartRow } from "../../types/workday/workdayCalculatio
 import { WarningService } from "../legal/Warning.service";
 import { WarningDetectionService } from "../legal/WarningDetection.service";
 import { HttpError } from "../../utils/error";
+import { groupBy } from "../../utils/groupBy";
 import { WorkdayCalculationService } from "./WorkdayCalculation.service";
 import { WorkdayRulesService } from "./WorkdayRules.service";
 import { PayEstimateService } from "./PayEstimate.service";
 import { NotificationService } from "../Notification.service";
 import { WeeklySalaryRepository } from "../../repositories/workday/WeeklySalary.repository";
 import { WorkerConditionRepository } from "../../repositories/user/worker/WorkerCondition.repository";
+import { LactationModality } from "../../types/enums/user/worker.enums";
 
 // Días hacia atrás que se revisan para el aviso de días seguidos sin descanso
 const CONSECUTIVE_LOOKBACK_DAYS = 31
@@ -51,6 +53,57 @@ export class DailySummaryService {
         }
     }
 
+    // Horas de la plantilla en la semana en curso, por día y por persona (gráfica del inicio). Solo días cerrados (de
+    // DailySummary): la jornada abierta entra al marcar su salida. El descanso trabajado va aparte: no cuenta en el tope.
+    static async getTeamWeekHours(company: Company) {
+        const today = todayInTimeZone(company.timeZone)
+        const weekStarts = await CompanyWeekStartRepository.findAllByCompanyId(company.id)
+        const week = WorkdayCalculationService.resolveWeek(today, weekStarts)
+
+        const [rows, rules] = await Promise.all([
+            DailySummaryRepository.getByCompanyAndDateRangeQuery(company.id, week.startDate, week.endDate),
+            WorkdayRulesService.getAnnualRule(Number(week.startDate.slice(0, 4)))
+        ])
+
+        const workedRows = rows.filter(row => row.workedMinutes > 0)
+        const rowsByWorker = groupBy(workedRows, row => row.workerId)
+        const rowsByDate = groupBy(workedRows, row => row.localDate)
+        const workers = await WorkerRepository.getWorkerNamesByIdsQuery(company.id, [...rowsByWorker.keys()])
+
+        const hours = (days: TDailySummaryInCompanyQuery[]) => {
+            const sum = (pick: (day: TDailySummaryInCompanyQuery) => number) => days.reduce((total, day) => total + pick(day), 0)
+            return {
+                ordinaryMinutes: sum(day => day.isRestDayWorked ? 0 : day.ordinaryMinutes),
+                doubleOvertimeMinutes: sum(day => day.isRestDayWorked ? 0 : day.doubleOvertimeMinutes),
+                tripleOvertimeMinutes: sum(day => day.isRestDayWorked ? 0 : day.tripleOvertimeMinutes),
+                restDayWorkedMinutes: sum(day => day.isRestDayWorked ? day.workedMinutes : 0)
+            }
+        }
+
+        const days = Array.from({ length: week.lengthDays }, (_, index) => {
+            const localDate = addDays(week.startDate, index)
+            return { localDate, ...hours(rowsByDate.get(localDate) ?? []) }
+        })
+
+        const total = (item: ReturnType<typeof hours>) =>
+            item.ordinaryMinutes + item.doubleOvertimeMinutes + item.tripleOvertimeMinutes + item.restDayWorkedMinutes
+
+        const items = workers
+            .map(worker => ({
+                publicId: worker.publicId,
+                fullName: worker.fullName,
+                ...hours(rowsByWorker.get(worker.id) ?? [])
+            }))
+            .sort((a, b) => total(b) - total(a))
+
+        return {
+            week,
+            weeklyOrdinaryMaxMinutes: WorkdayCalculationService.weekLimits(rules, week.lengthDays).weeklyOrdinaryMaxMinutes,
+            days,
+            workers: items
+        }
+    }
+
     // Semana en curso (o con la jornada abierta): se calcula al momento. Semanas cerradas: lo guardado en DailySummary.
     // Solo para el dueño se lee el salario de la semana (costo del descanso trabajado en su aviso y pago estimado)
     private static async buildWeekSummary(workerId: Worker['id'], company: Company, audience: TWarningAudience, weekStart?: string) {
@@ -71,6 +124,11 @@ export class DailySummaryService {
 
         const openDate = last && last.type !== TimeRecordType.CLOCK_OUT ? last.localDate : null
         const isCurrent = week.endDate >= today
+
+        // Para navegar entre semanas: con un cambio de inicio de semana no siempre son 7 días
+        const previousWeek = WorkdayCalculationService.resolveWeek(addDays(week.startDate, -1), weekStarts)
+        const previousStartDate = previousWeek.endDate >= worker.hireDate ? previousWeek.startDate : null
+        const nextStartDate = isCurrent ? null : addDays(week.endDate, 1)
         const hasOpenWorkday = openDate !== null && openDate >= week.startDate && openDate <= week.endDate
 
         const liveDate = isCurrent ? today : hasOpenWorkday ? openDate : null
@@ -104,13 +162,28 @@ export class DailySummaryService {
             incidents
         })
 
+        // Las condiciones son datos sensibles: solo para el dueño. Con jornada reducida por lactancia, el día incompleto
+        // se compara contra su jornada reducida
+        const conditions = audience === AccountType.OWNER
+            ? await WorkerConditionRepository.findByWorkerAndDateRange(workerId, week.startDate, week.endDate)
+            : []
+
+        const detectionDays = warningDays.map((day): TWarningDay => {
+            const reduced = conditions.some(item =>
+                item.modality === LactationModality.REDUCED_HOUR &&
+                item.startDate <= day.localDate && (item.endDate === null || item.endDate >= day.localDate)
+            )
+
+            return reduced ? { ...day, dailyReductionMinutes: rules.lactationDailyReductionMinutes } : day
+        })
+
         const extraHits = audience === AccountType.OWNER
             ? [
                 ...missingRecordHits,
                 ...await DailySummaryService.restHistoryHits(workerId, worker.restDay, weekStarts, week, isCurrent ? today : week.endDate, liveDate ? warningDays : null, rules),
                 ...WarningDetectionService.detectConditionDays({
                     days: warningDays,
-                    conditions: await WorkerConditionRepository.findByWorkerAndDateRange(workerId, week.startDate, week.endDate),
+                    conditions,
                     rules,
                     thresholds: await WarningService.getThresholds()
                 })
@@ -118,7 +191,7 @@ export class DailySummaryService {
             : missingRecordHits
 
         const warnings = await WarningService.getWeekWarnings({
-            days: warningDays,
+            days: detectionDays,
             limits,
             rules,
             includeProgress: isCurrent,
@@ -129,7 +202,7 @@ export class DailySummaryService {
 
         return {
             summary: {
-                week: { ...week, isCurrent },
+                week: { ...week, isCurrent, previousStartDate, nextStartDate },
                 days: allDays,
                 limits,
                 totals,
@@ -233,8 +306,9 @@ export class DailySummaryService {
             breakMinutes: day.breakMinutes,
             paidBreakMinutes: day.paidBreakMinutes,
             nightMinutes: day.nightMinutes,
-            workdayKind: day.workdayKind,
-            maxDailyMinutes: day.maxDailyMinutes,
+            // Un día sin minutos (hoy, todavía sin marcas) no tiene tipo de jornada, igual que en una semana cerrada
+            workdayKind: day.workedMinutes > 0 || day.isOpen ? day.workdayKind : null,
+            maxDailyMinutes: day.workedMinutes > 0 || day.isOpen ? day.maxDailyMinutes : null,
             isRestDayWorked: day.isRestDayWorked,
             needsReview: day.needsReview,
             isOpen: day.isOpen

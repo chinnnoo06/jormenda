@@ -1,7 +1,7 @@
 import { HiOutlineCheck, HiOutlineComputerDesktop, HiOutlineMoon, HiOutlineSun } from 'react-icons/hi2';
 import type { ElementType } from 'react';
 import { useTheme } from '@/hooks/useTheme';
-import type { TTheme } from '@/types/theme';
+import type { TTheme } from '@/types/dashboard/theme';
 import { cn } from '@/utils/cn';
 import { IconButton } from '../../buttons/IconButton';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../../shadcn/dropdown-menu';

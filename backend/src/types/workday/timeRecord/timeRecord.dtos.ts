@@ -1,4 +1,5 @@
-import { TimeRecordType } from "../../enums/workday/timeRecord.enums"
+import { TimeRecordType, WorkdayState } from "../../enums/workday/timeRecord.enums"
+import { TCursorPaginationQueryParams } from "../../common.dtos"
 
 export type TCreateTimeRecordDto = {
     id: string
@@ -9,4 +10,9 @@ export type TCreateTimeRecordDto = {
 export type TGetTimeRecordsQueryDto = {
     from: string
     to: string
+}
+
+export type TGetWorkersTodayQueryParams = TCursorPaginationQueryParams & {
+    state?: WorkdayState
+    search?: string
 }

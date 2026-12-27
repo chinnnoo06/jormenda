@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router';
-import type { TNavLink } from '@/types/navigation';
+import type { TNavLink } from '@/types/dashboard/navigation';
 import { cn } from '@/utils/cn';
 import { CountBadge } from '../../../data-display/CountBadge';
 import { SidebarTooltip } from '../SidebarTooltip';

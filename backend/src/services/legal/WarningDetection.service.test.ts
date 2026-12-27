@@ -49,6 +49,7 @@ const thresholds: TWarningThresholds = {
     [WarningKey.MINOR_OVERTIME]: 15,
     [WarningKey.PREGNANCY_OVERTIME]: 15,
     [WarningKey.LACTATION_OVERTIME]: 15,
+    [WarningKey.LACTATION_REDUCED_HOUR]: 15,
 }
 
 // Semana del lunes 4 al domingo 10 de enero de 2027
@@ -84,36 +85,36 @@ describe("projectDailyLimit", () => {
 
     const project = (worked: number, night: number, nowMinute: number, extra = {}) =>
         WarningDetectionService.projectDailyLimit({
-            day: { workedMinutes: worked, nightMinutes: night, maxDailyMinutes: 480, age: 30, isOpen: true, ...extra },
+            day: { workedMinutes: worked, nightMinutes: night, maxDailyMinutes: 480, workdayKind: WorkdayKind.DAY, age: 30, isOpen: true, ...extra },
             nowMinute,
             rules: projectionRules,
             workdayTypes,
         })
 
     test("jornada cerrada: su límite y lo que le faltaba", () => {
-        expect(project(400, 0, 0, { isOpen: false })).toEqual({ limit: 480, minutesLeft: 80 })
+        expect(project(400, 0, 0, { isOpen: false })).toEqual({ kind: WorkdayKind.DAY, limit: 480, minutesLeft: 80 })
     })
 
     test("diurna que llega a su límite antes de las 20:00", () => {
-        expect(project(6 * H, 0, 14 * H)).toEqual({ limit: 480, minutesLeft: 120 })
+        expect(project(6 * H, 0, 14 * H)).toEqual({ kind: WorkdayKind.DAY, limit: 480, minutesLeft: 120 })
     })
 
     test("entra a la franja nocturna antes del límite: pasa a mixta (7.5 h)", () => {
         // Entró a las 13:00; a las 19:30 lleva 6.5 h. A las 20:00 lleva 7 h y empieza a contar como mixta
-        expect(project(390, 0, 19 * H + 30)).toEqual({ limit: 450, minutesLeft: 60 })
+        expect(project(390, 0, 19 * H + 30)).toEqual({ kind: WorkdayKind.MIXED, limit: 450, minutesLeft: 60 })
     })
 
     test("mixta que se vuelve nocturna (7 h) al juntar 3.5 h en la franja", () => {
         // Entró a las 21:00; a las 23:00 lleva 2 h, todas nocturnas
-        expect(project(120, 120, 23 * H)).toEqual({ limit: 420, minutesLeft: 300 })
+        expect(project(120, 120, 23 * H)).toEqual({ kind: WorkdayKind.NIGHT, limit: 420, minutesLeft: 300 })
     })
 
     test("menor de 16: el límite de 6 h", () => {
-        expect(project(5 * H, 0, 13 * H, { age: 15, maxDailyMinutes: 360 })).toEqual({ limit: 360, minutesLeft: 60 })
+        expect(project(5 * H, 0, 13 * H, { age: 15, maxDailyMinutes: 360 })).toEqual({ kind: WorkdayKind.DAY, limit: 360, minutesLeft: 60 })
     })
 
     test("ya pasó su límite: 0 minutos", () => {
-        expect(project(500, 0, 17 * H)).toEqual({ limit: 480, minutesLeft: 0 })
+        expect(project(500, 0, 17 * H)).toEqual({ kind: WorkdayKind.DAY, limit: 480, minutesLeft: 0 })
     })
 })
 
@@ -121,7 +122,7 @@ describe("detectLiveDay", () => {
 
     const live = (worked: number, extra = {}) =>
         WarningDetectionService.detectLiveDay({
-            day: { localDate: DATES[0], workedMinutes: worked, nightMinutes: 0, maxDailyMinutes: 480, age: 30, isOpen: true, isRestDayWorked: false, ...extra },
+            day: { localDate: DATES[0], workedMinutes: worked, nightMinutes: 0, maxDailyMinutes: 480, workdayKind: WorkdayKind.DAY, age: 30, isOpen: true, isRestDayWorked: false, ...extra },
             nowMinute: 15 * H,
             rules: projectionRules,
             workdayTypes,
@@ -149,7 +150,7 @@ describe("detectLiveDay", () => {
 
     test("sin umbral (aviso inactivo): solo el de límite alcanzado", () => {
         const hits = WarningDetectionService.detectLiveDay({
-            day: { localDate: DATES[0], workedMinutes: 470, nightMinutes: 0, maxDailyMinutes: 480, age: 30, isOpen: true, isRestDayWorked: false },
+            day: { localDate: DATES[0], workedMinutes: 470, nightMinutes: 0, maxDailyMinutes: 480, workdayKind: WorkdayKind.DAY, age: 30, isOpen: true, isRestDayWorked: false },
             nowMinute: 15 * H, rules: projectionRules, workdayTypes, thresholds: {},
         })
         expect(hits).toEqual([])
@@ -201,6 +202,14 @@ describe("detectWeek", () => {
     test("día incompleto con tolerancia: 15 min menos no avisa, 16 sí", () => {
         expect(keysOf(detectWeek([day(0, 8 * H - 15, 8 * H - 15)], false))).toEqual([])
         expect(keysOf(detectWeek([day(0, 8 * H - 16, 8 * H - 16)], false))).toEqual([WarningKey.INCOMPLETE_DAY])
+    })
+
+    test("día incompleto con jornada reducida por lactancia: se compara contra el límite menos la reducción", () => {
+        expect(keysOf(detectWeek([day(0, 7 * H, 7 * H, 0, 0, { dailyReductionMinutes: 60 })], false))).toEqual([])
+
+        const hits = detectWeek([day(0, 6 * H, 6 * H, 0, 0, { dailyReductionMinutes: 60 })], false)
+        expect(keysOf(hits)).toEqual([WarningKey.INCOMPLETE_DAY])
+        expect(hits[0].values).toMatchObject({ limit: "7 h" })
     })
 
     test("8 h de extra: se acerca al tope de dobles", () => {
@@ -326,6 +335,13 @@ describe("detectConditionDays", () => {
 
         expect(keysOf(hits)).toEqual([WarningKey.LACTATION_REDUCED_HOUR])
         expect(hits[0].values).toMatchObject({ worked: "7 h 30 min", limit: "7 h" })
+    })
+
+    test("lactancia con jornada reducida: hasta 15 min de más no avisan", () => {
+        const lactation = { type: WorkerConditionType.LACTATION, modality: LactationModality.REDUCED_HOUR, startDate: "2027-01-01", endDate: null }
+
+        expect(detect([day(0, 7 * H + 15, 7 * H + 15)], [lactation])).toEqual([])
+        expect(keysOf(detect([day(0, 7 * H + 16, 7 * H + 16)], [lactation]))).toEqual([WarningKey.LACTATION_REDUCED_HOUR])
     })
 
     test("lactancia con dos descansos: sin aviso de jornada reducida", () => {

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { AuthHeading } from '@/components/dashboard/auth/AuthHeading';
 import { AuthResult } from '@/components/dashboard/auth/AuthResult';
 import { BackLink } from '@/components/dashboard/ui/navigation/BackLink';
-import { ForgotPasswordForm } from '@/components/dashboard/auth/forgot-password/ForgotPasswordForm';
+import { AdminForgotPasswordForm } from '@/components/dashboard/auth/forgot-password/AdminForgotPasswordForm';
 import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
 
 export const AdminForgotPasswordPage = () => {
@@ -20,10 +20,8 @@ export const AdminForgotPasswordPage = () => {
 
   return (
     <>
-      <AuthHeading title="Recupera tu contraseña" before={<BackLink href="/admin/iniciar-sesion">Volver a iniciar sesión</BackLink>}>
-        Escribe tu correo y te mandamos un enlace para crear una nueva. Es válido por 1 hora.
-      </AuthHeading>
-      <ForgotPasswordForm account="admin" onSuccess={() => setSent(true)} />
+      <AuthHeading title="Recupera tu contraseña" before={<BackLink href="/admin/iniciar-sesion">Volver a iniciar sesión</BackLink>} description="Escribe tu correo y te mandamos un enlace para crear una nueva. Es válido por 1 hora." />
+      <AdminForgotPasswordForm onSuccess={() => setSent(true)} />
     </>
   );
 };

@@ -63,7 +63,7 @@ export class ServicePeriodService {
         const current = ServicePeriodService.findCurrentPeriod(periods, today)
 
         if (!current) {
-            return { status: isSuspended ? ServiceStatus.SUSPENDED : ServiceStatus.EXPIRED, endsOn: null, daysLeft: null }
+            return { status: isSuspended ? ServiceStatus.SUSPENDED : ServiceStatus.EXPIRED, endsOn: null, graceEndsOn: null, daysLeft: null }
         }
 
         let endsOn = effectiveEnd(current)
@@ -82,7 +82,7 @@ export class ServicePeriodService {
         else if (daysLeft <= settings.expiringSoonDays) status = ServiceStatus.EXPIRING_SOON
         else status = ServiceStatus.ACTIVE
 
-        return { status, endsOn, daysLeft }
+        return { status, endsOn, graceEndsOn: addDays(endsOn, settings.graceDays), daysLeft }
     }
 
     // Job diario: avisa al dueño (en la app y por correo) cuando su servicio entra en "por vencer", en gracia o vence.
@@ -113,7 +113,7 @@ export class ServicePeriodService {
             if (service.endsOn === null) continue
 
             try {
-                const isNew = await NotificationService.notifyServiceStatus(owner.id, company.id, service, settings.graceDays)
+                const isNew = await NotificationService.notifyServiceStatus(owner.id, company.id, service)
                 if (isNew) notified++
             } catch (error) {
                 console.error(`Vencimientos: no se pudo notificar a la empresa ${company.id}`, error)

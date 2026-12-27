@@ -4,8 +4,6 @@ import { AdminSchema } from '../../user/admin/admin.schemas';
 export const INVITATION_STATUSES = ['pending', 'used', 'revoked', 'expired'] as const;
 export const INVITATION_TYPES = ['new_company', 'additional_owner'] as const;
 
-export const InvitationStatusSchema = z.enum(INVITATION_STATUSES);
-
 export const InvitationSchema = z.object({
   id: z.number().nonnegative(),
   type: z.enum(INVITATION_TYPES),
@@ -14,7 +12,7 @@ export const InvitationSchema = z.object({
   usedAt: z.string().datetime({ offset: true }).nullable(),
   revokedAt: z.string().datetime({ offset: true }).nullable(),
   createdAt: z.string().datetime({ offset: true }),
-  status: InvitationStatusSchema,
+  status: z.enum(INVITATION_STATUSES),
   // La empresa que la usó (null mientras no se use)
   company: z
     .object({
@@ -27,5 +25,5 @@ export const InvitationSchema = z.object({
   createdBy: AdminSchema,
 });
 
-export type TInvitationStatus = z.infer<typeof InvitationStatusSchema>;
+export type TInvitationStatus = (typeof INVITATION_STATUSES)[number];
 export type TInvitation = z.infer<typeof InvitationSchema>;

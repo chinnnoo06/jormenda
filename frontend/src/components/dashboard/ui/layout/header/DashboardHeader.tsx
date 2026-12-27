@@ -1,5 +1,5 @@
 import { LuPanelLeft } from 'react-icons/lu';
-import type { TSessionUser } from '@/types/navigation';
+import type { TSessionUser } from '@/types/dashboard/navigation';
 import { IconButton } from '../../buttons/IconButton';
 import { Logo } from '../Logo';
 import { ProfileDropdown } from './ProfileDropdown';

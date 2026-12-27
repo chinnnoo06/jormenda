@@ -8,6 +8,20 @@ export const api = axios.create({
   timeout: 30_000,
 });
 
+// Las descargas piden un Blob, y si fallan el JSON del error también llega como Blob: se lee antes de los demás
+// interceptores para que encuentren su message y su code.
+api.interceptors.response.use(undefined, async (error) => {
+  const data = isAxiosError(error) ? error.response?.data : undefined;
+  if (data instanceof Blob && data.type.includes('json')) {
+    try {
+      error.response.data = JSON.parse(await data.text());
+    } catch {
+      // Sin JSON válido, parseApiError da el mensaje genérico.
+    }
+  }
+  return Promise.reject(error);
+});
+
 export type TApiError = {
   message: string;
   code?: TErrorCode;

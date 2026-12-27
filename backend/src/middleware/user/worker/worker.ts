@@ -1,7 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { body, param, query } from "express-validator";
 import { WeekDay } from "../../../types/enums/common.enums";
-import { WorkerStatus } from "../../../types/enums/user/worker.enums";
+import { WorkerAccountStatus, WorkerStatus } from "../../../types/enums/user/worker.enums";
 import { ageOn, todayInTimeZone } from "../../../utils/date";
 import { curpBirthDate, isValidCurp } from "../../../utils/curp";
 import { validateWorkerConditionFields } from "./workerCondition";
@@ -21,6 +21,10 @@ declare global {
 export const validateGetWorkersQueryParams = async (req: Request, res: Response, next: NextFunction) => {
     await query('cursor').optional().isInt({ min: 1 }).withMessage('Cursor no válido').run(req)
     await query('status').optional().isString().withMessage('Estado inválido').bail().isIn(Object.values(WorkerStatus)).withMessage('Estado inválido').run(req)
+    await query('account').optional().isString().withMessage('Cuenta no válida').bail()
+        .isIn(Object.values(WorkerAccountStatus)).withMessage('Cuenta no válida').bail()
+        .custom((value, { req }) => req.query?.status === undefined).withMessage('Filtra por estado o por cuenta, no por los dos').run(req)
+    await query('search').optional().isString().withMessage('Búsqueda no válida').bail().trim().isLength({ max: 120 }).withMessage('La búsqueda no puede pasar de 120 caracteres').run(req)
     next()
 }
 
@@ -73,7 +77,8 @@ const validateWorkerFields = async (req: Request) => {
         .custom((value: string, { req }) => !/^\d{4}-\d{2}-\d{2}$/.test(req.body.birthDate) || curpBirthDate(value) === req.body.birthDate)
         .withMessage("La CURP no coincide con la fecha de nacimiento").run(req)
 
-    await body("position").optional({ values: "null" }).trim().isLength({ max: 80 }).withMessage("Máximo 80 caracteres").run(req)
+    await body("position").trim().notEmpty().withMessage("El puesto es obligatorio").bail()
+        .isLength({ max: 80 }).withMessage("Máximo 80 caracteres").run(req)
 
     await body("startTime").optional({ values: "null" }).trim().matches(TIME_REGEX).withMessage("La hora de entrada no es válida (HH:mm)").run(req)
     await body("endTime").optional({ values: "null" }).trim().matches(TIME_REGEX).withMessage("La hora de salida no es válida (HH:mm)").run(req)

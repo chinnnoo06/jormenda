@@ -10,6 +10,7 @@ import { AccountType } from "../../types/enums/user/user.enums"
 import { addDays, ageOn, todayInTimeZone } from "../../utils/date"
 import { toCents } from "../../utils/money"
 import { HttpError } from "../../utils/error"
+import { groupBy } from "../../utils/groupBy"
 import UniqueConstraintError from "sequelize/lib/errors/validation/unique-constraint-error"
 import { DailySummaryRepository } from "../../repositories/workday/DailySummary.repository"
 import { WorkerRepository } from "../../repositories/user/worker/Worker.repository"
@@ -18,7 +19,9 @@ import { TDailySummaryInCompanyQuery } from "../../types/workday/dailySummary/da
 import { WorkdayRulesService } from "./WorkdayRules.service"
 import { TWeekRange } from "../../types/workday/workdayCalculation.types"
 import { TUpsertWeeklySalariesDto } from "../../types/workday/weeklySalary/weeklySalary.dtos"
+import { TPayRules } from "../../types/workday/weeklySalary/weeklySalary.types"
 import { PAY_ESTIMATE_LEGEND, PayEstimateService } from "./PayEstimate.service"
+import { WeeklySalaryFilter } from "../../types/enums/workday/weeklySalary.enums"
 
 const OVERTIME_TREND_WEEKS = 8
 
@@ -131,18 +134,11 @@ export class WeeklySalaryService {
         }
     }
 
-    // Pantalla de corte: quien tuvo horas en la semana (de DailySummary, aunque ya esté dado de baja), su salario de esa
-    // semana, el último anterior para prellenar y su pago estimado. Sin weekStart, la última semana terminada.
-    // En la semana en curso solo cuentan los días ya cerrados (la jornada abierta todavía no está en DailySummary)
+    // Resumen del corte (las cifras de arriba y la tendencia), de toda la plantilla con horas esa semana: no cambia con
+    // la búsqueda ni el filtro de la lista. Sin weekStart, la última semana terminada. En la semana en curso solo cuentan
+    // los días ya cerrados (la jornada abierta todavía no está en DailySummary)
     static async getWeeklyClose(company: Company, weekStart?: string) {
-        const today = todayInTimeZone(company.timeZone)
-        const weekStarts = await CompanyWeekStartRepository.findAllByCompanyId(company.id)
-
-        const currentWeek = WorkdayCalculationService.resolveWeek(today, weekStarts)
-        const week = WorkdayCalculationService.resolveWeek(weekStart ?? addDays(currentWeek.startDate, -1), weekStarts)
-
-        if (weekStart && week.startDate !== weekStart) throw new HttpError(400, "La fecha no es un inicio de semana de la empresa")
-        if (week.startDate > today) throw new HttpError(400, "Esa semana todavía no empieza")
+        const { today, weekStarts, week } = await WeeklySalaryService.resolveCloseWeek(company, weekStart)
 
         const trendWeeks = [week]
         while (trendWeeks.length < OVERTIME_TREND_WEEKS) {
@@ -155,38 +151,96 @@ export class WeeklySalaryService {
             WorkdayRulesService.getAnnualRule(Number(week.startDate.slice(0, 4)))
         ])
 
-        const workedRows = rows.filter(row => row.workedMinutes > 0)
-        const workerIds = [...new Set(workedRows.map(row => row.workerId))]
+        const rowsByWorker = groupBy(rows.filter(row => row.workedMinutes > 0), row => row.workerId)
+        const workerIds = [...rowsByWorker.keys()]
 
-        const [workers, salaries, previousSalaries] = await Promise.all([
-            WorkerRepository.getWorkersByIdsQuery(company.id, workerIds),
-            WeeklySalaryRepository.findByWorkersAndWeek(workerIds, week.startDate),
-            WeeklySalaryRepository.findPreviousByWorkers(workerIds, week.startDate)
+        const [workers, salaries] = await Promise.all([
+            WorkerRepository.findBirthDatesByIds(company.id, workerIds),
+            WeeklySalaryRepository.findByWorkersAndWeek(workerIds, week.startDate)
         ])
 
+        const salaryByWorker = new Map(salaries.map(salary => [salary.workerId, salary.dailySalaryCents]))
+
+        const items = workers.map(worker => {
+            const days = rowsByWorker.get(worker.id) ?? []
+            const dailySalaryCents = salaryByWorker.get(worker.id) ?? null
+            return {
+                days,
+                dailySalaryCents,
+                payTotalCents: WeeklySalaryService.estimatePay(days, worker.birthDate, rules, dailySalaryCents)
+            }
+        })
+
+        const total = (pick: (day: TDailySummaryInCompanyQuery) => number) =>
+            items.reduce((acc, item) => acc + item.days.reduce((sum, day) => sum + pick(day), 0), 0)
+
+        // Para navegar entre semanas (con un cambio de inicio de semana no siempre son 7 días): no antes de la
+        // primera semana de la empresa ni después de la semana en curso
+        const isCurrent = week.endDate >= today
+        const firstDate = weekStarts[0]?.effectiveFrom
+        const previousWeek = trendWeeks[trendWeeks.length - 2]
+        const previousStartDate = firstDate && previousWeek.endDate >= firstDate ? previousWeek.startDate : null
+        const nextStartDate = isCurrent ? null : addDays(week.endDate, 1)
+
+        return {
+            week: { ...week, isCurrent, previousStartDate, nextStartDate },
+            totals: {
+                workers: items.length,
+                capturedSalaries: items.filter(item => item.dailySalaryCents !== null).length,
+                ordinaryMinutes: total(day => day.ordinaryMinutes),
+                doubleOvertimeMinutes: total(day => day.doubleOvertimeMinutes),
+                tripleOvertimeMinutes: total(day => day.tripleOvertimeMinutes),
+                breakMinutes: total(day => day.breakMinutes),
+                payTotalCents: items.reduce((acc, item) => acc + (item.payTotalCents ?? 0), 0)
+            },
+            overtimeTrend: trendWeeks.map(item => {
+                const dates = overtimeByDate.filter(row => row.localDate >= item.startDate && row.localDate <= item.endDate)
+                return {
+                    startDate: item.startDate,
+                    endDate: item.endDate,
+                    doubleOvertimeMinutes: dates.reduce((acc, row) => acc + Number(row.doubleOvertimeMinutes), 0),
+                    tripleOvertimeMinutes: dates.reduce((acc, row) => acc + Number(row.tripleOvertimeMinutes), 0)
+                }
+            }),
+            legend: PAY_ESTIMATE_LEGEND
+        }
+    }
+
+    // Lista del corte, paginada: quien tuvo horas esa semana (aunque ya esté dado de baja), su salario de esa semana, el
+    // último anterior para prellenar y su pago estimado. La búsqueda y «falta salario» van en la consulta
+    static async getWeeklyCloseWorkers(company: Company, limit: number, cursor?: number, weekStart?: string, salary?: WeeklySalaryFilter, search?: string) {
+        const { week } = await WeeklySalaryService.resolveCloseWeek(company, weekStart)
+
+        const [workersList, totalCount] = await Promise.all([
+            WorkerRepository.getWeeklyCloseWorkersQuery(company.id, week.startDate, week.endDate, limit + 1, cursor, salary, search),
+            WorkerRepository.countWeeklyCloseWorkers(company.id, week.startDate, week.endDate, salary, search)
+        ])
+
+        const hasMore = workersList.length > limit
+
+        const workers = workersList.slice(0, limit)
+
+        const nextCursor: number | null = hasMore ? workers[workers.length - 1].id : null
+
+        const workerIds = workers.map(worker => worker.id)
+
+        const [rows, salaries, previousSalaries, rules] = await Promise.all([
+            DailySummaryRepository.getByWorkersAndDateRangeQuery(workerIds, week.startDate, week.endDate),
+            WeeklySalaryRepository.findByWorkersAndWeek(workerIds, week.startDate),
+            WeeklySalaryRepository.findPreviousByWorkers(workerIds, week.startDate),
+            WorkdayRulesService.getAnnualRule(Number(week.startDate.slice(0, 4)))
+        ])
+
+        const rowsByWorker = groupBy(rows.filter(row => row.workedMinutes > 0), row => row.workerId)
         const salaryByWorker = new Map(salaries.map(salary => [salary.workerId, salary.dailySalaryCents]))
         const previousByWorker = new Map(previousSalaries.map(salary => [salary.workerId, salary.dailySalaryCents]))
 
         const sum = (days: TDailySummaryInCompanyQuery[], pick: (day: TDailySummaryInCompanyQuery) => number) =>
             days.reduce((total, day) => total + pick(day), 0)
 
-        const items = workers.map(worker => {
-            const days = workedRows.filter(row => row.workerId === worker.id)
+        const mappedWorkers = workers.map(worker => {
+            const days = rowsByWorker.get(worker.id) ?? []
             const dailySalaryCents = salaryByWorker.get(worker.id) ?? null
-
-            const pay = PayEstimateService.estimate({
-                days: days.map(day => ({
-                    localDate: day.localDate,
-                    workedMinutes: day.workedMinutes,
-                    doubleOvertimeMinutes: day.doubleOvertimeMinutes,
-                    tripleOvertimeMinutes: day.tripleOvertimeMinutes,
-                    maxDailyMinutes: day.maxDailyMinutes,
-                    age: ageOn(worker.birthDate, day.localDate),
-                    isRestDayWorked: day.isRestDayWorked
-                })),
-                rules,
-                dailySalaryCents
-            })
 
             return {
                 publicId: worker.publicId,
@@ -204,35 +258,47 @@ export class WeeklySalaryService {
                 breakMinutes: sum(days, day => day.breakMinutes),
                 dailySalaryCents,
                 previousDailySalaryCents: previousByWorker.get(worker.id) ?? null,
-                payTotalCents: pay.totalCents
+                payTotalCents: WeeklySalaryService.estimatePay(days, worker.birthDate, rules, dailySalaryCents)
             }
         })
 
-        const total = (pick: (item: typeof items[number]) => number) => items.reduce((acc, item) => acc + pick(item), 0)
-
         return {
-            week: { ...week, isCurrent: week.endDate >= today },
-            workers: items,
-            totals: {
-                workers: items.length,
-                capturedSalaries: items.filter(item => item.dailySalaryCents !== null).length,
-                ordinaryMinutes: total(item => item.ordinaryMinutes),
-                doubleOvertimeMinutes: total(item => item.doubleOvertimeMinutes),
-                tripleOvertimeMinutes: total(item => item.tripleOvertimeMinutes),
-                breakMinutes: total(item => item.breakMinutes),
-                payTotalCents: total(item => item.payTotalCents ?? 0)
-            },
-            overtimeTrend: trendWeeks.map(item => {
-                const dates = overtimeByDate.filter(row => row.localDate >= item.startDate && row.localDate <= item.endDate)
-                return {
-                    startDate: item.startDate,
-                    endDate: item.endDate,
-                    doubleOvertimeMinutes: dates.reduce((acc, row) => acc + Number(row.doubleOvertimeMinutes), 0),
-                    tripleOvertimeMinutes: dates.reduce((acc, row) => acc + Number(row.tripleOvertimeMinutes), 0)
-                }
-            }),
-            legend: PAY_ESTIMATE_LEGEND
+            workers: mappedWorkers,
+            hasMore,
+            nextCursor,
+            totalCount
         }
+    }
+
+    // La semana del corte: sin weekStart, la última terminada; con él, tiene que ser un inicio de semana de la empresa
+    // que ya empezó (la en curso se permite)
+    private static async resolveCloseWeek(company: Company, weekStart?: string) {
+        const today = todayInTimeZone(company.timeZone)
+        const weekStarts = await CompanyWeekStartRepository.findAllByCompanyId(company.id)
+
+        const currentWeek = WorkdayCalculationService.resolveWeek(today, weekStarts)
+        const week = WorkdayCalculationService.resolveWeek(weekStart ?? addDays(currentWeek.startDate, -1), weekStarts)
+
+        if (weekStart && week.startDate !== weekStart) throw new HttpError(400, "La fecha no es un inicio de semana de la empresa")
+        if (week.startDate > today) throw new HttpError(400, "Esa semana todavía no empieza")
+
+        return { today, weekStarts, week }
+    }
+
+    private static estimatePay(days: TDailySummaryInCompanyQuery[], birthDate: string, rules: TPayRules, dailySalaryCents: number | null) {
+        return PayEstimateService.estimate({
+            days: days.map(day => ({
+                localDate: day.localDate,
+                workedMinutes: day.workedMinutes,
+                doubleOvertimeMinutes: day.doubleOvertimeMinutes,
+                tripleOvertimeMinutes: day.tripleOvertimeMinutes,
+                maxDailyMinutes: day.maxDailyMinutes,
+                age: ageOn(birthDate, day.localDate),
+                isRestDayWorked: day.isRestDayWorked
+            })),
+            rules,
+            dailySalaryCents
+        }).totalCents
     }
 
     private static async assertSalaryWeek(company: Company, weekStartDate: string) {

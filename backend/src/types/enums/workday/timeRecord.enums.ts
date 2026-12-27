@@ -1,3 +1,10 @@
+// Estado de ahora de un trabajador (sale de su última marca)
+export enum WorkdayState {
+    NONE = 'none',
+    WORKING = 'working',
+    ON_BREAK = 'on_break',
+}
+
 export enum TimeRecordType {
     CLOCK_IN = 'clock_in',
     BREAK_START = 'break_start',

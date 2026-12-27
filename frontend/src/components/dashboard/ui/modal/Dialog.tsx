@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ToastNotification } from '@/components/ui/ToastNotification';
 import { useLockBodyScroll } from '@/hooks/ui/useLockBodyScroll';
 import { cn } from '@/utils/cn';
+import { MODAL_TOASTER_ID } from '@/utils/toast';
 
 type TDialogProps = {
   open: boolean;
@@ -67,7 +69,7 @@ export const Dialog = ({ open, onClose, required = false, className, children, .
       className={cn(
         'm-auto text-left whitespace-normal max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-xl border border-line bg-card p-0 text-main shadow-lg',
         // Entrada (starting:open) y salida (data-closing, todavía abierto).
-        'scale-95 opacity-0 open:scale-100 open:opacity-100 starting:open:scale-95 starting:open:opacity-0 open:data-closing:scale-95 open:data-closing:opacity-0',
+        'scale-95 opacity-0 open:scale-none open:opacity-100 starting:open:scale-95 starting:open:opacity-0 open:data-closing:scale-95 open:data-closing:opacity-0',
         'transition-[opacity,scale,overlay,display] transition-discrete duration-300',
         'backdrop:bg-black/0 open:backdrop:bg-black/50 starting:open:backdrop:bg-black/0 open:data-closing:backdrop:bg-black/0',
         'backdrop:transition-[background-color,overlay,display] backdrop:transition-discrete backdrop:duration-300',
@@ -75,6 +77,9 @@ export const Dialog = ({ open, onClose, required = false, className, children, .
       )}
     >
       {rendered && children}
+      {/* El <dialog> está en la capa superior y vuelve inerte lo de afuera: sus toasts van aquí dentro.
+          Abierto lleva scale-none: cualquier scale haría que el toast (fixed) se acomodara dentro del modal. */}
+      {rendered && <ToastNotification id={MODAL_TOASTER_ID} />}
     </dialog>
   );
 };

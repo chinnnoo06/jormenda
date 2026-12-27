@@ -5,7 +5,7 @@ import { TokenFormSchema } from '@/schemas/common/common.form.schemas';
 import type { TInvitationStatus } from '@/schemas/company/invitation/invitation.schemas';
 import { CreateInvitationResponseSchema, InvitationsResponseSchema, type TInvitationsResponse } from '@/schemas/company/invitation/invitation.response.schemas';
 import type { TInvitation } from '@/schemas/company/invitation/invitation.schemas';
-import type { TActionState } from '@/types/common';
+import type { TActionState } from '@/types/dashboard/common';
 import { api, isAccountStateError, isNoSessionError, parseApiError } from '../api';
 
 export const checkInvitation = async (token: string): Promise<boolean> => {

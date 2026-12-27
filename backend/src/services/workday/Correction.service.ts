@@ -367,20 +367,29 @@ export class CorrectionService {
     // --- Listas ---
 
     static async getCorrections(filter: TCorrectionsFilter, limit: number, cursor?: number) {
-        const [list, totalCount] = await Promise.all([
+        const [correctionsList, totalCount] = await Promise.all([
             CorrectionRepository.getCorrectionsQuery(filter, limit + 1, cursor),
             CorrectionRepository.countCorrections(filter)
         ])
 
-        const hasMore = list.length > limit
-        const page = list.slice(0, limit)
+        const hasMore = correctionsList.length > limit
+
+        const corrections = correctionsList.slice(0, limit)
+
+        const nextCursor: number | null = hasMore ? corrections[corrections.length - 1].id : null
+
+        const mappedCorrections = corrections.map(({ id, ...correction }) => correction)
 
         return {
-            corrections: page.map(({ id, ...correction }) => correction),
+            corrections: mappedCorrections,
             hasMore,
-            nextCursor: hasMore ? page[page.length - 1].id : null,
+            nextCursor,
             totalCount
         }
+    }
+
+    static async getPendingCount(companyId: Company['id']) {
+        return CorrectionRepository.countCorrections({ companyId, status: CorrectionStatus.PENDING })
     }
 
     // --- Apoyo ---
@@ -476,8 +485,8 @@ export class CorrectionService {
             entity: AuditEntity.CORRECTION,
             entityId: correction.id,
             action: AuditAction.APPLY_CORRECTION,
-            oldValue: { recordType: target.recordType, localDate: target.localDate, time: target.previousTime, ...endTimeValues(null) },
-            newValue: { recordType: target.recordType, localDate: target.localDate, time, ...endTimeValues(endTime) },
+            oldValue: { recordType: target.recordType, localDate: target.localDate, timeZone: target.timeZone, time: target.previousTime, ...endTimeValues(null) },
+            newValue: { recordType: target.recordType, localDate: target.localDate, timeZone: target.timeZone, time, ...endTimeValues(endTime) },
             reason: correction.note ? `${reasonName}: ${correction.note}` : reasonName,
             actorType: AccountType.OWNER,
             actorId: ownerId
@@ -515,8 +524,8 @@ export class CorrectionService {
             entity: AuditEntity.CORRECTION,
             entityId: correction.id,
             action: AuditAction.APPLY_CORRECTION,
-            oldValue: { localDate: target.localDate, records: records.map(record => ({ id: record.id, type: record.type, time: record.correctedTime ?? record.serverTime })) },
-            newValue: { localDate: target.localDate, isVoided: true },
+            oldValue: { localDate: target.localDate, timeZone: target.timeZone, records: records.map(record => ({ id: record.id, type: record.type, time: record.correctedTime ?? record.serverTime })) },
+            newValue: { localDate: target.localDate, timeZone: target.timeZone, isVoided: true },
             reason: correction.note ? `${reasonName}: ${correction.note}` : reasonName,
             actorType: AccountType.OWNER,
             actorId: ownerId

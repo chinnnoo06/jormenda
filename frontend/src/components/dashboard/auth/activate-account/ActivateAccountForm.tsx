@@ -1,12 +1,12 @@
+import { useEffect } from 'react';
 import { HiOutlineCheck } from 'react-icons/hi2';
 import { Link } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ActivateAccountFormSchema, type TActivateAccountForm } from '@/schemas/auth/auth.form.schemas';
-import { activateWorker } from '@/services/auth/auth.service';
-import { PASSWORD_HELP } from '@/utils/data/catalogs';
+import { useAuthWorker } from '@/hooks/auth/useAuthWorker';
+import { PASSWORD_HELP } from '@/utils/data/dashboard/formOptions';
 import { ActionButton } from '../../ui/buttons/ActionButton';
 import { Checkbox } from '../../ui/form/Checkbox';
 import { FormSection } from '../../ui/form/FormSection';
@@ -29,22 +29,20 @@ export const ActivateAccountForm = ({ token, username, onSuccess }: TActivateAcc
     defaultValues: { acceptPrivacy: false },
   });
 
+  const { activate } = useAuthWorker();
 
-  const { mutate, isPending } = useMutation({
-    mutationFn: (data: TActivateAccountForm) => activateWorker(token, data.password, data.acceptPrivacy),
-    onSuccess: (state) => {
-      if (state.error) {
-        toast.error(state.error, { id: 'activate-account' });
-        return;
-      }
-      onSuccess();
-    },
-  });
+  useEffect(() => {
+    if (activate.error) toast.error(activate.error, { id: 'activate-account' });
+  }, [activate.error]);
 
-  const onSubmit = (data: TActivateAccountForm) => mutate(data);
+  useEffect(() => {
+    if (activate.success) onSuccess();
+  }, [activate.success, onSuccess]);
+
+  const onSubmit = (data: TActivateAccountForm) => activate.handleActivate({ token, password: data.password, acceptPrivacy: data.acceptPrivacy });
 
   return (
-    <form className="flex w-full flex-col gap-4" noValidate onSubmit={handleSubmit(onSubmit)}>
+    <form className="flex w-full flex-col gap-6" noValidate onSubmit={handleSubmit(onSubmit)}>
       <FormSection>
         <div className="flex flex-col gap-2">
           <Label htmlFor="username">Tu usuario</Label>
@@ -88,8 +86,8 @@ export const ActivateAccountForm = ({ token, username, onSuccess }: TActivateAcc
         </div>
       </FormSection>
 
-      <ActionButton type="submit" width="full" loading={isPending}>
-        {isPending ? 'Activando…' : 'Activar mi cuenta'}
+      <ActionButton type="submit" width="full" loading={activate.loading}>
+        {activate.loading ? 'Activando…' : 'Activar mi cuenta'}
         <HiOutlineCheck aria-hidden />
       </ActionButton>
     </form>

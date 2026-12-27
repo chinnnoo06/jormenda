@@ -63,6 +63,16 @@ export class CorrectionController {
         }
     }
 
+    static getPendingCountForOwner = async (req: TRequestWithOwner, res: Response, next: NextFunction) => {
+        try {
+            const pendingCount = await CorrectionService.getPendingCount(req.owner.companyId)
+
+            return res.status(200).json({ pendingCount });
+        } catch (error) {
+            next(error)
+        }
+    }
+
     static createOwnerCorrection = async (req: TRequestWithOwner<{}, {}, TCreateCorrectionDto> & TRequestWithTargetWorker<{}, {}, TCreateCorrectionDto> & TRequestWithCompany<{}, {}, TCreateCorrectionDto>, res: Response, next: NextFunction) => {
         try {
             const { kind, timeRecordId, recordType, localDate, time, endTime, reasonId, note } = req.body

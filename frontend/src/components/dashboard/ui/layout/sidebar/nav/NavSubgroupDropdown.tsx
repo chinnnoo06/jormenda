@@ -1,15 +1,11 @@
 import { Link, useLocation } from 'react-router';
-import type { TNavSubgroup } from '@/types/navigation';
+import type { TNavSubgroup } from '@/types/dashboard/navigation';
 import { cn } from '@/utils/cn';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../../../shadcn/dropdown-menu';
 import { SidebarTooltip } from '../SidebarTooltip';
 import { SIDEBAR_ITEM, SIDEBAR_ITEM_ACTIVE, SIDEBAR_ITEM_COLLAPSED } from '../styles';
 
-type TNavSubgroupDropdownProps = {
-  item: TNavSubgroup;
-};
-
-export const NavSubgroupDropdown = ({ item }: TNavSubgroupDropdownProps) => {
+export const NavSubgroupDropdown = ({ item }: { item: TNavSubgroup }) => {
   const { pathname } = useLocation();
   const active = item.items.some((sub) => sub.url === pathname);
 

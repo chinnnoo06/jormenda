@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { HiOutlineArrowLeft, HiOutlineBuildingOffice2, HiOutlineWrenchScrewdriver } from 'react-icons/hi2';
 import { AuthHeading } from '@/components/dashboard/auth/AuthHeading';
 import { AuthResult } from '@/components/dashboard/auth/AuthResult';
 import { ResendVerifyEmailButton } from '@/components/dashboard/auth/ResendVerifyEmailButton';
-import { LoginForm } from '@/components/dashboard/auth/login/LoginForm';
-import { RoleTabs } from '@/components/dashboard/auth/login/RoleTabs';
+import { OwnerLoginForm } from '@/components/dashboard/auth/login/OwnerLoginForm';
+import { SegmentedControl } from '@/components/dashboard/ui/navigation/SegmentedControl';
 import { WorkerLoginForm } from '@/components/dashboard/auth/login/WorkerLoginForm';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
+import { Spinner } from '@/components/dashboard/ui/feedback/Spinner';
+import { useGetOwnerMe } from '@/hooks/auth/useGetOwnerMe';
+import { useGetWorkerMe } from '@/hooks/auth/useGetWorkerMe';
 
 type TRole = 'owner' | 'worker';
 
@@ -28,6 +31,9 @@ export const LoginPage = () => {
   const [unverifiedEmail, setUnverifiedEmail] = useState('');
   const role = parseRole(params.get('rol')) ?? (localStorage.getItem(ROLE_KEY) === 'worker' ? 'worker' : 'owner');
 
+  const ownerSession = useGetOwnerMe();
+  const workerSession = useGetWorkerMe();
+
   useEffect(() => {
     localStorage.setItem(ROLE_KEY, role);
   }, [role]);
@@ -41,6 +47,14 @@ export const LoginPage = () => {
       { replace: true },
     );
   };
+
+  if (workerSession.data) return <Navigate to="/trabajador" replace />;
+  if (ownerSession.data) return <Navigate to="/empresa" replace />;
+  // Sin conexión, la del dueño queda en pausa (no se guarda en el dispositivo): no se espera, para que el trabajador con su
+  // sesión guardada entre a su app y los demás vean el formulario.
+  if ((ownerSession.isPending && ownerSession.fetchStatus !== 'paused') || (workerSession.isPending && workerSession.fetchStatus !== 'paused')) {
+    return <Spinner label="Cargando…" />;
+  }
 
   if (unverifiedEmail) {
     return (
@@ -67,10 +81,10 @@ export const LoginPage = () => {
 
   return (
     <>
-      <AuthHeading title="Inicia sesión">Entra a tu panel para ver la jornada de tu gente, o a tu app para marcar la tuya.</AuthHeading>
-      <RoleTabs value={role} options={ROLES} onChange={changeRole} />
+      <AuthHeading title="Inicia sesión" description="Entra a tu panel para ver la jornada de tu gente, o a tu app para marcar la tuya." />
+      <SegmentedControl label="Tipo de cuenta" value={role} options={ROLES} onChange={changeRole} fullWidth />
       {role === 'owner' ? (
-        <LoginForm account="owner" onSuccess={() => navigate('/empresa', { replace: true })} onUnverified={setUnverifiedEmail} />
+        <OwnerLoginForm onSuccess={() => navigate('/empresa', { replace: true })} onUnverified={setUnverifiedEmail} />
       ) : (
         <>
           <WorkerLoginForm onSuccess={() => navigate('/trabajador', { replace: true })} />

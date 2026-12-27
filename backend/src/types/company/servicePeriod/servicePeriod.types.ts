@@ -16,6 +16,8 @@ export type TServiceStatusSettings = {
 export type TServiceStatus = {
     status: ServiceStatus
     endsOn: string
+    // Último día de gracia (endsOn + días de gracia): después el servicio queda vencido
+    graceEndsOn: string
     daysLeft: number
 }
 
@@ -23,6 +25,7 @@ export type TServiceStatus = {
 export type TNoServicePeriodStatus = {
     status: ServiceStatus.EXPIRED | ServiceStatus.SUSPENDED
     endsOn: null
+    graceEndsOn: null
     daysLeft: null
 }
 

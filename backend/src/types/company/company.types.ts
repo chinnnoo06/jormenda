@@ -20,6 +20,17 @@ export type TCompanyInListQuery = {
     state: { id: number, name: string }
 }
 
+// Otras cuentas (centros de trabajo) con el mismo RFC, para que el admin decida al aprobar si son del mismo patrón.
+export type TSameRfcCompany = {
+    id: number
+    legalName: string
+    tradeName: string | null
+    validationStatus: ValidationStatus
+    isSuspended: boolean
+    createdAt: Date
+    owner: { fullName: string, email: string }
+}
+
 export type TCompanyForAdminQuery = {
     id: number
     personType: PersonType

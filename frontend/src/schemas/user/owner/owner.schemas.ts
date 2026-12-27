@@ -6,9 +6,18 @@ export const OwnerSessionSchema = z.object({
   fullName: z.string(),
   email: z.string(),
   avatar: z.string().nullable(),
-  lastAccessAt: z.string().datetime({ offset: true }).nullable(),
   company: OwnerCompanySessionSchema,
   pendingLegal: z.boolean(),
 });
 
+// GET /owner: su perfil, con el teléfono y el correo pendiente de confirmar
+export const OwnerProfileSchema = z.object({
+  fullName: z.string(),
+  email: z.string(),
+  pendingEmail: z.string().nullable(),
+  phone: z.string(),
+  avatar: z.string().nullable(),
+});
+
 export type TOwnerSession = z.infer<typeof OwnerSessionSchema>;
+export type TOwnerProfile = z.infer<typeof OwnerProfileSchema>;

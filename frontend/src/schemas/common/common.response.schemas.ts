@@ -23,5 +23,3 @@ export const ErrorResponseSchema = z.object({
 });
 
 export type TErrorCode = (typeof ERROR_CODES)[number];
-export type TSuccessResponse = z.infer<typeof SuccessResponseSchema>;
-export type TErrorResponse = z.infer<typeof ErrorResponseSchema>;

@@ -1,4 +1,4 @@
-import { Table, Column, Model, DataType, AllowNull, Default, ForeignKey, BelongsTo } from 'sequelize-typescript'
+import { Table, Column, Model, DataType, AllowNull, Default, ForeignKey, BelongsTo, Unique } from 'sequelize-typescript'
 import type { InferAttributes, InferCreationAttributes, CreationOptional, NonAttribute } from "sequelize"
 import Company from './company/Company'
 import Worker from './user/worker/Worker'
@@ -25,6 +25,14 @@ class Notification extends Model<InferAttributes<Notification>, InferCreationAtt
         type: DataType.INTEGER
     })
     declare id: CreationOptional<number>
+
+    @AllowNull(false)
+    @Unique
+    @Default(DataType.UUIDV4)
+    @Column({
+        type: DataType.UUID
+    })
+    declare publicId: CreationOptional<string>
 
     @AllowNull(false)
     @Column({
