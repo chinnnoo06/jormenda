@@ -304,3 +304,9 @@ html.dark {
     transition-delay: 0s !important;
   }
 }
+
+@utility landing-gradient-text {
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}

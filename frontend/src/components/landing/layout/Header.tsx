@@ -14,6 +14,7 @@ import { cn } from '@/utils/cn';
 import { NAV_ITEMS, NAV_LINKS } from '@/utils/data/landing/navigation';
 import { whatsappHref } from '@/utils/landing/whatsapp';
 import { MEGA_CONTENT, MEGA_PANEL } from '@/utils/motion/megaMenu';
+import { TRIAL_CTA } from '@/utils/data/landing/pricing';
 
 const CLOSE_MS = 220;
 
@@ -162,7 +163,7 @@ export function Header() {
                 </nav>
                 <div className="ml-[2.54%] flex items-center gap-[calc(1.2*var(--landing-hu))] max-lg:hidden">
                   <Button href="/demo" target="_blank" variant="primary" size="nav">Ver demo</Button>
-                  <Button size="nav" target="_blank">Probar 15 días gratis</Button>
+                  <Button size="nav" target="_blank">{TRIAL_CTA}</Button>
                 </div>
               </div>
 

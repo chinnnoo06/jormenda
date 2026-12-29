@@ -1,5 +1,5 @@
-import type { TBilling } from '@/types/landing/pricing';
-import { BASE, FOUNDER, MAX_LISTED, MONTHS_PAID, TIERS } from '@/utils/data/landing/pricing';
+import type { TBilling, TOrder } from '@/types/landing/pricing';
+import { BASE, FOUNDER, MAX_LISTED, MONTHS_PAID, PLANS, TIERS } from '@/utils/data/landing/pricing';
 
 /** Renglones del cálculo mensual, o null cuando se cotiza. */
 export function breakdown(people: number) {
@@ -30,3 +30,30 @@ export function charge(people: number, billing: TBilling, founder = false) {
 export const perMonth = (people: number, billing: TBilling) => Math.round((charge(people, billing) ?? 0) / (billing === 'anual' ? 12 : 1));
 
 export const pesos = (n: number) => `$${n.toLocaleString('en-US')}`;
+
+export const persons = (n: number) => (n === 1 ? '1 persona' : `${n.toLocaleString('en-US')} personas`);
+
+export const percent = (share: number) => `${Math.round(share * 100)}%`;
+
+export const clampPeople = (raw: string | number | null | undefined) => Math.min(9999, Math.max(1, Math.floor(Number(raw)) || 1));
+
+/** Paquete que le toca a un equipo. */
+export const planFor = (people: number) => PLANS.find((p) => people <= p.upTo) ?? PLANS[PLANS.length - 1];
+
+/** Meses sin costo del plan anual, en texto. */
+export const FREE_MONTHS = `${12 - MONTHS_PAID} ${12 - MONTHS_PAID === 1 ? 'mes' : 'meses'} gratis`;
+
+/** Tramos en una frase: «$X por cada persona de la A a la B, $Y de la C a la D y…». */
+export function tiersText(tiers = TIERS) {
+  const parts = tiers.map((t, i) => `${pesos(t.each)}${i ? '' : ' por cada persona'} de la ${t.from} a la ${t.to}`);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}` : parts[0];
+}
+
+/** Tamaño y forma de pago que pasan al formulario de la prueba. */
+export function orderQuery({ people, billing, founder }: Partial<TOrder>) {
+  const query = new URLSearchParams();
+  if (people) query.set('personas', String(people));
+  if (billing) query.set('pago', billing);
+  if (founder) query.set('fundador', '1');
+  return `?${query}`;
+}

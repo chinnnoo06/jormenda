@@ -4,9 +4,10 @@ import { Photo } from '@/components/landing/ui/Photo';
 import { ScrollVar } from '@/components/landing/ui/ScrollVar';
 import { cn } from '@/utils/cn';
 import { CTA_PEOPLE } from '@/utils/data/landing/ctaBreaker';
+import { TRIAL_CTA } from '@/utils/data/landing/pricing';
 
 /** Cierre: patrón y trabajador se acercan con el scroll y el sello aparece donde se juntan. */
-export function CtaBreaker({ title = ['Que cada hora cuente.', 'Empieza con Jormenda'], cta = 'Probar 15 días gratis' }: { title?: [string, string]; cta?: string }) {
+export function CtaBreaker({ title = ['Que cada hora cuente.', 'Empieza con Jormenda'], cta = TRIAL_CTA }: { title?: [string, string]; cta?: string }) {
   return (
     <section id="cta-breaker" className="landing-shell mt-96 md:mt-200">
       {/* --q es el avance con suavizado cúbico de salida; --s, el del sello, que llega al final. */}

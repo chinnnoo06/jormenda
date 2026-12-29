@@ -5,6 +5,7 @@ import { Button } from '@/components/landing/ui/Button';
 import { SiteLink } from '@/components/landing/ui/SiteLink';
 import type { TMegaKey } from '@/types/landing/navigation';
 import { NAV_ITEMS, NAV_LINKS } from '@/utils/data/landing/navigation';
+import { TRIAL_CTA } from '@/utils/data/landing/pricing';
 
 export function MobileMenu({ onNavigate }: { onNavigate: () => void }) {
   const [open, setOpen] = useState<TMegaKey | null>(null);
@@ -38,7 +39,7 @@ export function MobileMenu({ onNavigate }: { onNavigate: () => void }) {
         </ul>
       </nav>
       <div className="py-12">
-        <Button className="w-full" target="_blank">Probar 15 días gratis</Button>
+        <Button className="w-full" target="_blank">{TRIAL_CTA}</Button>
         <SiteLink href="/iniciar-sesion" className="mt-8 flex min-h-44 items-center justify-center text-[calc(1.6*var(--landing-rem))]/[1.2] font-semibold">Iniciar sesión</SiteLink>
       </div>
     </div>
