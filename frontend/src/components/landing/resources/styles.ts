@@ -1,0 +1,1 @@
+export const CALC_INPUT = 'mt-8 h-56 w-full rounded-[calc(1.4*var(--landing-rem))] border border-landing-line bg-white px-18 text-[calc(1.8*var(--landing-rem))] font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-landing-brand md:text-[calc(2*var(--landing-rem))]';
