@@ -28,12 +28,23 @@ export const landingRoutes = (
       {SIZES.map((slug) => (
         <Route key={slug} path={`empresas/${slug}`} lazy={() => import('@/pages/landing/CompanySizePage').then((m) => ({ element: <m.CompanySizePage key={slug} slug={slug} /> }))} />
       ))}
+      <Route path="recursos" lazy={() => import('@/pages/landing/ResourcesPage').then((m) => ({ Component: m.ResourcesPage }))} />
+      <Route path="recursos/guia-stps" lazy={() => import('@/pages/landing/StpsGuidePage').then((m) => ({ Component: m.StpsGuidePage }))} />
+      <Route path="recursos/calendario-laboral-2027" lazy={() => import('@/pages/landing/HolidayCalendarPage').then((m) => ({ Component: m.HolidayCalendarPage }))} />
+      <Route path="recursos/calculadora-horas-extra" lazy={() => import('@/pages/landing/OvertimeCalculatorPage').then((m) => ({ Component: m.OvertimeCalculatorPage }))} />
+      <Route path="recursos/acuerdo-de-registro" lazy={() => import('@/pages/landing/AgreementPage').then((m) => ({ Component: m.AgreementPage }))} />
+      <Route path="recursos/formato-de-registro" lazy={() => import('@/pages/landing/RecordFormatPage').then((m) => ({ Component: m.RecordFormatPage }))} />
+      <Route path="recursos/lista-de-preparacion" lazy={() => import('@/pages/landing/ChecklistPage').then((m) => ({ Component: m.ChecklistPage }))} />
       <Route path="terminos" lazy={() => import('@/pages/landing/TermsPage').then((m) => ({ Component: m.TermsPage }))} />
       <Route path="aviso-de-privacidad" lazy={() => import('@/pages/landing/PrivacyNoticePage').then((m) => ({ Component: m.PrivacyNoticePage }))} />
     </Route>
     {/* Páginas de un solo paso: sin menú */}
     <Route element={<LandingLayout simple />}>
       <Route path="empezar/gracias" lazy={() => import('@/pages/landing/StartTrialSentPage').then((m) => ({ Component: m.StartTrialSentPage }))} />
+      <Route path="demo" lazy={() => import('@/pages/landing/DemoPage').then((m) => ({ Component: m.DemoPage }))} />
+      <Route path="demo/video" lazy={() => import('@/pages/landing/DemoVideoPage').then((m) => ({ Component: m.DemoVideoPage }))} />
+      <Route path="asesoria" lazy={() => import('@/pages/landing/AdvicePage').then((m) => ({ Component: m.AdvicePage }))} />
+      <Route path="asesoria/gracias" lazy={() => import('@/pages/landing/AdviceSentPage').then((m) => ({ Component: m.AdviceSentPage }))} />
     </Route>
   </>
 );
