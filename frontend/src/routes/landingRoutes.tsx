@@ -1,6 +1,10 @@
 import { Route } from 'react-router';
 import { LandingLayout } from '@/layouts/LandingLayout';
 
+// Deben coincidir con las claves de SECTOR_PAGES y SIZE_PAGES. Van aquí para no cargar esos textos al abrir el sitio.
+const SECTORS = ['restaurantes', 'comercio', 'construccion', 'oficinas'];
+const SIZES = ['hasta-10', '11-a-50', '51-a-250', 'mas-de-250'];
+
 // Rutas públicas de la landing. AppRouter solo las monta; las páginas nuevas de la landing se agregan aquí.
 export const landingRoutes = (
   <>
@@ -14,6 +18,16 @@ export const landingRoutes = (
       <Route path="horas-extra" lazy={() => import('@/pages/landing/OvertimePage').then((m) => ({ Component: m.OvertimePage }))} />
       <Route path="trabajadores" lazy={() => import('@/pages/landing/WorkersPage').then((m) => ({ Component: m.WorkersPage }))} />
       <Route path="ley" lazy={() => import('@/pages/landing/LawPage').then((m) => ({ Component: m.LawPage }))} />
+      <Route path="transporte" lazy={() => import('@/pages/landing/TransportPage').then((m) => ({ Component: m.TransportPage }))} />
+      <Route path="giros" lazy={() => import('@/pages/landing/SectorsPage').then((m) => ({ Component: m.SectorsPage }))} />
+      <Route path="nosotros" lazy={() => import('@/pages/landing/AboutPage').then((m) => ({ Component: m.AboutPage }))} />
+      <Route path="preguntas" lazy={() => import('@/pages/landing/QuestionsPage').then((m) => ({ Component: m.QuestionsPage }))} />
+      {SECTORS.map((slug) => (
+        <Route key={slug} path={`giros/${slug}`} lazy={() => import('@/pages/landing/SectorPage').then((m) => ({ element: <m.SectorPage key={slug} slug={slug} /> }))} />
+      ))}
+      {SIZES.map((slug) => (
+        <Route key={slug} path={`empresas/${slug}`} lazy={() => import('@/pages/landing/CompanySizePage').then((m) => ({ element: <m.CompanySizePage key={slug} slug={slug} /> }))} />
+      ))}
       <Route path="terminos" lazy={() => import('@/pages/landing/TermsPage').then((m) => ({ Component: m.TermsPage }))} />
       <Route path="aviso-de-privacidad" lazy={() => import('@/pages/landing/PrivacyNoticePage').then((m) => ({ Component: m.PrivacyNoticePage }))} />
     </Route>
