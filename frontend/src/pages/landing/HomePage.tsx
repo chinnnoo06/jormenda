@@ -1,9 +1,30 @@
-import { Link } from 'react-router';
+import { Attendance } from '@/components/landing/home/Attendance';
+import { Bento } from '@/components/landing/home/Bento';
+import { Connect } from '@/components/landing/home/Connect';
+import { CtaBreaker } from '@/components/landing/home/CtaBreaker';
+import { DayDial } from '@/components/landing/home/DayDial';
+import { Deadline } from '@/components/landing/home/Deadline';
+import { Hero } from '@/components/landing/home/Hero';
+import { Modules } from '@/components/landing/home/Modules';
+import { Power } from '@/components/landing/home/Power';
+import { PriceTeaser } from '@/components/landing/home/PriceTeaser';
+import { Quote } from '@/components/landing/home/Quote';
+import { Stats } from '@/components/landing/home/Stats';
 
-// `/` — marcador de lugar hasta que se diseñe la landing (components/landing).
+// `/`
 export const HomePage = () => (
-  <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-paper p-5 text-ink">
-    <p className="text-base lg:text-lg">Jormenda</p>
-    <Link to="/iniciar-sesion" className="text-sm font-semibold text-red-stamp underline-offset-4 hover:underline lg:text-base">Iniciar sesión</Link>
-  </main>
+  <>
+    <Hero />
+    <Quote />
+    <Modules />
+    <Deadline />
+    <Stats />
+    <Attendance />
+    <Bento />
+    <Connect />
+    <Power />
+    <DayDial />
+    <PriceTeaser />
+    <CtaBreaker />
+  </>
 );
