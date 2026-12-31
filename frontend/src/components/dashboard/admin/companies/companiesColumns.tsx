@@ -2,11 +2,9 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { Link } from 'react-router';
 import { HiOutlineEye } from 'react-icons/hi2';
 import type { TCompanyInList } from '@/schemas/company/company.schemas';
-import { cn } from '@/utils/cn';
 import { COMPANY_SERVICE, COMPANY_VALIDATION } from '@/utils/data/dashboard/companyLabels';
 import { formatDay, formatLocalDate } from '@/utils/formatDate';
 import { LinkButton } from '../../ui/buttons/LinkButton';
-import { FOCUS_RING } from '../../ui/styles';
 import { DataTableColumnHeader } from '../../ui/table/DataTableColumnHeader';
 import { CompanyStatusBadges } from './CompanyStatusBadges';
 
@@ -21,7 +19,7 @@ export const COMPANIES_COLUMNS: ColumnDef<TCompanyInList>[] = [
     header: ({ column }) => <DataTableColumnHeader column={column} title="Razón social" />,
     cell: ({ row }) => (
       <div className="flex flex-col">
-        <Link to={`/admin/empresas/${row.original.id}`} className={cn('w-fit rounded-xl font-medium transition-colors duration-300 hover:text-brand', FOCUS_RING)}>
+        <Link to={`/admin/empresas/${row.original.id}`} className="w-fit rounded-xl font-medium outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand">
           {row.original.legalName}
         </Link>
         <span className="text-secondary">{row.original.tradeName ? `${row.original.tradeName} · ` : ''}{row.original.state.name}</span>

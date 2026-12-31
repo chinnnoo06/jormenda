@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { TNavGroup, TSidebarCompany } from '@/types/dashboard/navigation';
 import { cn } from '@/utils/cn';
-import { Logo } from '../Logo';
+import { Logo } from '@/components/ui/Logo';
 import { NavGroup } from './nav/NavGroup';
 import { NavCompany } from './NavCompany';
 import { SidebarContext } from './sidebarContext';

@@ -10,6 +10,8 @@ import { TrialSection } from '@/components/landing/trial/TrialSection';
 import { SOURCE_LFT } from '@/utils/data/landing/law';
 import { TRIAL_CTA } from '@/utils/data/landing/pricing';
 import { PROOF_CARDS, PROOF_FAQ } from '@/utils/data/landing/proof';
+import { cn } from '@/utils/cn';
+import { LANDING_SHELL } from '@/components/landing/ui/styles';
 
 // `/sirve-como-prueba`
 export function ProofPage() {
@@ -31,7 +33,7 @@ export function ProofPage() {
         no={['Lo que no te prometemos', ['Que ganarás un juicio: quien decide es la autoridad', 'Que con una app ya cumples con todo', 'Un sello oficial: la STPS publicó reglas, no una lista de aplicaciones', 'Vigilar a tu gente']]}
         yes={['Lo que sí hace Jormenda', ['Reúne mejor evidencia que una hoja sin firmar', 'Ayuda a documentar la jornada de cada persona', 'Muestra las mismas horas a las dos partes', 'Deja constancia de cada acuerdo y desacuerdo']]}
       />
-      <p className="landing-shell mt-18 text-[calc(1.3*var(--landing-rem))]/[1.5] text-landing-mute-strong md:text-[calc(1.5*var(--landing-rem))]">{SOURCE_LFT}</p>
+      <p className={cn(LANDING_SHELL, 'mt-4.5 text-[13px]/[1.5] text-secondary md:text-[15px]')}>{SOURCE_LFT}</p>
       <Faq
         title="Dudas sobre la prueba"
         items={PROOF_FAQ}

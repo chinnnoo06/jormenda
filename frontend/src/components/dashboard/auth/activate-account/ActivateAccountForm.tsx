@@ -15,7 +15,6 @@ import { Input } from '../../ui/form/Input';
 import { Label } from '../../ui/form/Label';
 import { PasswordInput } from '../../ui/form/PasswordInput';
 import { SpanError } from '../../ui/form/SpanError';
-import { FOCUS_RING } from '../../ui/styles';
 
 type TActivateAccountFormProps = {
   token: string;
@@ -77,7 +76,7 @@ export const ActivateAccountForm = ({ token, username, onSuccess }: TActivateAcc
         <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4">
           <Checkbox aria-invalid={!!errors.acceptPrivacy} {...register('acceptPrivacy')}>
             Leí y acepto el{' '}
-            <Link to="/aviso-de-privacidad" className={`font-medium text-main underline underline-offset-2 transition-colors duration-300 hover:text-brand ${FOCUS_RING}`}>
+            <Link to="/aviso-de-privacidad" className="font-medium text-main underline underline-offset-2 outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand">
               aviso de privacidad
             </Link>
             .

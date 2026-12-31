@@ -42,13 +42,13 @@ export function SectorName({ name, image, last }: { name: string; image: string;
           initial={false}
           animate={{ opacity: over ? 1 : 0, scale: over ? 1 : 0.3 }}
           transition={{ duration: over ? 1.2 : 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="relative block h-190 w-130 overflow-hidden rounded-[calc(1*var(--landing-rem))] shadow-[0_8px_24px_rgba(37,41,46,0.12)]"
+          className="relative block h-47.5 w-32.5 overflow-hidden rounded-[10px] shadow-[0_8px_24px_rgba(37,41,46,0.12)]"
         >
           <Photo name={image} sizes="200px" />
         </motion.span>
       </motion.span>
-      <span className="text-[calc(3*var(--landing-rem))]/[1.3] font-medium transition-colors md:text-[calc(7*var(--landing-rem))]/[1.2276] duration-250 group-landing-hover:text-landing-brand">{name}</span>
-      {!last && <span aria-hidden="true" className="mx-8 text-[calc(3*var(--landing-rem))]/[1.3] md:mx-14 md:text-[calc(7*var(--landing-rem))]/[1.2276] font-medium select-none">·</span>}
+      <span className="text-[30px]/[1.3] font-medium transition-colors md:text-[70px]/[1.2276] duration-250 group-hover:text-brand">{name}</span>
+      {!last && <span aria-hidden="true" className="mx-2 text-[30px]/[1.3] md:mx-3.5 md:text-[70px]/[1.2276] font-medium select-none">·</span>}
     </li>
   );
 }

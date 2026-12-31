@@ -1,7 +1,5 @@
 import { Link } from 'react-router';
-import { cn } from '@/utils/cn';
 import { Avatar } from '@/components/dashboard/ui/data-display/Avatar';
-import { FOCUS_RING } from '@/components/dashboard/ui/styles';
 
 type TWorkerIdentityProps = {
   name: string;
@@ -18,7 +16,7 @@ export const WorkerIdentity = ({ name, initials, avatar, detail, href }: TWorker
     <Avatar initials={initials} src={avatar} alt={name} />
     <div className="flex min-w-0 flex-col gap-1">
       {href ? (
-        <Link to={href} className={cn('w-fit truncate rounded-xl font-medium transition-colors duration-300 hover:text-brand', FOCUS_RING)}>
+        <Link to={href} className="w-fit truncate rounded-xl font-medium outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand">
           {name}
         </Link>
       ) : (

@@ -10,12 +10,12 @@ export function BillingToggle({ value, onChange, founder, className }: { value: 
   return (
     <fieldset className={cn('w-fit max-w-full', className)}>
       <legend className="sr-only">Forma de pago</legend>
-      <div className="flex rounded-full bg-white p-6 text-[calc(1.6*var(--landing-rem))]/[1.1] font-semibold text-landing-ink max-[399px]:text-[calc(1.4*var(--landing-rem))]/[1.1] md:text-[calc(1.8*var(--landing-rem))]/[1.1]">
+      <div className="flex rounded-full bg-card p-1.5 text-[16px]/[1.1] font-semibold text-main max-[399px]:text-[14px]/[1.1] md:text-[18px]/[1.1]">
         {(['anual', 'mensual'] as const).map((b) => (
-          <label key={b} className={cn('flex h-50 cursor-pointer items-center gap-8 rounded-full px-20 max-[399px]:gap-6 max-[399px]:px-10 whitespace-nowrap transition-colors duration-300 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-landing-ink md:h-58 md:px-28', value === b ? 'bg-landing-ink text-white' : 'landing-hover:text-landing-brand')}>
+          <label key={b} className={cn('flex h-12.5 cursor-pointer items-center gap-2 rounded-full px-5 max-[399px]:gap-1.5 max-[399px]:px-2.5 whitespace-nowrap transition-colors duration-300 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-main md:h-14.5 md:px-7', value === b ? 'bg-main text-on-brand' : 'hover:text-brand')}>
             <input type="radio" name={name} value={b} checked={value === b} onChange={() => onChange(b)} className="sr-only" />
             {b === 'mensual' ? 'Mensual' : 'Anual'}
-            {b === 'anual' && <span className="rounded-full bg-landing-badge px-10 py-6 text-[calc(1.2*var(--landing-rem))]/[1] max-[399px]:px-6 max-[399px]:text-[calc(1.1*var(--landing-rem))]/[1] text-landing-badge-ink md:text-[calc(1.4*var(--landing-rem))]/[1]">{founder ? `${percent(FOUNDER.discount)} menos` : FREE_MONTHS}</span>}
+            {b === 'anual' && <span className="rounded-full bg-brand/15 px-2.5 py-1.5 text-[12px]/[1] max-[399px]:px-1.5 max-[399px]:text-[11px]/[1] text-brand md:text-[14px]/[1]">{founder ? `${percent(FOUNDER.discount)} menos` : FREE_MONTHS}</span>}
           </label>
         ))}
       </div>

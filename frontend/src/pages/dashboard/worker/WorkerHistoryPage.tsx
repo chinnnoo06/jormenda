@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { RecordsDayCard } from '@/components/dashboard/punches/RecordsDayCard';
 import { RecordsFilter } from '@/components/dashboard/punches/RecordsFilter';
+import { Badge } from '@/components/dashboard/ui/data-display/Badge';
 import { Card } from '@/components/dashboard/ui/data-display/Card';
 import { EmptyState } from '@/components/dashboard/ui/feedback/EmptyState';
 import { PageContent } from '@/components/dashboard/ui/layout/PageContent';
@@ -20,6 +21,7 @@ import { useGetMyIncidents } from '@/hooks/workday/incident/useGetMyIncidents';
 import { useGetMyRecords } from '@/hooks/workday/time-record/useGetMyRecords';
 import { RecordsRangeFormSchema } from '@/schemas/workday/time-record/time-record.form.schemas';
 import { cn } from '@/utils/cn';
+import { TIME_RECORD_FLAG } from '@/utils/data/dashboard/punchLabels';
 import { todayIn } from '@/utils/formatDate';
 import { addDays } from '@/utils/weekStart';
 
@@ -39,6 +41,8 @@ const WorkerHistoryContent = ({ companyTimeZone, from, to }: TWorkerHistoryConte
   const { data, isPlaceholderData, fetchStatus } = useGetMyRecords({ from, to });
   const { data: incidentsData } = useGetMyIncidents({ from, to });
   const incidents = incidentsData?.incidents ?? [];
+  // Marcas con una solicitud de cambio pendiente: en vez del botón, la etiqueta (el backend rechazaría otra).
+  const pendingIds = new Set(data?.days.flatMap((day) => day.records.filter((record) => record.hasPendingRequest).map((record) => record.id)));
 
   return (
     <PageContent>
@@ -74,7 +78,11 @@ const WorkerHistoryContent = ({ companyTimeZone, from, to }: TWorkerHistoryConte
                 renderRecordActions={(record) => (
                   <>
                     {record.isCorrected && <MyRecordHistoryButton record={record} companyTimeZone={companyTimeZone} />}
-                    {canRequest && <RequestChangeTimeButton record={record} />}
+                    {pendingIds.has(record.id) ? (
+                      <Badge tone={TIME_RECORD_FLAG.pendingRequest.tone}>{TIME_RECORD_FLAG.pendingRequest.label}</Badge>
+                    ) : (
+                      canRequest && <RequestChangeTimeButton record={record} />
+                    )}
                   </>
                 )}
                 footer={

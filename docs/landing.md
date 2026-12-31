@@ -6,7 +6,7 @@ Solo hay cuatro cosas que te pedimos respetar:
 
 1. La **estructura de carpetas** (abajo).
 2. Las animaciones van en `src/utils/motion/`.
-3. En `src/index.css` no se cambia nada: tus colores, fuentes y estilos van en un bloque aparte, al final.
+3. En `src/index.css` no se cambia nada: tus variables (colores, fuentes, animaciones) van en un bloque aparte, al final; los estilos, en cada sección.
 4. **No se toca nada del dashboard** (la lista exacta está en «Lo que no se toca»).
 
 > El archivo `frontend/CLAUDE.md` describe las reglas del **dashboard**: no aplican a tu trabajo. Si trabajas con Claude u otra IA, pásale **este** documento como guía.
@@ -19,7 +19,7 @@ Solo hay cuatro cosas que te pedimos respetar:
   - `pnpm build` tiene que terminar sin errores antes de entregar (revisa los tipos de TypeScript y compila).
 - Stack que ya está instalado: React 19, TypeScript, Vite, **Tailwind CSS 4** (sin `tailwind.config`: todo se configura en `src/index.css`), **React Router** (paquete `react-router`), **framer-motion** y **react-icons**.
 - **Puedes instalar las librerías que necesites** (`pnpm add <paquete>`). Solo no cambies las versiones de las que ya están: las usa el dashboard.
-- El alias `@/` apunta a `src/` (`import { Hero } from '@/components/landing/home/Hero'`).
+- El alias `@/` apunta a `src/` (`import { Hero } from '@/components/landing/home/hero/Hero'`).
 - Te recomendamos trabajar en una rama aparte (`git checkout -b landing`).
 
 ## De Next.js a React + Vite
@@ -51,7 +51,8 @@ frontend/
     ├── components/
     │   └── landing/               TODOS los componentes de la landing
     │       ├── ui/                piezas base: botones, títulos, etiquetas, Reveal…
-    │       ├── layout/            header, footer, menú móvil…
+    │       │   └── layout/        la estructura, igual que el dashboard: header/ (mega/ el menú grande,
+    │       │                      mobile/ el del celular), footer/ y video-widget/
     │       └── <sección>/         una carpeta por página o sección: home/ (hero, cómo funciona,
     │                              beneficios…), pricing/, faq/…
     ├── pages/landing/             una página por ruta (HomePage, PricingPage…)
@@ -96,7 +97,7 @@ Las rutas de la landing ya están separadas del resto en **`src/routes/landingRo
 - Las páginas exportan su componente con nombre (`export const PricingPage = () => …`).
 - **Estas rutas ya son de la app; no las uses en la landing:** `iniciar-sesion`, `registro`, `verificar-correo`, `olvide-mi-contrasena`, `restablecer-contrasena`, `confirmar-correo`, `activar-cuenta`, `empresa`, `trabajador`, `admin`. `terminos` y `aviso-de-privacidad` ya existen en la landing (vacías por ahora; si las diseñas, adelante, el texto lo cargamos nosotros).
 - El botón «Iniciar sesión» de la landing lleva a **`/iniciar-sesion`** (`/iniciar-sesion?rol=trabajador` abre directo la pestaña del trabajador).
-- El contacto y la venta son por WhatsApp: deja los enlaces como `https://wa.me/` y nosotros ponemos el número. Si haces un formulario de contacto, solo el diseño: el envío lo conectamos nosotros.
+- El contacto y la venta son por WhatsApp: los datos de contacto (WhatsApp, teléfono, correo, ciudad y redes) están en `frontend/src/utils/data/contact.ts`; para WhatsApp usa `CONTACT_WHATSAPP.url` (con mensaje: `${CONTACT_WHATSAPP.url}?text=${encodeURIComponent(...)}`). Los enlaces internos van con `Link` de `react-router` (ya no hay `SiteLink`). Si haces un formulario de contacto, solo el diseño: el envío lo conectamos nosotros.
 
 ## Estilos y colores (`src/index.css`)
 
@@ -120,12 +121,14 @@ Las rutas de la landing ya están separadas del resto en **`src/routes/landingRo
   --font-landing-display: "Mi Fuente", sans-serif;
 }
 
-/* utilidades, keyframes u otros estilos de la landing */
+/* nada más: sin @utility, @layer base ni selectores */
 ```
 
 - Tailwind 4 acepta varios bloques `@theme`: los tuyos generan clases normales (`bg-landing-accent`, `font-landing-display`).
 - **Usa nombres nuevos, con el prefijo `landing-`** (`--color-landing-…`, `--font-landing-…`). Si repites uno que ya existe (`--color-brand`, `--color-main`, `--color-page`, `--font-sans`…), cambiarías los colores o la fuente de todo el dashboard.
 - Agrega todos los colores, fuentes, sombras, tamaños o animaciones que necesites; nosotros los unificamos después.
+- **En `index.css` solo van variables** (decidido el 2026-12-29): colores, fuentes, esquinas, curvas y animaciones (`--animate-…` con sus `@keyframes`), siempre con valores fijos. Nada de `@utility`, `@layer base`, `@custom-variant` ni reglas con selectores: **cada sección pone sus propios estilos** con clases de Tailwind. Lo que repiten varias secciones va como constante en `components/landing/ui/styles.ts` (`LANDING_SHELL` para el ancho del contenido, `LANDING_COLS` para la retícula, `GRADIENT_LINE`, `GRADIENT_TEXT`, `NO_SCROLLBAR`, `H2`, `LEAD`…); lo de la raíz (fondo, color y tamaño del texto, cursor de los botones, foco y movimiento reducido), en `LandingLayout`, y lo que toca `<html>` (fondo y espacio del header al bajar a un ancla), en `hooks/landing/useLandingDocument`.
+- **Medidas fijas, como en el dashboard** (decidido el 2026-12-29): la escala de Tailwind normal (`p-4` = 16 px) y px fijos donde haga falta. Ya no hay unidad que escale con el ancho (`--landing-rem`, `--landing-hu`) ni compensaciones para tablet (`zoom`, `md:max-lg:`). El hover es el `hover:` de Tailwind, que ya solo aplica con puntero.
 - Colores de la marca, por si te sirven: Rojo Sello `#C4202B`, Papel `#FBF9F6`, Hueso `#F1ECE6` y blanco `#FFFFFF`. La fuente de la app es **Fira Sans** (ya está cargada: `font-sans`).
 - **Tema oscuro:** el usuario puede elegir tema oscuro dentro de la app, y eso pone la clase `dark` en `<html>`, también en la landing. Si tu diseño no tiene tema oscuro, no uses `dark:` y define tus colores fijos: así la landing se ve igual siempre.
 - Logos de Jormenda en `src/assets/media/` (`jormenda-lockup-color.svg`, `jormenda-lockup-negativo.svg`, isotipos).

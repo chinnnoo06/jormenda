@@ -51,7 +51,7 @@ export const ImageField = ({ image, onChange, label, initials, help, error, curr
         <div className="flex flex-wrap gap-2">
           <label
             htmlFor={id}
-            className={cn(BUTTON_BASE, BUTTON_WIDTH.fit, BUTTON_VARIANT.outline, 'relative has-focus-visible:ring-[1px] has-focus-visible:ring-secondary/50', disabled && 'pointer-events-none opacity-50')}
+            className={cn(BUTTON_BASE, BUTTON_WIDTH.fit, BUTTON_VARIANT.outline, 'relative has-focus-visible:bg-surface', disabled && 'pointer-events-none opacity-50')}
           >
             <HiOutlineArrowUpTray aria-hidden />
             {src ? 'Cambiar' : 'Subir imagen'}

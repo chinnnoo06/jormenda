@@ -1,7 +1,6 @@
 import { Link } from 'react-router';
 import type { TNotificationItem } from '@/types/dashboard/notification';
 import { cn } from '@/utils/cn';
-import { FOCUS_RING } from '@/components/dashboard/ui/styles';
 
 type TNotificationListProps = {
   notifications: TNotificationItem[];
@@ -11,7 +10,7 @@ type TNotificationListProps = {
 
 const TONE = {
   // En hover el renglón ya es `surface`: el cuadro pasa a `card` para no perderse.
-  neutral: 'bg-surface text-secondary group-hover:bg-card',
+  neutral: 'bg-surface text-secondary group-hover:bg-card group-focus-visible:bg-card',
   warning: 'bg-warning/15 text-warning',
 } as const;
 
@@ -44,7 +43,7 @@ export const NotificationList = ({ notifications, onOpen }: TNotificationListPro
             <Link
               to={notification.href}
               onClick={() => onOpen?.(notification)}
-              className={cn(row, 'group transition-colors duration-300 hover:bg-surface focus-visible:ring-inset', FOCUS_RING)}
+              className={cn(row, 'group outline-none transition-colors duration-300 hover:bg-surface focus-visible:bg-surface')}
             >
               {content}
             </Link>

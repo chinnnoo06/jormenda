@@ -1,13 +1,9 @@
 import type { TArtName } from '@/types/landing/art';
 
-export type TModuleCard = {
-  title: string;
-  text: string;
-  ratio: [number, number];
-  /** Foto a sangre, o pieza animada centrada. */
-  photo?: string;
-  alt?: string;
-  art?: TArtName;
-};
+/** Foto a sangre, o pieza animada centrada. */
+export type TModuleCard = { title: string; text: string; ratio: [number, number] } & (
+  | { photo: string; alt: string; art?: undefined }
+  | { art: TArtName; photo?: undefined; alt?: undefined }
+);
 
-export type TModuleTab = { id: string; label: string; badge?: string; heading: string; cards: TModuleCard[] };
+export type TModuleTab = { id: string; label: string; cards: TModuleCard[] };

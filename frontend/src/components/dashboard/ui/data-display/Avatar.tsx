@@ -30,7 +30,7 @@ export const Avatar = ({ initials, src, alt = '', size = 'sm', shape = 'circle',
 
   // Dentro de algo con hover `surface` (`group`), pasa a `card` para no perderse.
   return (
-    <span className={cn('grid shrink-0 place-items-center bg-surface font-medium text-secondary transition-colors duration-300 group-hover:bg-card', SIZE[size], SHAPE[shape], className)} aria-hidden={!alt}>
+    <span className={cn('grid shrink-0 place-items-center bg-surface font-medium text-secondary transition-colors duration-300 group-hover:bg-card group-focus-visible:bg-card', SIZE[size], SHAPE[shape], className)} aria-hidden={!alt}>
       {initials}
     </span>
   );

@@ -18,7 +18,7 @@ type TStatCardProps = {
 
 // Tarjeta de métrica: título, icono, tabular-nums y una línea de contexto.
 export const StatCard = ({ label, value, caption, icon, hint, highlight = false, className = '', style }: TStatCardProps) => {
-  const iconNode = icon && <span className="text-secondary [&_svg]:size-4 lg:[&_svg]:size-4.5">{icon}</span>;
+  const iconNode = icon && <span className="[&_svg]:size-4 lg:[&_svg]:size-4.5">{icon}</span>;
 
   return (
     <div style={style} className={cn('flex flex-col gap-2 rounded-xl border border-line bg-card text-main', PANEL_PADDING, className)}>
@@ -27,12 +27,12 @@ export const StatCard = ({ label, value, caption, icon, hint, highlight = false,
         {hint && iconNode ? (
           <Tooltip>
             <TooltipTrigger asChild>
-              <button type="button" className="cursor-help" aria-label={hint}>{iconNode}</button>
+              <button type="button" className="flex cursor-help text-secondary outline-none transition-colors duration-300 hover:text-main focus-visible:text-main" aria-label={hint}>{iconNode}</button>
             </TooltipTrigger>
             <TooltipContent className="max-w-60">{hint}</TooltipContent>
           </Tooltip>
         ) : (
-          iconNode
+          <span className="flex text-secondary">{iconNode}</span>
         )}
       </div>
       <div className={cn('tabular-nums text-xl font-bold lg:text-2xl', highlight && 'text-brand')}>{value}</div>

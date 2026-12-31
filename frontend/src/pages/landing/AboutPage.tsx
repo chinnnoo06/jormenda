@@ -1,4 +1,4 @@
-import { CtaBreaker } from '@/components/landing/home/CtaBreaker';
+import { CtaBreaker } from '@/components/landing/sections/CtaBreaker';
 import { Duo } from '@/components/landing/sections/Duo';
 import { Lit } from '@/components/landing/sections/Lit';
 import { PhotoHero } from '@/components/landing/sections/PhotoHero';

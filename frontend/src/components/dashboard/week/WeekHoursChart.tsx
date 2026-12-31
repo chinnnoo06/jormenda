@@ -31,7 +31,9 @@ const toRow = (day: TSummaryDay): TChartRow => {
     ? { ordinary: 0, double: 0, triple: 0, restDay: day.workedMinutes }
     : { ordinary: day.ordinaryMinutes, double: day.doubleOvertimeMinutes, triple: day.tripleOvertimeMinutes, restDay: 0 };
   const top = [...SERIES_KEYS].reverse().find((key) => values[key] > 0) ?? null;
-  return { ...values, date: day.localDate, label: formatLocalWeekDay(day.localDate).split(' ').slice(0, 2).join(' '), limit: day.maxDailyMinutes, top };
+  // Un día sin horas no tiene tipo de jornada: sin raya de límite.
+  const limit = top === null ? null : day.maxDailyMinutes;
+  return { ...values, date: day.localDate, label: formatLocalWeekDay(day.localDate).split(' ').slice(0, 2).join(' '), limit, top };
 };
 
 // Horas de cada día apiladas (ordinarias, dobles, triples o descanso trabajado), con el límite diario de su tipo de jornada.

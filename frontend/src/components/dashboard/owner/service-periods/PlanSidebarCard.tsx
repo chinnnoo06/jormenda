@@ -5,7 +5,6 @@ import type { TCompanyService } from '@/schemas/company/service-period/service-p
 import { cn } from '@/utils/cn';
 import { formatLocalDate } from '@/utils/formatDate';
 import { ProgressBar } from '../../ui/feedback/ProgressBar';
-import { FOCUS_RING } from '../../ui/styles';
 
 const getExpiryText = ({ status, endsOn, graceEndsOn, daysLeft }: TCompanyService) => {
   if (status === 'expiring_soon') return daysLeft === 0 ? 'Vence hoy' : `Vence en ${daysLeft} ${daysLeft === 1 ? 'día' : 'días'}`;
@@ -29,7 +28,7 @@ export const PlanSidebarCard = () => {
     <Link
       to="/empresa/ajustes/plan"
       aria-label={`${planName}${plan ? `: ${activeWorkersCount} de ${plan.workerLimit} trabajadores` : ''}${expiryText ? `, ${expiryText.toLowerCase()}` : ''}. Ver plan`}
-      className={cn('flex flex-col gap-2 rounded-xl border border-line bg-card p-4 text-xs transition-colors duration-300 hover:bg-surface lg:text-sm', FOCUS_RING)}
+      className="flex flex-col gap-2 rounded-xl border border-line bg-card p-4 text-xs outline-none transition-colors duration-300 hover:bg-surface focus-visible:bg-surface lg:text-sm"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="font-medium text-main">{planName}</span>

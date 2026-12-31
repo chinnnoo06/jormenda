@@ -15,7 +15,6 @@ import { Avatar } from '../../ui/data-display/Avatar';
 import { ActionButton } from '../../ui/buttons/ActionButton';
 import { Checkbox } from '../../ui/form/Checkbox';
 import { SpanError } from '../../ui/form/SpanError';
-import { FOCUS_RING } from '../../ui/styles';
 import { useGetCompanyFormCatalog } from '@/hooks/catalog/useGetCompanyFormCatalog';
 
 type TRegisterReviewStepProps = {
@@ -28,7 +27,7 @@ type TRegisterReviewStepProps = {
   onSuccess: (email: string) => void;
 };
 
-const LINK = `font-medium text-main underline underline-offset-2 transition-colors duration-300 hover:text-brand ${FOCUS_RING}`;
+const LINK = 'font-medium text-main underline underline-offset-2 outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand';
 
 export const RegisterReviewStep = ({ token, company, owner, acceptPrivacy, onEdit, onBack, onSuccess }: TRegisterReviewStepProps) => {
   const { register, handleSubmit, getValues, formState: { errors } } = useForm({
@@ -84,7 +83,7 @@ export const RegisterReviewStep = ({ token, company, owner, acceptPrivacy, onEdi
               type="button"
               onClick={() => onEdit(step, getValues('acceptPrivacy'))}
               aria-label={`Editar ${label.toLowerCase()}`}
-              className={`cursor-pointer text-xs font-medium text-brand transition-colors duration-300 hover:text-brand-hover lg:text-sm ${FOCUS_RING}`}
+              className="cursor-pointer text-xs font-medium text-brand outline-none transition-colors duration-300 hover:text-brand-hover focus-visible:text-brand-hover lg:text-sm"
             >
               Editar
             </button>

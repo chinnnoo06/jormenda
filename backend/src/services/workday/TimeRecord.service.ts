@@ -5,6 +5,7 @@ import db from "../../config/db";
 import Company from "../../models/company/Company";
 import Worker from "../../models/user/worker/Worker";
 import { TimeRecordRepository } from "../../repositories/workday/TimeRecord.repository";
+import { CorrectionRepository } from "../../repositories/workday/Correction.repository";
 import { TimeRecordOrigin, TimeRecordStatus, TimeRecordType, WorkdayState } from "../../types/enums/workday/timeRecord.enums";
 import { WarningSeverity } from "../../types/enums/legal/warning.enums";
 import { TWorkerInTodayPanelQuery } from "../../types/user/worker/worker.types";
@@ -16,7 +17,7 @@ import { DailySummaryService } from "./DailySummary.service";
 import { WorkdayCalculationService } from "./WorkdayCalculation.service";
 import { WorkdayRulesService } from "./WorkdayRules.service";
 import { WorkerRepository } from "../../repositories/user/worker/Worker.repository";
-import { addDays, formatDateOnlyLong, formatTimeInZone, localMinuteOfDay, todayInTimeZone } from "../../utils/date";
+import { addDays, formatDateOnlyLong, formatTimeInZone, localMinuteOfDay, todayInTimeZone, weekDayOf } from "../../utils/date";
 import { WarningService } from "../legal/Warning.service";
 import { AccountType } from "../../types/enums/user/user.enums";
 import { NotificationService } from "../Notification.service";
@@ -105,7 +106,8 @@ export class TimeRecordService {
             ordinaryMinutes: split.ordinaryMinutes,
             doubleOvertimeMinutes: split.doubleOvertimeMinutes,
             tripleOvertimeMinutes: split.tripleOvertimeMinutes,
-            isRestDayWorked: day.isRestDayWorked,
+            // Desde la entrada (antes del primer minuto trabajado), para que lo sepa al marcar
+            isRestDayWorked: day.isRestDayWorked || (records.length > 0 && weekDayOf(localDate) === workerWeek.restDay),
             week: {
                 startDate: week.startDate,
                 endDate: week.endDate,
@@ -148,7 +150,16 @@ export class TimeRecordService {
 
         const correctionRequestFrom = addDays(todayInTimeZone(company.timeZone), -correctionRequestDays)
 
-        return { ...records, correctionRequestDays, correctionRequestFrom }
+        // Las marcas con una solicitud de cambio pendiente: la app lo indica en vez de dejar pedir otra
+        const recordIds = records.days.flatMap(day => day.records.map(record => record.id))
+        const pendingIds = new Set(await CorrectionRepository.findPendingRecordIds(recordIds))
+
+        const days = records.days.map(day => ({
+            ...day,
+            records: day.records.map(record => ({ ...record, hasPendingRequest: pendingIds.has(record.id) }))
+        }))
+
+        return { ...records, days, correctionRequestDays, correctionRequestFrom }
     }
 
     // --- Panel «ahora» del dueño ---

@@ -1,10 +1,8 @@
 import { Link } from 'react-router';
 import type { TCompanyForAdmin } from '@/schemas/company/company.schemas';
 import { COMPANY_VALIDATION, COMPANY_SERVICE } from '@/utils/data/dashboard/companyLabels';
-import { cn } from '@/utils/cn';
 import { Badge } from '@/components/dashboard/ui/data-display/Badge';
 import { Notice } from '@/components/dashboard/ui/feedback/Notice';
-import { FOCUS_RING } from '@/components/dashboard/ui/styles';
 
 // Otras cuentas (sucursales) con el mismo RFC. Al validar, el admin revisa que sean del mismo patrón; si no, rechaza.
 export const SameRfcNotice = ({ company }: { company: TCompanyForAdmin }) => {
@@ -23,7 +21,7 @@ export const SameRfcNotice = ({ company }: { company: TCompanyForAdmin }) => {
             const status = other.isSuspended ? COMPANY_SERVICE.suspended : COMPANY_VALIDATION[other.validationStatus];
             return (
               <li key={other.id} className="flex flex-wrap items-center gap-2">
-                <Link to={`/admin/empresas/${other.id}`} className={cn('rounded-xl font-medium text-main transition-colors duration-300 hover:text-brand', FOCUS_RING)}>
+                <Link to={`/admin/empresas/${other.id}`} className="rounded-xl font-medium text-main outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand">
                   {other.tradeName ?? other.legalName}
                 </Link>
                 <span>

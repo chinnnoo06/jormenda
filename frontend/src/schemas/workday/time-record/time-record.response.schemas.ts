@@ -13,8 +13,12 @@ export const TimeRecordsResponseSchema = z.object({
 export type TTimeRecordsResponse = z.infer<typeof TimeRecordsResponseSchema>;
 export type TTimeRecordsDay = TTimeRecordsResponse['days'][number];
 
-// GET /my-workday/records: las del trabajador llevan desde qué fecha (de su empresa) todavía puede pedir una corrección.
+// GET /my-workday/records: las del trabajador llevan desde qué fecha (de su empresa) todavía puede pedir una corrección
+// y, en cada marca, si ya tiene una solicitud de cambio pendiente.
 export const MyRecordsResponseSchema = TimeRecordsResponseSchema.extend({
+  days: z.array(
+    z.object({ localDate: z.string(), records: z.array(TimeRecordSchema.extend({ hasPendingRequest: z.boolean() })) }),
+  ),
   correctionRequestDays: z.number(),
   correctionRequestFrom: z.string(),
 });

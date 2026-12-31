@@ -58,7 +58,7 @@ export const AppearanceForm = () => {
                 onChange={() => setValue(option.value)}
                 className="peer sr-only"
               />
-              <div className="items-center rounded-xl border-2 border-line p-2 transition-colors duration-300 group-hover:border-secondary peer-focus-visible:ring-[1px] peer-focus-visible:ring-secondary/50">
+              <div className="items-center rounded-xl border-2 border-line p-2 transition-colors duration-300 group-hover:border-secondary peer-focus-visible:border-secondary">
                 <div className={cn('overflow-hidden rounded-xl', option.value === 'system' && 'grid grid-cols-2')}>
                   {option.value === 'system' ? (
                     <>

@@ -250,7 +250,7 @@ export class DailySummaryService {
 
         const result = WorkdayCalculationService.calculateWeek({ days, rules, weekLengthDays: week.lengthDays })
 
-        return { week, days, result, rules }
+        return { week, days, result, rules, restDay: worker.restDay }
     }
 
     static async recalculateFrom(workerId: Worker['id'], companyId: Company['id'], localDate: string, t: Transaction) {

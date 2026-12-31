@@ -21,6 +21,7 @@ export const TIME_RECORD_STATUS: Record<Exclude<TTimeRecordStatus, 'ok'>, TBadge
 export const TIME_RECORD_FLAG = {
   voided: { label: 'Anulada', tone: 'alert' },
   corrected: { label: 'Corregida', tone: 'muted' },
+  pendingRequest: { label: 'Solicitud pendiente', tone: 'alert' },
 } as const satisfies Record<string, TBadgeLabel>;
 
 // Estado de la jornada del trabajador (GET /my-workday/today).

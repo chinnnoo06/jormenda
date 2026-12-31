@@ -5,7 +5,6 @@ import { MAX_WORKERS_PER_REPORT } from '@/schemas/workday/report/report.form.sch
 import { isAccountStateError, isNoSessionError } from '@/services/api';
 import type { TReportWorker } from '@/types/dashboard/report';
 import { ActionButton } from '../../ui/buttons/ActionButton';
-import { FOCUS_RING } from '../../ui/styles';
 import { HelpText } from '../../ui/form/HelpText';
 import { SpanError } from '../../ui/form/SpanError';
 import { ReportWorkerSearch } from './ReportWorkerSearch';
@@ -62,7 +61,7 @@ export const ReportWorkersPicker = ({ workers, onChange, error }: TReportWorkers
                 type="button"
                 onClick={() => toggle(worker)}
                 aria-label={`Quitar a ${worker.fullName}`}
-                className={`flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-line bg-surface px-2 text-xs text-main transition-colors duration-300 hover:bg-card lg:text-sm ${FOCUS_RING}`}
+                className={`flex h-8 cursor-pointer items-center gap-1 rounded-xl border border-line bg-surface px-2 text-xs text-main outline-none transition-colors duration-300 hover:bg-card focus-visible:bg-card lg:text-sm`}
               >
                 {worker.fullName}
                 <HiOutlineXMark aria-hidden className="size-4 text-secondary lg:size-4.5" />

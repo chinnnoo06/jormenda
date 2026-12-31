@@ -1,7 +1,7 @@
 import { LuPanelLeft } from 'react-icons/lu';
 import type { TSessionUser } from '@/types/dashboard/navigation';
 import { IconButton } from '../../buttons/IconButton';
-import { Logo } from '../Logo';
+import { Logo } from '@/components/ui/Logo';
 import { ProfileDropdown } from './ProfileDropdown';
 import { Search } from './Search';
 import { ThemeSwitch } from './ThemeSwitch';

@@ -1,9 +1,7 @@
 import type { TCompanyForOwner } from '@/schemas/company/company.schemas';
 import { PERSON_TYPE_LABEL } from '@/utils/data/dashboard/companyLabels';
-import { cn } from '@/utils/cn';
 import { Card } from '../../ui/data-display/Card';
 import { InfoList } from '../../ui/data-display/InfoList';
-import { FOCUS_RING } from '../../ui/styles';
 
 // Los datos legales solo se consultan: una vez aprobada la empresa, el dueño no los cambia desde la app.
 export const CompanyLegalCard = ({ company }: { company: TCompanyForOwner }) => (
@@ -12,7 +10,7 @@ export const CompanyLegalCard = ({ company }: { company: TCompanyForOwner }) => 
     description={
       <>
         Se registraron al dar de alta tu empresa. Para cambiar la razón social,{' '}
-        <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" className={cn('font-medium text-brand underline underline-offset-4 transition-colors duration-300 hover:text-brand-hover', FOCUS_RING)}>
+        <a href="https://wa.me/" target="_blank" rel="noopener noreferrer" className="font-medium text-brand underline underline-offset-4 outline-none transition-colors duration-300 hover:text-brand-hover focus-visible:text-brand-hover">
           escríbenos por WhatsApp
         </a>
         .

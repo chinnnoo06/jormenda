@@ -2,10 +2,8 @@ import { Link, useLocation } from 'react-router';
 import { HiOutlineArrowRightOnRectangle } from 'react-icons/hi2';
 import { useModal } from '@/hooks/ui/useModal';
 import type { TSessionUser } from '@/types/dashboard/navigation';
-import { cn } from '@/utils/cn';
 import { Avatar } from '../../data-display/Avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../../shadcn/dropdown-menu';
-import { FOCUS_RING } from '../../styles';
 import { SignOutModal } from '../SignOutModal';
 
 export const ProfileDropdown = ({ user }: { user: TSessionUser }) => {
@@ -16,7 +14,7 @@ export const ProfileDropdown = ({ user }: { user: TSessionUser }) => {
   return (
     <>
       <DropdownMenu modal={false}>
-        <DropdownMenuTrigger aria-label={`Menú de ${user.name}`} className={cn('cursor-pointer rounded-full', FOCUS_RING)}>
+        <DropdownMenuTrigger aria-label={`Menú de ${user.name}`} className="cursor-pointer rounded-full outline-none transition-opacity duration-300 hover:opacity-80 focus-visible:opacity-80">
           <Avatar initials={user.initials} src={user.avatar} />
         </DropdownMenuTrigger>
         <DropdownMenuContent className="min-w-56" align="end">

@@ -1,4 +1,4 @@
-import { Logo } from '../ui/layout/Logo';
+import { Logo } from '@/components/ui/Logo';
 
 export const AuthBrandPanel = () => (
   <aside aria-hidden className="sticky top-0 hidden h-dvh overflow-hidden bg-linear-155 from-page via-brand/35 to-brand lg:block lg:min-w-0 lg:flex-1">

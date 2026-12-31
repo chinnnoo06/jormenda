@@ -1,4 +1,4 @@
-import { CtaBreaker } from '@/components/landing/home/CtaBreaker';
+import { CtaBreaker } from '@/components/landing/sections/CtaBreaker';
 import { ResourceCards } from '@/components/landing/resources/ResourceCards';
 import { CenterHero } from '@/components/landing/sections/CenterHero';
 import { Compare } from '@/components/landing/sections/Compare';
@@ -11,11 +11,11 @@ export function RecordFormatPage() {
   return (
     <>
       <CenterHero eyebrow="Formato" title="Formato de registro" mark="en Excel" text="Un mes por persona. Escribes las horas y la hoja suma el total." cta={['Descargar en Excel', '/landing/recursos/formato-registro-jornada.xlsx']}>
-        <div className="mx-auto mt-44 max-w-1240 overflow-hidden rounded-landing-card-sm bg-white p-16 md:mt-80 md:rounded-landing-card md:p-50">
-          <table className="w-full text-left text-[min(calc(1.4*var(--landing-rem)),3.3vw)] md:text-[calc(2*var(--landing-rem))] md:max-lg:text-[calc(2.6*var(--landing-rem))]">
+        <div className="mx-auto mt-11 max-w-310 overflow-hidden rounded-landing-card-sm bg-card p-4 md:mt-20 md:rounded-landing-card md:p-12.5">
+          <table className="w-full text-left text-[min(14px,3.3vw)] md:text-[20px]">
             <caption className="sr-only">Ejemplo de una semana llena</caption>
-            <thead><tr className="text-landing-mute-strong">{['Día', 'Entrada', 'Pausa', 'Regreso', 'Salida', 'Horas'].map((h) => <th key={h} scope="col" className="pb-12 font-medium md:pb-20">{h}</th>)}</tr></thead>
-            <tbody>{RECORD_SAMPLE.map((r) => <tr key={r[0]} className="border-t border-landing-line">{r.map((c, i) => <td key={i} className={cn('py-14 whitespace-nowrap tabular-nums md:py-22', i === 5 && 'font-semibold text-landing-brand', i === 0 && 'font-semibold')}>{c}</td>)}</tr>)}</tbody>
+            <thead><tr className="text-secondary">{['Día', 'Entrada', 'Pausa', 'Regreso', 'Salida', 'Horas'].map((h) => <th key={h} scope="col" className="pb-3 font-medium md:pb-5">{h}</th>)}</tr></thead>
+            <tbody>{RECORD_SAMPLE.map((r) => <tr key={r[0]} className="border-t border-line">{r.map((c, i) => <td key={i} className={cn('py-3.5 whitespace-nowrap tabular-nums md:py-5.5', i === 5 && 'font-semibold text-brand', i === 0 && 'font-semibold')}>{c}</td>)}</tr>)}</tbody>
           </table>
         </div>
       </CenterHero>

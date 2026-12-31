@@ -78,6 +78,15 @@ export class CorrectionRepository {
         return correction !== null
     }
 
+    static async findPendingRecordIds(timeRecordIds: string[]) {
+        if (timeRecordIds.length === 0) return []
+        const corrections = await Correction.findAll({
+            where: { timeRecordId: timeRecordIds, status: CorrectionStatus.PENDING },
+            attributes: ['timeRecordId']
+        })
+        return corrections.map(correction => correction.timeRecordId)
+    }
+
     static async existsPendingVoidOnDate(workerId: Correction['workerId'], localDate: string, transaction?: Transaction) {
         const correction = await Correction.findOne({
             where: { workerId, localDate, kind: CorrectionKind.VOID_WORKDAY, status: CorrectionStatus.PENDING },

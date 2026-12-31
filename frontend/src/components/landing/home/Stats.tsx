@@ -1,43 +1,66 @@
 import { useRef } from 'react';
 import { useInView } from 'framer-motion';
-import { UnderlineLink } from '@/components/landing/ui/UnderlineLink';
+import { Reveal } from '@/components/landing/ui/Reveal';
+import { SectionTitle } from '@/components/landing/ui/SectionTitle';
+import { UnderlineLink } from '@/components/landing/ui/buttons/UnderlineLink';
 import { cn } from '@/utils/cn';
 import { SOURCE_LFT, WEEK } from '@/utils/data/landing/law';
+import { squareDelay, statsInView } from '@/utils/motion/stats';
+import { fadeUpScale } from '@/utils/motion/reveal';
 
 const FULL = WEEK[0].hours;
+const LAST = WEEK[WEEK.length - 1].hours;
 
-/** La semana en cuadros, uno por hora: cada año se apagan dos más. */
-export function Stats() {
+// La semana en cuadros, uno por hora: cada año se apagan dos más.
+export const Stats = () => {
   const grid = useRef<HTMLUListElement>(null);
-  const seen = useInView(grid, { once: true, amount: 0.35 });
+  const seen = useInView(grid, statsInView);
+
   return (
-    <section id="semana" className="landing-shell mt-16 md:mt-40">
-      <div className="rounded-landing-card-sm bg-landing-ink px-22 py-40 text-white md:rounded-landing-card md:p-80">
-        <div className="mb-40 grid gap-14 md:mb-80 md:grid-cols-12 md:items-end md:gap-40">
-          <h2 className="text-[calc(3.4*var(--landing-rem))]/[1.05] font-semibold tracking-[-0.02em] md:col-span-7 md:text-[calc(7.2*var(--landing-rem))]/[1]">La semana baja <br />de {FULL} a {WEEK[WEEK.length - 1].hours} horas</h2>
-          <p className="text-[calc(1.7*var(--landing-rem))]/[1.4] text-white/80 md:col-span-5 md:text-[calc(2.2*var(--landing-rem))]/[1.4]">Cada cuadro es una hora de trabajo. Conforme baja el límite, las horas de más pesan más: conviene tenerlas claras.</p>
+    <section id="semana" className="mx-auto mt-24 flex w-full max-w-[1700px] flex-col gap-4 px-4 lg:mt-32 lg:px-8">
+      <Reveal variants={fadeUpScale} className="flex flex-col gap-8 rounded-xl bg-main p-6 text-on-brand lg:p-12">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
+          <SectionTitle tone="light" className="min-w-0 lg:w-7/12">{`La semana baja de ${FULL} a ${LAST} horas`}</SectionTitle>
+          <p className="min-w-0 text-base text-on-brand/80 lg:w-5/12 lg:text-lg">
+            Cada cuadro es una hora de trabajo. Conforme baja el límite, las horas de más pesan más: conviene tenerlas claras.
+          </p>
         </div>
-        <ul ref={grid} className="grid gap-26 md:grid-cols-5 md:gap-40">
+        <ul ref={grid} className="grid gap-4 lg:grid-cols-5">
           {WEEK.map((w, y) => (
-            <li key={w.year} className="grid grid-cols-[calc(9*var(--landing-rem))_1fr] items-center gap-16 md:block">
-              <p className="md:mb-26">
-                <span className="block text-[calc(1.4*var(--landing-rem))]/[1.2] font-medium text-white/80 md:text-[calc(1.9*var(--landing-rem))]/[1.2]">{w.year}</span>
-                <span className="text-[calc(4*var(--landing-rem))]/[1.1] font-semibold tracking-[-0.02em] tabular-nums md:text-[calc(7.6*var(--landing-rem))]/[1.05]">{w.hours}<span className="ml-4 text-[calc(1.8*var(--landing-rem))] font-medium tracking-normal md:text-[calc(2.6*var(--landing-rem))]">h</span></span>
+            <li key={w.year} className="flex items-center gap-4 lg:flex-col lg:items-stretch">
+              <p className="flex w-24 shrink-0 flex-col lg:w-auto">
+                <span className="text-sm font-medium text-on-brand/80 lg:text-base">{w.year}</span>
+                <span className="text-4xl font-semibold tracking-tight tabular-nums lg:text-6xl">
+                  {w.hours}
+                  <span className="ml-1 text-lg font-medium tracking-normal lg:text-2xl">h</span>
+                </span>
               </p>
-              <span aria-hidden="true" className="grid grid-cols-12 gap-4 md:grid-cols-6 md:gap-8">
+              {/* Cuadros `rounded-sm`: con `rounded-xl` se verían como círculos (como la casilla de `Checkbox`). */}
+              <span aria-hidden="true" className="grid flex-1 grid-cols-12 gap-1 lg:grid-cols-6">
                 {Array.from({ length: FULL }, (_, i) => {
                   const off = i >= w.hours;
-                  return <span key={i} style={{ transitionDelay: off ? `${300 + y * 220 + (i - w.hours) * 70}ms` : undefined }} className={cn('aspect-square rounded-[calc(0.4*var(--landing-rem))] transition duration-500 md:rounded-[calc(0.8*var(--landing-rem))]', off && seen ? 'scale-80 bg-transparent inset-ring-1 inset-ring-white/35' : off ? 'bg-landing-sun' : 'bg-landing-brand')} />;
+                  return (
+                    <span
+                      key={i}
+                      style={{ transitionDelay: off ? squareDelay(y, i, w.hours) : undefined }}
+                      className={cn(
+                        'aspect-square rounded-sm transition duration-300',
+                        off && seen ? 'scale-80 bg-transparent inset-ring-1 inset-ring-on-brand/35' : off ? 'bg-brand/50' : 'bg-brand',
+                      )}
+                    />
+                  );
                 })}
               </span>
             </li>
           ))}
         </ul>
+      </Reveal>
+      <div className="flex flex-col justify-between gap-2 lg:flex-row lg:items-baseline">
+        <p className="text-base lg:text-lg">
+          ¿Quieres llegar con tiempo? <UnderlineLink href="/contacto">Hablemos.</UnderlineLink>
+        </p>
+        <p className="text-sm text-secondary lg:text-base">{SOURCE_LFT}</p>
       </div>
-      <p className="mt-24 flex flex-col justify-between gap-10 text-[calc(1.6*var(--landing-rem))]/[1.3] md:mt-34 md:flex-row md:text-[calc(2*var(--landing-rem))]/[1.3]">
-        <span>¿Quieres llegar con tiempo? <UnderlineLink href="/contacto">Hablemos.</UnderlineLink></span>
-        <span className="text-[calc(1.3*var(--landing-rem))] text-landing-mute-strong md:text-[calc(1.5*var(--landing-rem))]">{SOURCE_LFT}</span>
-      </p>
     </section>
   );
-}
+};

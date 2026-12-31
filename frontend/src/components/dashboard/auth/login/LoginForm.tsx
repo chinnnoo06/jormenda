@@ -9,7 +9,6 @@ import { Input } from '../../ui/form/Input';
 import { Label } from '../../ui/form/Label';
 import { PasswordInput } from '../../ui/form/PasswordInput';
 import { SpanError } from '../../ui/form/SpanError';
-import { FOCUS_RING } from '../../ui/styles';
 
 type TLoginFormProps = {
   placeholder: string;
@@ -34,7 +33,7 @@ export const LoginForm = ({ placeholder, forgotPasswordHref, register, errors, o
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor="password">Contraseña</Label>
-            <Link to={forgotPasswordHref} className={`text-xs font-medium text-brand transition-colors duration-300 hover:text-brand-hover lg:text-sm ${FOCUS_RING}`}>
+            <Link to={forgotPasswordHref} className="text-xs font-medium text-brand outline-none transition-colors duration-300 hover:text-brand-hover focus-visible:text-brand-hover lg:text-sm">
               ¿La olvidaste?
             </Link>
           </div>

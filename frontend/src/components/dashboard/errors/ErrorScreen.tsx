@@ -1,13 +1,11 @@
 import type { ElementType, ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { HiOutlineArrowLeft, HiOutlineArrowPath, HiOutlineArrowRight } from 'react-icons/hi2';
-import { Logo } from '@/components/dashboard/ui/layout/Logo';
+import { Logo } from '@/components/ui/Logo';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
 import { SectionTitle } from '@/components/dashboard/ui/typography/SectionTitle';
 import { SectionDescription } from '@/components/dashboard/ui/typography/SectionDescription';
-import { FOCUS_RING } from '@/components/dashboard/ui/styles';
-import { cn } from '@/utils/cn';
 
 type TErrorScreenProps = {
   code: string;
@@ -89,7 +87,7 @@ export const ErrorScreen = ({ code, title, description, icon: Icon, steps, retry
   return (
     <div className="flex min-h-svh flex-col bg-page px-4 text-main lg:px-8">
       <header className="py-4">
-        <Link to={homeHref} className={cn('flex w-fit rounded-xl', FOCUS_RING)} aria-label="Ir al inicio">
+        <Link to={homeHref} className="flex w-fit rounded-xl outline-none transition-opacity duration-300 hover:opacity-80 focus-visible:opacity-80" aria-label="Ir al inicio">
           <Logo />
         </Link>
       </header>

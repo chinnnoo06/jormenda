@@ -1,5 +1,7 @@
-﻿// Solo tipos compartidos por todos los botones. El tipo de props de cada botón va en su propio archivo.
+// Solo tipos compartidos por todos los botones. El tipo de props de cada botón va en su propio archivo.
 
-export type TButtonVariant = 'primary' | 'secondary' | 'outline' | 'outline-light';
+export type TButtonVariant = 'primary' | 'dark' | 'light' | 'outline';
+
+export type TButtonSize = 'md' | 'lg';
 
 export type TButtonWidth = 'fit' | 'full' | 'responsive';

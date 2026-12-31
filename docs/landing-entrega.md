@@ -9,7 +9,7 @@ Las tres fases están completas: 35 direcciones de la landing, en la rama `landi
 El sitio dice que el trabajador lee y acepta cómo se registra su jornada, con fecha y versión. Hoy la app solo le pide aceptar el aviso de privacidad. Hay que construir ese paso o cambiar el texto. Aparece en:
 
 - **Todas las páginas:** en el menú, Funciones > «Acuerdo del trabajador».
-- **Lo afirman en el texto:** `/`, `/empezar`, `/como-funciona`, `/sirve-como-prueba`, `/trabajadores`, `/giros/oficinas`, `/empresas/51-a-250`, `/empresas/mas-de-250`, `/recursos/acuerdo-de-registro`, `/nosotros`.
+- **Lo afirman en el texto:** `/`, `/como-funciona`, `/sirve-como-prueba`, `/trabajadores`, `/giros/oficinas`, `/empresas/51-a-250`, `/empresas/mas-de-250`, `/recursos/acuerdo-de-registro`, `/nosotros`.
 - **Solo muestran la tarjeta «Aceptado por el trabajador»:** `/giros`, `/ley`.
 
 ### Por definir
@@ -17,23 +17,21 @@ El sitio dice que el trabajador lee y acepta cómo se registra su jornada, con f
 - **Precios:** los del sitio (desde $299 al mes, por persona y por tramos, pago anual y oferta de fundador) no son los planes de la app (Inicial, Pyme y Empresa). Se cambian en un solo archivo: ver «Cómo cambiar un precio».
 - **Prueba gratis:** 15 días sin tarjeta y 30 de solo consulta. La app no la tiene, y hoy el registro es por invitación.
 - **No indexar:** el sitio anterior pedía a los buscadores no mostrarlo; aquí no hay nada que lo haga. Decidir si se bloquea hasta el lanzamiento.
-- **Teléfono y WhatsApp:** falta el número. Los enlaces van a `https://wa.me/`; se cambia en `utils/landing/whatsapp.ts`.
-- **Forma de pago:** las preguntas de `/precios` y `/empezar` dicen que se paga desde la cuenta, con tarjeta o transferencia SPEI. Todavía no hay pasarela.
+- **Teléfono y WhatsApp:** falta el número. Los enlaces van a `https://wa.me/`; se cambia en `utils/data/contact.ts` (`CONTACT_WHATSAPP`, lo usa toda la landing). Los botones del dashboard todavía llevan `https://wa.me/` escrito a mano.
+- **Forma de pago:** las preguntas de `/precios` dicen que se paga desde la cuenta, con tarjeta o transferencia SPEI. Todavía no hay pasarela.
 - **Lanzamiento:** `/precios`, `/contacto`, `/preguntas` y las páginas de `/giros/…` dicen que lanzamos en enero de 2027, empezando por transporte.
-- **Videos:** los dos son provisionales, con pantallas de ejemplo.
+- **Videos:** los dos son provisionales, con pantallas de ejemplo que no siguen el diseño real (esquinas, colores). Alejandro los rehace **grabando el panel real** con datos de prueba (sin pantallas recreadas): el trabajador marca en el celular, el dueño ve «Inicio» y los avisos, una corrección que el trabajador acepta y la descarga del reporte PDF. Escritorio a 1440 px o más, celular en vista móvil, tema claro, sin datos reales. Antes hace falta el seed de casos.
 - **Textos legales:** los de `/terminos` y `/aviso-de-privacidad` son provisionales (`utils/data/landing/legal.ts`).
 - **Revisión legal y contable:** fechas, multas, límites de horas y fuentes citadas, las dos calculadoras, la guía de la STPS y el acuerdo modelo en Word.
-- **Lo que piden las reglas de la STPS:** `/recursos/guia-stps` dice que el sistema debe entregar archivos en PDF y en CSV o JSON, y tener otra forma de registrar si falla el internet. Confirmar que la app lo cubre.
+- **Lo que piden las reglas de la STPS:** `/recursos/guia-stps` dice que el sistema debe entregar archivos en PDF y en CSV o JSON, y tener otra forma de registrar si falla el internet. La app ya exporta PDF, Excel y CSV (JSON no se hará); el registro sin conexión quedó para después del MVP (mientras, corrección con motivo «Sin señal»). Revisar que la página no prometa que ya existe.
 
 ## Formularios por conectar
 
 Ninguno guarda ni envía datos a un servidor.
 
-- **`/empezar`** (`components/landing/forms/LeadForm.tsx`): se conecta en `submit`. Al enviarlo pasa a `/empezar/gracias`; en la URL solo viajan el número de personas, la forma de pago y si va por el precio de fundador. `?estado=error` enseña el aviso de fallo.
-- **`/empezar/gracias`:** el correo es una muestra y su botón no lleva a ningún lado.
-- **`/demo` y `/asesoria`:** usan el mismo formulario. Al enviarlo pasan a `/demo/video` y `/asesoria/gracias`. `/asesoria` acepta `?motivo=cotizacion`, `?motivo=llamada` y `?personas=`.
+- **Quitados el 2026-12-30:** `/empezar`, `/empezar/gracias`, `/asesoria`, `/asesoria/gracias` y `/demo/video`, con `LeadForm`. La prueba gratis (`TRIAL_HREF`), las cotizaciones (`QUOTE_HREF`) y la asesoría abren WhatsApp con un mensaje; con el registro público, la prueba irá a la página de registro. `/demo` muestra el video directo, sin formulario.
 - **`/contacto`** (`components/landing/forms/ContactForm.tsx`): no es maqueta. Arma el mensaje y abre WhatsApp; la persona decide si lo manda. Sin número, WhatsApp le pide elegir a quién.
-- **Al conectarlos:** quitar los avisos de «Vista previa» (`components/landing/trial/PreviewNotice.tsx`, el pie de `LeadForm.tsx`, el de la muestra del correo en `EmailSent.tsx`, el aviso de `/asesoria/gracias` y el primer renglón de `/aviso-de-privacidad`).
+- **Al conectarlo:** quitar el primer renglón de `/aviso-de-privacidad` («Vista previa»).
 
 ## Cómo cambiar un precio
 
@@ -54,11 +52,10 @@ Dos cosas no se actualizan solas: la descripción de `/precios` en la tabla de a
 
 - **Principales:** `/`, `/precios`, `/contacto`, `/nosotros`, `/preguntas`
 - **Producto:** `/como-funciona`, `/sirve-como-prueba`, `/horas-extra`, `/trabajadores`, `/ley`
-- **Giros:** `/transporte`, `/giros`, `/giros/restaurantes`, `/giros/comercio`, `/giros/construccion`, `/giros/oficinas`
+- **Giros:** `/giros`, `/giros/transporte`, `/giros/restaurantes`, `/giros/comercio`, `/giros/construccion`, `/giros/oficinas`
 - **Tamaños:** `/empresas/hasta-10`, `/empresas/11-a-50`, `/empresas/51-a-250`, `/empresas/mas-de-250`
 - **Recursos:** `/recursos`, `/recursos/guia-stps`, `/recursos/calendario-laboral-2027`, `/recursos/calculadora-horas-extra`, `/recursos/acuerdo-de-registro`, `/recursos/formato-de-registro`, `/recursos/lista-de-preparacion`
-- **Sin menú:** `/empezar/gracias`, `/demo`, `/demo/video`, `/asesoria`, `/asesoria/gracias`
-- **Con menú y formulario de muestra:** `/empezar`
+- **Demo:** `/demo` (con menú, como las demás)
 - **Ya existían:** `/terminos` y `/aviso-de-privacidad`. Conservan las anclas `#contacto`, `#duenos` y `#trabajadores`.
 
 No se pasaron `/pagar` ni `/listo`: esperan a la pasarela. `/registro`, que antes llevaba a la prueba gratis, es aquí el registro de la app.
@@ -68,7 +65,7 @@ No se pasaron `/pagar` ni `/listo`: esperan a la pasarela. `/registro`, que ante
 **Dos avisos sobre lo que no se tocó:**
 
 - `vite.config.ts` guarda en el navegador todos los archivos de la app para usarla sin conexión: unos 2.6 MB, que ahora incluyen el código de la landing. Las fotos y los videos no entran. Si no quieren que un visitante de la landing los baje, hay que ajustarlo ahí.
-- Quedaron sin uso piezas anteriores: `components/landing/ui/{Reveal,SectionLabel,SectionTitle}.tsx`, `components/landing/ui/buttons/` y `utils/motion/{accordion,fan,horizontal,rotator,scroll,stack}.ts`. No se borraron.
+- Quedaron sin uso piezas anteriores: `components/landing/ui/{Reveal,SectionLabel,SectionTitle}.tsx` y `utils/motion/{accordion,fan,horizontal,rotator,scroll,stack}.ts`. No se borraron. (`components/landing/ui/buttons/` se rehízo el 2026-12-29 y ya se usa.)
 
 ## Librerías instaladas
 
@@ -83,14 +80,12 @@ La imagen es la misma en todo el sitio, como en la versión anterior: 1200 × 63
 | `/` | Jormenda · Registro electrónico de jornada | Tu gente marca entrada, descansos y salida desde el celular. Cada corrección queda a la vista y con respuesta del trabajador. Registro electrónico de jornada para negocios en México. | `/landing/compartir.jpg` |
 | `/precios` | Precios · Jormenda | Tres paquetes con las mismas funciones, desde $249 al mes más IVA con pago anual. Calcula tu precio según cuántas personas registran. | `/landing/compartir.jpg` |
 | `/contacto` | Contacto · Jormenda | Cuéntanos cuántas personas trabajan contigo y en qué giro. | `/landing/compartir.jpg` |
-| `/empezar` | Prueba gratis · Jormenda | Sin descripción. No indexar mientras sea vista previa. | `/landing/compartir.jpg` |
-| `/empezar/gracias` | Revisa tu correo · Jormenda | Sin descripción. No indexar. | No lleva |
 | `/como-funciona` | Cómo funciona · Jormenda | Das de alta a tu equipo, tu gente registra desde el celular y tú tienes la jornada completa, con cada corrección a la vista. | `/landing/compartir.jpg` |
 | `/sirve-como-prueba` | Sirve como prueba · Jormenda | Un registro acordado entre trabajador y patrón puede hacer prueba plena. Así lo construye Jormenda. | `/landing/compartir.jpg` |
 | `/horas-extra` | Horas extra · Jormenda | Cuándo se paga doble, cuándo triple y cuánto te cuesta que la semana baje a 40 horas. Calcula tu caso. | `/landing/compartir.jpg` |
 | `/trabajadores` | Para trabajadores · Jormenda | Registra tu jornada desde tu celular, ve las mismas horas que tu patrón y responde a cada corrección. | `/landing/compartir.jpg` |
 | `/ley` | La ley, sin jerga · Jormenda | Desde cuándo te toca el registro electrónico de jornada, cómo baja la semana laboral, qué es la prueba plena y de cuánto es la multa. | `/landing/compartir.jpg` |
-| `/transporte` | Transporte · Jormenda | Registro de jornada para empresas de transporte: tu operador marca desde su celular, sin pasar por un checador. | `/landing/compartir.jpg` |
+| `/giros/transporte` | Transporte · Jormenda | Registro de jornada para empresas de transporte: tu operador marca desde su celular, sin pasar por un checador. | `/landing/compartir.jpg` |
 | `/giros` | Giros · Jormenda | Jormenda empieza por el transporte y sigue con oficinas, talleres, restaurantes, comercio y trabajo del hogar. | `/landing/compartir.jpg` |
 | `/giros/restaurantes` | Restaurantes · Jormenda | Comida, cena y el descanso en medio. Tu gente registra cada tramo desde su celular y tú ves el total del día. | `/landing/compartir.jpg` |
 | `/giros/comercio` | Comercio · Jormenda | Quien abre, quien cubre y quien cierra registran desde su celular, aunque tú estés en otra sucursal. | `/landing/compartir.jpg` |
@@ -110,9 +105,6 @@ La imagen es la misma en todo el sitio, como en la versión anterior: 1200 × 63
 | `/recursos/formato-de-registro` | Formato de registro de jornada · Jormenda | Hoja de Excel para anotar entradas, pausas y salidas de un mes por persona. Suma las horas sola. | `/landing/compartir.jpg` |
 | `/recursos/lista-de-preparacion` | Lista de preparación · Jormenda | Siete pasos para llegar a tu fecha con el registro de jornada resuelto. | `/landing/compartir.jpg` |
 | `/demo` | Demo en video · Jormenda | Mira en video cómo se registra, se corrige y se entrega una jornada con Jormenda. | `/landing/compartir.jpg` |
-| `/demo/video` | Tu demo · Jormenda | Sin descripción. No indexar. | No lleva |
-| `/asesoria` | Asesoría y cotizaciones · Jormenda | Sin descripción. No indexar mientras sea vista previa. | `/landing/compartir.jpg` |
-| `/asesoria/gracias` | Solicitud de asesoría · Jormenda | Sin descripción. No indexar. | No lleva |
 | `/terminos` | Términos y condiciones · Jormenda | Sin descripción. No indexar hasta tener el texto definitivo. | `/landing/compartir.jpg` |
 | `/aviso-de-privacidad` | Aviso de privacidad · Jormenda | Qué pasa con tus datos en esta versión del sitio. No indexar hasta tener el texto definitivo. | `/landing/compartir.jpg` |
 

@@ -4,14 +4,13 @@ import type { TBottomNav } from '@/types/dashboard/navigation';
 import { cn } from '@/utils/cn';
 import { CountBadge } from '../data-display/CountBadge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../shadcn/dropdown-menu';
-import { FOCUS_RING } from '../styles';
 
 type TBottomNavProps = TBottomNav & {
   /** Enlaces activos solo en su ruta exacta (p. ej. «Hoy» en /trabajador). */
   exactUrls?: string[];
 };
 
-const TAB = `flex w-full cursor-pointer flex-col items-center gap-2 rounded-xl px-2 py-2 text-xs whitespace-nowrap font-medium text-secondary transition-colors duration-300 hover:text-main lg:text-sm [&_svg]:size-5 ${FOCUS_RING}`;
+const TAB = `flex w-full cursor-pointer flex-col items-center gap-2 rounded-xl px-2 py-2 text-xs whitespace-nowrap font-medium text-secondary outline-none transition-colors duration-300 hover:text-main focus-visible:text-main lg:text-sm [&_svg]:size-5`;
 
 const isActive = (pathname: string, url: string, exact: boolean) => pathname === url || (!exact && pathname.startsWith(`${url}/`));
 

@@ -1,4 +1,4 @@
-import type { TBilling, TOrder } from '@/types/landing/pricing';
+import type { TBilling } from '@/types/landing/pricing';
 import { BASE, FOUNDER, MAX_LISTED, MONTHS_PAID, PLANS, TIERS } from '@/utils/data/landing/pricing';
 
 /** Renglones del cálculo mensual, o null cuando se cotiza. */
@@ -47,13 +47,4 @@ export const FREE_MONTHS = `${12 - MONTHS_PAID} ${12 - MONTHS_PAID === 1 ? 'mes'
 export function tiersText(tiers = TIERS) {
   const parts = tiers.map((t, i) => `${pesos(t.each)}${i ? '' : ' por cada persona'} de la ${t.from} a la ${t.to}`);
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}` : parts[0];
-}
-
-/** Tamaño y forma de pago que pasan al formulario de la prueba. */
-export function orderQuery({ people, billing, founder }: Partial<TOrder>) {
-  const query = new URLSearchParams();
-  if (people) query.set('personas', String(people));
-  if (billing) query.set('pago', billing);
-  if (founder) query.set('fundador', '1');
-  return `?${query}`;
 }

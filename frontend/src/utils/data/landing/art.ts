@@ -24,16 +24,16 @@ export const WEEK_CELLS = ['8:22', '8:52', '8:16', '8:00', '8:10', '8:05', '8:30
 
 export const LOG_ROWS = [
   ['mar 17:04', PEOPLE[0], 'registró su salida'],
-  ['mié 09:12', 'Administración', 'la corrigió a 17:30'],
-  ['mié 09:40', PEOPLE[0], 'aceptó el cambio'],
+  ['mié 9:12', 'Administración', 'la corrigió a 17:30'],
+  ['mié 9:40', PEOPLE[0], 'aceptó el cambio'],
 ];
 
-export const TEAM_ROWS: [string, string, TMarkState][] = [[PEOPLE[0], '07:58', 'Aceptada'], [PEOPLE[1], '08:10', 'Registrada'], [PEOPLE[2], '06:00', 'Por aceptar'], [PEOPLE[3], '09:00', 'Aceptada']];
+export const TEAM_ROWS: [string, string, TMarkState][] = [[PEOPLE[0], '7:58', 'Aceptada'], [PEOPLE[1], '8:10', 'Registrada'], [PEOPLE[2], '6:00', 'Por aceptar'], [PEOPLE[3], '9:00', 'Aceptada']];
 
 export const DEAL_POINTS = ['Marcas entrada, descansos y salida', 'Ves las mismas horas que tu patrón', 'Aceptas o impugnas cada corrección'];
 
 /** Total por persona, en barras. */
-export const WEEK_TOTALS: [number, string][] = [[2650, '44:10'], [2500, '41:40'], [2590, '43:10'], [2380, '39:40']];
+export const WEEK_TOTALS = [2650, 2500, 2590, 2380];
 
 export const PHASES = ['Registrar entrada', 'Iniciar pausa', 'Terminar pausa', 'Registrar salida', 'Jornada completa'];
 

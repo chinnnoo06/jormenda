@@ -4,7 +4,6 @@ export const MODULE_TABS: TModuleTab[] = [
   {
     id: 'registro',
     label: 'Registro',
-    heading: 'Funciones: registro',
     cards: [
       { title: 'Un botón y listo.', text: 'Tu gente ve la hora actual y toca el botón. La entrada queda registrada en ese momento, sin formatos ni hojas que firmar después.', ratio: [730, 822], art: 'clock' },
       { title: 'La jornada completa.', text: 'Entrada, pausas y salida en la misma pantalla. Cada persona ve lo que lleva registrado y lo que le falta.', ratio: [730, 832], art: 'day' },
@@ -15,7 +14,6 @@ export const MODULE_TABS: TModuleTab[] = [
   {
     id: 'jornadas',
     label: 'Jornadas',
-    heading: 'Funciones: jornadas',
     cards: [
       { title: 'La semana de un vistazo.', text: 'Las horas de cada persona, día por día. Lo que se sale de lo normal resalta sin que tengas que buscarlo.', ratio: [730, 822], art: 'week' },
       { title: 'Las horas se suman solas.', text: 'Compara lo trabajado con el límite semanal, que baja de 48 a 40 horas entre 2026 y 2030.', ratio: [730, 832], art: 'hours' },
@@ -26,7 +24,6 @@ export const MODULE_TABS: TModuleTab[] = [
   {
     id: 'correcciones',
     label: 'Correcciones',
-    heading: 'Funciones: correcciones',
     cards: [
       { title: 'Corrige sin borrar.', text: 'Cambias la hora y anotas el motivo. La original se queda a la vista, junto a la nueva.', ratio: [730, 822], art: 'correction' },
       { title: 'La otra parte responde.', text: 'El trabajador recibe el cambio y lo acepta o lo impugna. Si no está de acuerdo, esa marca no se puede esconder.', ratio: [730, 832], art: 'team' },
@@ -37,7 +34,6 @@ export const MODULE_TABS: TModuleTab[] = [
   {
     id: 'reportes',
     label: 'Reportes',
-    heading: 'Funciones: reportes',
     cards: [
       { title: 'Listo para entregar.', text: 'El registro ordenado por persona y por fecha, con tu empresa identificada.', ratio: [730, 822], art: 'report' },
       { title: 'Todo en su lugar.', text: 'Jornadas, correcciones y acuerdos juntos. No hay que armar un expediente cuando alguien lo pide.', ratio: [730, 832], art: 'folder' },

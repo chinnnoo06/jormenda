@@ -1,7 +1,6 @@
 import { HiOutlineEye, HiOutlineEyeSlash } from 'react-icons/hi2';
 import { usePasswordVisibility } from '@/hooks/ui/usePasswordVisibility';
 import { cn } from '@/utils/cn';
-import { FOCUS_RING } from '../styles';
 import { Input, type TInputProps } from './Input';
 
 type TPasswordInputProps = Omit<TInputProps, 'type'>;
@@ -18,7 +17,7 @@ export const PasswordInput = ({ className, ...props }: TPasswordInputProps) => {
         onClick={handlePasswordVisibility}
         aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
         aria-pressed={showPassword}
-        className={cn('absolute inset-y-0 right-4 flex cursor-pointer items-center text-secondary transition-colors duration-300 hover:text-main', FOCUS_RING)}
+        className="absolute inset-y-0 right-4 flex cursor-pointer items-center text-secondary outline-none transition-colors duration-300 hover:text-main focus-visible:text-main"
       >
         {showPassword ? <HiOutlineEyeSlash className="size-4 lg:size-4.5" aria-hidden /> : <HiOutlineEye className="size-4 lg:size-4.5" aria-hidden />}
       </button>

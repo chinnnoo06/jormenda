@@ -1,6 +1,5 @@
 import type { IconType } from 'react-icons';
 import { cn } from '@/utils/cn';
-import { FOCUS_RING } from '../styles';
 
 type TSegmentedOption<T extends string> = { value: T; label: string; icon: IconType; count?: number };
 
@@ -39,10 +38,9 @@ export const SegmentedControl = <T extends string>({ value, options, onChange, l
           aria-selected={selected}
           onClick={() => onChange(optionValue)}
           className={cn(
-            'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl font-medium whitespace-nowrap transition-colors duration-300',
+            'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xl font-medium whitespace-nowrap outline-none transition-colors duration-300',
             SIZE[size].button,
-            FOCUS_RING,
-            selected ? 'bg-card text-main ring-1 ring-line' : 'text-secondary hover:text-main',
+            selected ? 'bg-card text-main ring-1 ring-line' : 'text-secondary hover:text-main focus-visible:text-main',
           )}
         >
           <Icon className={SIZE[size].icon} aria-hidden />

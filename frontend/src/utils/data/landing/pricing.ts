@@ -1,4 +1,5 @@
 import type { TPlanId } from '@/types/landing/pricing';
+import { CONTACT_WHATSAPP } from '@/utils/data/contact';
 
 /**
  * PRECIOS DE LA LANDING: el único archivo que se edita para cambiarlos.
@@ -48,3 +49,8 @@ export const PLANS = PACKAGES.map((p, i) => {
 });
 
 export const TRIAL_CTA = `Probar ${TRIAL.days} días gratis`;
+
+/** A dónde lleva «Probar»: por ahora, WhatsApp; con el registro público, la página de registro del panel. */
+export const QUOTE_HREF = `${CONTACT_WHATSAPP.url}?text=${encodeURIComponent('Hola, quiero una cotización de Jormenda.')}`;
+
+export const TRIAL_HREF = `${CONTACT_WHATSAPP.url}?text=${encodeURIComponent(`Hola, quiero probar Jormenda ${TRIAL.days} días gratis.`)}`;

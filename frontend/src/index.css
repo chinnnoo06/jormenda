@@ -50,9 +50,9 @@
   --color-on-brand: #ffffff; /*texto e iconos sobre el principal, igual en los dos temas*/
   --color-main: light-dark(#211a1c, #f1ece6); /*texto principal*/
   --color-secondary: light-dark(#6a6360, #a89f9b); /*texto secundario, iconos, contorno de foco*/
-  --color-page: light-dark(#fbf9f6, #171213); /*Papel: fondo de la app, la barra lateral y las pantallas de acceso*/
+  --color-page: light-dark(#f7f4f0, #171213); /*Papel: fondo de la app, la barra lateral y las pantallas de acceso*/
   --color-card: light-dark(#ffffff, #1e1819); /*Blanco: recuadro del contenido, tarjetas, modales, menús y campos*/
-  --color-surface: light-dark(#f1ece6, #2a2324); /*Hueso: hover, activo, elegido y bloques destacados*/
+  --color-surface: light-dark(#ede7e0, #2a2324); /*Hueso: hover, activo, elegido y bloques destacados*/
   --color-line: light-dark(#ddd5cc, #3a3133); /*bordes y separadores*/
   --color-success: light-dark(#1e7a4c, #46a877); /*estado activo o correcto ("trabajando")*/
   --color-warning: light-dark(#b86e00, #d99434); /*alertas, avisos, errores, "a revisar"*/
@@ -77,10 +77,24 @@ html.dark {
   color-scheme: dark;
 }
 
+/* Nada se sale de lado: sin scroll horizontal en la página (con `clip`, el header `sticky` o `fixed` sigue funcionando). */
+html,
+body {
+  overflow-x: clip;
+}
+
 /* Barra de scroll delgada con el color de los bordes: todo contenedor con scroll del dashboard (no la de la página). */
 @utility scrollbar-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--color-line) transparent;
+}
+
+/* Sin barra de scroll (sigue deslizándose): las pestañas y los deslizadores de la landing. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* sonner: el tamaño del texto con las dos medidas de siempre (sus colores van en ToastNotification). El selector lleva
@@ -103,25 +117,9 @@ html.dark {
 }
 
 /* ==========================================================================
-   LANDING (Alejandro): colores, fuentes y estilos propios
-   Todo lleva el prefijo landing- y solo actúa dentro de .landing-root (LandingLayout).
+   LANDING (Alejandro): solo sus variables (colores, esquinas, curvas y animaciones).
+   Los estilos van en cada sección; los de la raíz, en LandingLayout.
    ========================================================================== */
-
-/* Unidad del diseño (10px a tamaño completo). Va registrada para poder leerla ya calculada desde JS. */
-@property --landing-rem {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 10px;
-}
-
-/* Como hover:, pero solo donde hay puntero: en el celular no se queda pegado tras tocar. */
-@custom-variant landing-hover {
-  &:hover {
-    @media (hover: hover) {
-      @slot;
-    }
-  }
-}
 
 @theme {
   /* Manual de identidad v2, más los derivados que pide el diseño (coral, tintes). */
@@ -149,13 +147,15 @@ html.dark {
   --color-landing-warn: #a35a00;
   --color-landing-warn-bg: #fbeedb;
 
+  --radius-landing-card: 36px;
+  --radius-landing-card-sm: 14px;
 
   --ease-landing-tab: cubic-bezier(0.32, 0.72, 0, 1);
 
   --animate-landing-gradient: landing-gradient-pan 8s linear infinite;
   --animate-landing-firma: landing-firma 1.1s 0.35s cubic-bezier(0.6, 0, 0.2, 1) both;
   --animate-landing-reveal: landing-brightness-reveal 0.85s ease-out both;
-  --animate-landing-overlay: landing-fade-in 0.2s ease-out;
+  --animate-landing-overlay: landing-fade-in 0.3s ease-out;
   --animate-landing-level: landing-level-open 0.2s ease both;
   --animate-landing-widget: landing-widget-up 0.6s ease-out;
   --animate-landing-onda: landing-onda 2.6s ease-out infinite;
@@ -179,7 +179,7 @@ html.dark {
     from { opacity: 0; }
   }
   @keyframes landing-widget-up {
-    from { opacity: 0; transform: translateY(calc(5 * var(--landing-rem))); }
+    from { opacity: 0; transform: translateY(50px); }
   }
   @keyframes landing-onda {
     from { transform: scale(0.75); opacity: 0.45; }
@@ -189,124 +189,13 @@ html.dark {
     to { transform: rotate(360deg); }
   }
   @keyframes landing-desliza {
-    0%, 100% { transform: translateX(calc(0.6 * var(--landing-rem))); }
-    50% { transform: translateX(calc(-0.6 * var(--landing-rem))); }
+    0%, 100% { transform: translateX(6px); }
+    50% { transform: translateX(-6px); }
   }
   @keyframes landing-pop {
     from { opacity: 0; transform: translateY(1.2em) scale(0.96); }
   }
   @keyframes landing-level-open {
-    from { opacity: 0; transform: translateY(calc(-0.6 * var(--landing-rem))); }
+    from { opacity: 0; transform: translateY(-6px); }
   }
-}
-
-/* `inline`: el radio usa la unidad de .landing-root, no la de :root. */
-@theme inline {
-  --radius-landing-card: calc(3.6 * var(--landing-rem));
-  --radius-landing-card-sm: calc(1.4 * var(--landing-rem));
-}
-
-@layer base {
-  /* Siempre clara, aunque la app esté en modo oscuro; `!important` gana al style del ThemeProvider. */
-  html:has(.landing-root) {
-    background: var(--color-landing-canvas);
-    color-scheme: light !important;
-    scroll-padding-top: 120px;
-    @media (width >= 768px) { scroll-padding-top: 69.12px; }
-    @media (width >= 1200px) { scroll-padding-top: calc(12000vw / 1740); }
-    @media (width >= 1580px) { scroll-padding-top: 120px; }
-  }
-  .landing-root {
-    /* Todo el diseño escala con el ancho; 1 unidad de espaciado = 1px de diseño. */
-    --landing-rem: 10px;
-    --landing-hu: 10px;
-    --spacing: calc(0.1 * var(--landing-rem));
-    color-scheme: light;
-    background: var(--color-landing-canvas);
-    color: var(--color-landing-ink);
-    font-family: var(--font-sans);
-    font-size: calc(1.6 * var(--landing-rem));
-    line-height: 1.33;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    @media (width >= 768px) {
-      --landing-rem: 5.76px;
-      --landing-hu: 5.76px;
-      font-size: calc(2.4 * var(--landing-rem));
-    }
-    @media (width >= 1024px) {
-      --landing-hu: clamp(7px, min(0.59vw + 1.12px, max(8.8px, 0.333vw + 4px)), 10px);
-    }
-    @media (width >= 1200px) { --landing-rem: calc(1000vw / 1740); }
-    @media (width >= 1580px) { --landing-rem: 10px; }
-  }
-  .landing-root button { cursor: pointer; }
-  .landing-root :focus-visible { outline: 2px solid var(--color-landing-brand); outline-offset: 2px; }
-}
-
-@utility landing-shell {
-  width: calc(100% - calc(3 * var(--landing-rem)));
-  margin-inline: auto;
-  @media (width >= 768px) { width: calc(100% - calc(16 * var(--landing-rem))); }
-  @media (width >= 1640px) { width: 1580px; }
-}
-
-@utility landing-cols {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: calc(1.5 * var(--landing-rem));
-  @media (width >= 768px) {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: calc(4 * var(--landing-rem));
-  }
-}
-
-@utility landing-gradient-line {
-  background-image: linear-gradient(
-    90deg,
-    var(--color-landing-brand) 0%,
-    var(--color-landing-sun) 20%,
-    var(--color-landing-sun) 30%,
-    var(--color-landing-brand) 50%,
-    var(--color-landing-sun) 70%,
-    var(--color-landing-sun) 80%,
-    var(--color-landing-brand) 100%
-  );
-  background-size: 200% 100%;
-  animation: var(--animate-landing-gradient);
-}
-
-@utility landing-no-scrollbar {
-  scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
-}
-
-/* Entrada escalonada de tarjetas: el JS solo cambia data-entra. */
-@utility landing-entra {
-  &[data-entra="armado"] {
-    opacity: 0;
-    transform: translateY(calc(3.2 * var(--landing-rem)));
-  }
-  &[data-entra="dentro"] {
-    transition:
-      opacity 0.9s ease,
-      transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
-    transition-delay: var(--entra-retardo, 0s);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .landing-root *,
-  .landing-root *::before,
-  .landing-root *::after {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
-    transition-delay: 0s !important;
-  }
-}
-
-@utility landing-gradient-text {
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
 }

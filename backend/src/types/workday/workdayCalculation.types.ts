@@ -108,6 +108,7 @@ export type TWorkerWeek = {
     days: TWorkerWeekDay[]
     result: TWeekResult
     rules: AnnualRule
+    restDay: WeekDay
 }
 
 export type TWeekLimits = Pick<AnnualRule, 'weeklyOrdinaryMaxMinutes' | 'weeklyDoubleOvertimeMaxMinutes' | 'weeklyTripleOvertimeMaxMinutes'>

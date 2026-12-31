@@ -27,8 +27,8 @@ export const OptionCards = ({ legend, name, options, defaultValue, columns = 2, 
             <label
               key={option.value}
               className={cn(
-                'relative flex cursor-pointer items-start gap-2 rounded-xl border p-4 shadow-xs transition-colors duration-300 has-focus-visible:ring-[1px] has-focus-visible:ring-secondary/50',
-                selected ? 'border-brand bg-brand/5' : 'border-line bg-card hover:bg-surface',
+                'relative flex cursor-pointer items-start gap-2 rounded-xl border p-4 shadow-xs transition-colors duration-300',
+                selected ? 'border-brand bg-brand/5' : 'border-line bg-card hover:bg-surface has-focus-visible:bg-surface',
               )}
             >
               <input

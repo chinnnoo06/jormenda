@@ -1,17 +1,22 @@
-import type { IconType } from 'react-icons';
+import type { ElementType } from 'react';
 import {
-  LuAlarmClock, LuBadgeCheck, LuBuilding2, LuCalendarClock, LuCircleHelp, LuFileText, LuHandshake, LuHouse, LuListChecks,
-  LuPencil, LuReceipt, LuRoute, LuScale, LuSmartphone, LuStore, LuTruck, LuUsers, LuWarehouse,
-} from 'react-icons/lu';
+  HiOutlineBuildingOffice2, HiOutlineBuildingStorefront, HiOutlineCalendarDays, HiOutlineCheckBadge, HiOutlineClipboardDocumentList,
+  HiOutlineClock, HiOutlineDevicePhoneMobile, HiOutlineDocumentText, HiOutlineHome, HiOutlineMap, HiOutlinePencilSquare,
+  HiOutlineQuestionMarkCircle, HiOutlineReceiptPercent, HiOutlineScale, HiOutlineTruck, HiOutlineUsers, HiOutlineWrenchScrewdriver,
+} from 'react-icons/hi2';
+import { LuHandshake } from 'react-icons/lu';
 import type { TNavIcon } from '@/types/landing/navigation';
 
-const ICONS: Record<TNavIcon, IconType> = {
-  route: LuRoute, handshake: LuHandshake, pencil: LuPencil, list: LuListChecks, file: LuFileText, help: LuCircleHelp,
-  truck: LuTruck, building: LuBuilding2, store: LuStore, home: LuHouse, calendar: LuCalendarClock, clock: LuAlarmClock,
-  scale: LuScale, receipt: LuReceipt, phone: LuSmartphone, users: LuUsers, badge: LuBadgeCheck, warehouse: LuWarehouse,
+// Heroicons; el apretón de manos no existe ahí y sale de Lucide con el mismo grosor.
+const ICONS: Record<TNavIcon, ElementType> = {
+  route: HiOutlineMap, handshake: LuHandshake, pencil: HiOutlinePencilSquare, list: HiOutlineClipboardDocumentList,
+  file: HiOutlineDocumentText, help: HiOutlineQuestionMarkCircle, truck: HiOutlineTruck, building: HiOutlineBuildingOffice2,
+  store: HiOutlineBuildingStorefront, home: HiOutlineHome, calendar: HiOutlineCalendarDays, clock: HiOutlineClock,
+  scale: HiOutlineScale, receipt: HiOutlineReceiptPercent, phone: HiOutlineDevicePhoneMobile, users: HiOutlineUsers,
+  badge: HiOutlineCheckBadge, tools: HiOutlineWrenchScrewdriver,
 };
 
-export function NavIcon({ name }: { name: TNavIcon }) {
+export const NavIcon = ({ name, className }: { name: TNavIcon; className?: string }) => {
   const Icon = ICONS[name];
-  return <Icon aria-hidden="true" className="size-full" strokeWidth={1.6} />;
-}
+  return <Icon aria-hidden="true" className={className} strokeWidth={1.5} />;
+};

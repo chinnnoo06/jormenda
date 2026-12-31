@@ -1,29 +1,37 @@
-import { DealCard } from '@/components/landing/art/DealCard';
-import { Button } from '@/components/landing/ui/Button';
+import type { CSSProperties } from 'react';
+import { DealCard } from '@/components/landing/illustrations/DealCard';
+import { LinkButton } from '@/components/landing/ui/buttons/LinkButton';
 import { Photo } from '@/components/landing/ui/Photo';
+import { Reveal } from '@/components/landing/ui/Reveal';
 import { ScrollVar } from '@/components/landing/ui/ScrollVar';
-import { POWER } from '@/utils/data/landing/power';
+import { SectionTitle } from '@/components/landing/ui/SectionTitle';
+import { POWER_PARALLAX } from '@/utils/motion/power';
 
-export function Power() {
+export const Power = () => {
   return (
-    <section id="superpoder" className="mt-96 md:mt-200">
-      <ScrollVar className="landing-shell flex flex-col-reverse gap-40 max-md:pb-120 md:ml-0 md:landing-cols md:items-center">
-        <div className="relative md:col-span-7">
-          <div className="relative aspect-[4/5] md:aspect-[1806/2500] md:rounded-r-landing-card w-full overflow-hidden">
-            <Photo name="barista" alt="Trabajador de una cafetería preparando café" sizes="(max-width: 767px) 100vw, 60vw" />
+    <section id="prueba" className="mx-auto mt-24 w-full max-w-[1700px] px-4 lg:mt-32 lg:px-8">
+      <ScrollVar className="flex flex-col-reverse gap-8 lg:flex-row lg:items-center">
+        <div className="relative isolate min-w-0 lg:w-7/12">
+          <div className="relative aspect-4/5 overflow-hidden rounded-xl lg:-ml-[max(2rem,calc((100vw-1700px)/2+2rem))] lg:w-[calc(100%+max(2rem,calc((100vw-1700px)/2+2rem)))] lg:rounded-l-none">
+            <Photo name="barista" alt="Trabajador de una cafetería preparando café" sizes="(max-width: 1023px) 100vw, 58vw" />
           </div>
-          <div aria-hidden="true" className="absolute top-[92%] left-1/2 z-2 -translate-1/2 text-[calc(1.3*var(--landing-rem))] md:top-[74%] md:left-[80%] md:text-[calc(2*var(--landing-rem))]"><DealCard /></div>
+          <div aria-hidden="true" className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 text-xs lg:right-12 lg:bottom-12 lg:left-auto lg:translate-none lg:text-xl">
+            <DealCard />
+          </div>
         </div>
-        <div className="flex flex-col items-start gap-16 md:col-span-5 md:pl-60 md:[transform:translateY(calc(-20%+40%*var(--p,0)))] md:gap-36">
-          <h2 className="text-[length:min(calc(6*var(--landing-rem)),16vw)]/none font-semibold md:text-[calc(9.2*var(--landing-rem))]/none">{POWER.title[0]} <br />
-            {POWER.title[1]}</h2>
-          <p className="max-w-490 pr-20 text-[calc(2*var(--landing-rem))]/[1.4] font-medium text-landing-mute md:pr-0 md:text-[calc(2.4*var(--landing-rem))]/[1.33]">
-            <strong className="font-medium text-landing-ink">{POWER.strong}</strong>
-            {POWER.text}
-          </p>
-          <Button href="/sirve-como-prueba" className="mt-5">{POWER.cta}</Button>
+
+        <div style={{ '--parallax': POWER_PARALLAX } as CSSProperties} className="min-w-0 lg:w-5/12 lg:transform-(--parallax)">
+          <Reveal className="flex flex-col items-start gap-8">
+            <div className="flex flex-col gap-4">
+              <SectionTitle size="hero" as="h2" highlight="sirve como prueba">Descubre por qué</SectionTitle>
+              <p className="max-w-xl text-xl font-medium text-secondary lg:text-2xl">
+                <strong className="font-medium text-main">La ley le da valor pleno al registro si se acredita que los dos lo acordaron.</strong> Jormenda construye ese acuerdo desde el primer día.
+              </p>
+            </div>
+            <LinkButton href="/sirve-como-prueba" variant="dark">Saber más</LinkButton>
+          </Reveal>
         </div>
       </ScrollVar>
     </section>
   );
-}
+};

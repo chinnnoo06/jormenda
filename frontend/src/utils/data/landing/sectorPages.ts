@@ -8,6 +8,22 @@ const PHONE: TFaqItem = { question: '¿Y si alguien no tiene correo?', answer: '
 export const WITH_JORMENDA = ['Cada quien registra en su celular', 'Las horas de la semana se suman solas', 'Cada cambio lleva motivo y respuesta', 'El reporte sale por persona y por fecha'];
 
 export const SECTOR_PAGES: Record<string, TSectorPage> = {
+  transporte: {
+    name: 'Transporte', title: 'La jornada de tu operador no pasa por la oficina', text: 'Un checador en la pared no sirve para quien trabaja en ruta. Con Jormenda, tu operador registra desde su celular.',
+    photo: 'conductor', alt: 'Conductor al volante de su unidad', lit: 'Sale de madrugada, espera en andén y duerme lejos. Su jornada también merece quedar bien escrita.',
+    cardsTitle: 'Hecho para el trabajo en ruta',
+    cards: [
+      { art: 'clock', title: 'Registra donde empieza su día', text: 'En el patio, en la base o en la terminal del cliente. Entra con su usuario y toca un botón.' },
+      { art: 'correction', title: 'Las esperas también cuentan', text: 'Una descarga que se alarga mueve la hora de salida. Se corrige con su motivo y el operador responde.' },
+      { art: 'team', title: 'Todos en un panel', text: 'Operadores, almacén y oficina, aunque cada quien empiece a una hora y en un lugar distintos.' },
+    ],
+    split: { photo: 'anden', alt: 'Remolque estacionado en el andén de una bodega', art: 'hours', title: 'Sabes cuántas horas lleva, no cuántas crees', text: 'Las horas de la semana se suman solas y se comparan con el límite del año.', points: ['Horas ordinarias y extra por persona', 'Correcciones con motivo y respuesta', 'Reporte por persona y por fecha'] },
+    today: ['Una libreta en la cabina', 'Llamadas para saber a qué hora salió', 'Esperas en andén que nadie anota', 'Horas que se calculan de memoria'],
+    faq: [{ question: '¿Sustituye la bitácora de horas de servicio de la NOM-087?', answer: 'No. Son dos registros distintos: uno documenta la jornada laboral y el otro los tiempos de conducción y descanso. Hoy Jormenda lleva solo el de la jornada.' },
+      { question: '¿Es obligatorio para mis operadores?', answer: 'Las disposiciones de la STPS exceptúan el trabajo de autotransporte del registro electrónico obligatorio. Puedes llevarlo de forma voluntaria, y los límites de jornada y el pago de horas extra siguen vigentes. Para almacén y oficina, revisa tu caso con tu abogado.' },
+      { question: '¿Tengo que comprar un aparato para cada unidad?', answer: 'No. El registro se hace desde el celular del trabajador.' },
+      PHONE],
+  },
   restaurantes: {
     name: 'Restaurantes', title: 'Turnos partidos, horas claras', text: 'Comida, cena y el descanso en medio. Tu gente registra cada tramo desde su celular y tú ves el total del día.',
     photo: 'cocina-pase', alt: 'Cocina de un restaurante durante el servicio', lit: 'Uno abre, otro cierra y alguien se queda a cubrir. Al final de la semana, las horas tienen que cuadrar para todos.',
