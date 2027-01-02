@@ -23,7 +23,7 @@ import { RecordsRangeFormSchema } from '@/schemas/workday/time-record/time-recor
 import { cn } from '@/utils/cn';
 import { TIME_RECORD_FLAG } from '@/utils/data/dashboard/punchLabels';
 import { todayIn } from '@/utils/formatDate';
-import { addDays } from '@/utils/weekStart';
+import { addDays } from '@/utils/dashboard/weekStart';
 
 // Días que abre por omisión: los mismos que tiene para pedir una corrección.
 const DEFAULT_RANGE_DAYS = 15;

@@ -15,13 +15,13 @@ export const HamburgerButton = ({ open, toggleMenu }: { open: boolean; toggleMen
       aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
       aria-expanded={open}
       aria-controls="mobile-nav"
-      className={cn('relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl outline-none transition-colors duration-300', BUTTON_VARIANT.outline)}
+      className={cn('relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-3xl outline-none transition-colors duration-300', BUTTON_VARIANT.outline)}
     >
       {LINES.map((line, i) => (
         <span
           key={i}
           aria-hidden="true"
-          className={cn('absolute h-px w-5 bg-current transition-all duration-300', open ? line.open : line.closed)}
+          className={cn('absolute h-px w-4 bg-current transition-all duration-300', open ? line.open : line.closed)}
         />
       ))}
     </button>

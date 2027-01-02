@@ -7,21 +7,23 @@ import { PlanSidebarCard } from '@/components/dashboard/owner/service-periods/Pl
 import { ServiceBanner } from '@/components/dashboard/owner/service-periods/ServiceBanner';
 import { Spinner } from '@/components/dashboard/ui/feedback/Spinner';
 import { getUploadUrl } from '@/utils/files';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
+import { isReadOnlyService } from '@/utils/dashboard/servicePeriodStatus';
 import { useGetOwnerMe } from '@/hooks/auth/useGetOwnerMe';
 import { useGetUnreadNotificationsCountForOwner } from '@/hooks/notification/useGetUnreadNotificationsCountForOwner';
 import { useGetPendingCorrectionsCount } from '@/hooks/workday/correction/useGetPendingCorrectionsCount';
 import { useGetWorkers } from '@/hooks/user/worker/useGetWorkers';
-import { useSearch } from '@/hooks/ui/useSearch';
+import { useSearch } from '@/hooks/dashboard/useSearch';
 
 export const OwnerLayout = () => {
   const { data: session, isPending } = useGetOwnerMe();
   // El buscador (⌘K) pide a los trabajadores solo cuando se escribe algo.
   const peopleSearch = useSearch();
   const { workers } = useGetWorkers({ search: peopleSearch.debouncedSearch, enabled: peopleSearch.debouncedSearch !== '' });
-  const canOperate = session?.company.validationStatus === 'approved' && !session.company.isSuspended;
-  const { data: unreadCount = 0 } = useGetUnreadNotificationsCountForOwner({ enabled: canOperate });
-  const { data: pendingCorrections = 0 } = useGetPendingCorrectionsCount({ enabled: canOperate });
+  // Sin aprobar también entra: opera durante la prueba. Solo la prueba bloqueada y la suspensión lo sacan del panel.
+  const canEnter = !!session && session.company.serviceStatus !== 'suspended' && session.company.serviceStatus !== 'trial_locked';
+  const { data: unreadCount = 0 } = useGetUnreadNotificationsCountForOwner({ enabled: canEnter });
+  const { data: pendingCorrections = 0 } = useGetPendingCorrectionsCount({ enabled: canEnter });
 
   if (isPending) {
     return (
@@ -32,9 +34,9 @@ export const OwnerLayout = () => {
   }
   if (!session) return <Navigate to="/iniciar-sesion?rol=dueno" replace />;
   if (session.company.isSuspended) return <Navigate to="/empresa/suspendida" replace />;
-  if (session.company.validationStatus !== 'approved') return <Navigate to="/empresa/sin-verificar" replace />;
+  if (session.company.serviceStatus === 'trial_locked') return <Navigate to="/empresa/bloqueada" replace />;
 
-  const companyName = session.company.tradeName ?? session.company.legalName;
+  const companyName = session.company.tradeName;
   const badges = { '/empresa/notificaciones': unreadCount, '/empresa/correcciones': pendingCorrections };
 
   return (
@@ -42,7 +44,7 @@ export const OwnerLayout = () => {
       <DashboardShell
         nav={withNavBadges(OWNER_NAV, badges)}
         bottomNav={withBottomNavBadges(OWNER_BOTTOM_NAV, badges)}
-        company={{ name: companyName, detail: session.company.tradeName ? session.company.legalName : undefined, initials: getInitials(companyName), logo: getUploadUrl('companies', session.company.logo), links: OWNER_COMPANY_LINKS }}
+        company={{ name: companyName, detail: session.company.legalName ?? undefined, initials: getInitials(companyName), logo: getUploadUrl('companies', session.company.logo), links: OWNER_COMPANY_LINKS }}
         user={{ ...OWNER_USER_MENU, name: session.fullName, email: session.email, initials: getInitials(session.fullName), avatar: getUploadUrl('owners', session.avatar) }}
         people={peopleSearch.debouncedSearch ? workers.map((worker) => ({
           name: worker.fullName,
@@ -54,7 +56,7 @@ export const OwnerLayout = () => {
         sidebarFooter={<PlanSidebarCard />}
         banner={<ServiceBanner />}
       >
-        <Outlet context={session.company.serviceStatus === 'expired'} />
+        <Outlet context={isReadOnlyService(session.company.serviceStatus)} />
       </DashboardShell>
       <LegalUpdateModal open={session.pendingLegal} title="Actualizamos el aviso de privacidad y los términos">
         <AcceptOwnerLegalForm />

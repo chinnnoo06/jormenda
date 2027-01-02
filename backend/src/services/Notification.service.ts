@@ -18,13 +18,17 @@ const OWNER_EMAIL_TYPES = new Set<NotificationType>([
     NotificationType.SERVICE_EXPIRING_SOON,
     NotificationType.SERVICE_GRACE,
     NotificationType.SERVICE_EXPIRED,
+    NotificationType.TRIAL_ENDED,
+    NotificationType.TRIAL_LOCKED,
     NotificationType.LEGAL_VERSION_PUBLISHED
 ])
 
 const NOTIFICATION_BY_SERVICE_STATUS: Partial<Record<ServiceStatus, NotificationType>> = {
     [ServiceStatus.EXPIRING_SOON]: NotificationType.SERVICE_EXPIRING_SOON,
     [ServiceStatus.GRACE]: NotificationType.SERVICE_GRACE,
-    [ServiceStatus.EXPIRED]: NotificationType.SERVICE_EXPIRED
+    [ServiceStatus.EXPIRED]: NotificationType.SERVICE_EXPIRED,
+    [ServiceStatus.TRIAL_READ_ONLY]: NotificationType.TRIAL_ENDED,
+    [ServiceStatus.TRIAL_LOCKED]: NotificationType.TRIAL_LOCKED
 }
 
 const EMAIL_BATCH_SIZE = 50
@@ -36,12 +40,11 @@ export class NotificationService {
 
     // --- Dueño: su cuenta y su empresa (app y correo) ---
 
-    static async notifyCompanyApproved(ownerId: number, companyId: number, serviceEndDate: string, transaction: Transaction) {
+    static async notifyCompanyApproved(ownerId: number, companyId: number, transaction: Transaction) {
         return NotificationService.notifyOwner({
             recipientId: ownerId,
             companyId,
             type: NotificationType.COMPANY_APPROVED,
-            data: { serviceEndDate },
             eventKey: `${NotificationType.COMPANY_APPROVED}:${companyId}`
         }, transaction)
     }
@@ -81,7 +84,7 @@ export class NotificationService {
             recipientId: ownerId,
             companyId,
             type,
-            data: type === NotificationType.SERVICE_GRACE
+            data: type === NotificationType.SERVICE_GRACE || type === NotificationType.TRIAL_ENDED
                 ? { endsOn: service.endsOn, graceEndsOn: service.graceEndsOn }
                 : { endsOn: service.endsOn },
             eventKey: `${type}:${service.endsOn}`
@@ -328,23 +331,27 @@ export class NotificationService {
     }
 
     private static async sendOwnerEmail(owner: TEmailRecipient, { type, data, company }: TPendingEmailNotification) {
-        const { legalName } = company
+        const companyName = company.tradeName
 
         switch (type) {
             case NotificationType.COMPANY_APPROVED:
-                return CompanyEmail.sendCompanyApprovedEmail(owner, legalName, String(data.serviceEndDate))
+                return CompanyEmail.sendCompanyApprovedEmail(owner, companyName)
             case NotificationType.COMPANY_REJECTED:
-                return CompanyEmail.sendCompanyRejectedEmail(owner, legalName, String(data.reason))
+                return CompanyEmail.sendCompanyRejectedEmail(owner, companyName, String(data.reason))
             case NotificationType.COMPANY_SUSPENDED:
-                return CompanyEmail.sendCompanySuspendedEmail(owner, legalName, String(data.reason))
+                return CompanyEmail.sendCompanySuspendedEmail(owner, companyName, String(data.reason))
             case NotificationType.COMPANY_REACTIVATED:
-                return CompanyEmail.sendCompanyReactivatedEmail(owner, legalName)
+                return CompanyEmail.sendCompanyReactivatedEmail(owner, companyName)
             case NotificationType.SERVICE_EXPIRING_SOON:
-                return CompanyEmail.sendServiceExpiringSoonEmail(owner, legalName, String(data.endsOn))
+                return CompanyEmail.sendServiceExpiringSoonEmail(owner, companyName, String(data.endsOn))
             case NotificationType.SERVICE_GRACE:
-                return CompanyEmail.sendServiceGraceEmail(owner, legalName, String(data.endsOn), String(data.graceEndsOn))
+                return CompanyEmail.sendServiceGraceEmail(owner, companyName, String(data.endsOn), String(data.graceEndsOn))
             case NotificationType.SERVICE_EXPIRED:
-                return CompanyEmail.sendServiceExpiredEmail(owner, legalName)
+                return CompanyEmail.sendServiceExpiredEmail(owner, companyName)
+            case NotificationType.TRIAL_ENDED:
+                return CompanyEmail.sendTrialEndedEmail(owner, companyName, String(data.graceEndsOn))
+            case NotificationType.TRIAL_LOCKED:
+                return CompanyEmail.sendTrialLockedEmail(owner, companyName)
             case NotificationType.LEGAL_VERSION_PUBLISHED:
                 return CompanyEmail.sendLegalVersionPublishedEmail(owner)
             default:

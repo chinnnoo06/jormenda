@@ -1,23 +1,21 @@
-import type { IconType } from 'react-icons';
-import { HiOutlineCheck, HiOutlineClock, HiOutlineExclamationTriangle, HiOutlinePencilSquare } from 'react-icons/hi2';
+import { ART_RADIUS, ART_SMALL } from '@/components/landing/illustrations/styles';
 import type { TMarkState } from '@/types/landing/art';
 import { cn } from '@/utils/cn';
 
-// Mismos tonos que el `Badge` del panel: así la ilustración se ve como la app.
-const STATE: Record<TMarkState, [string, IconType]> = {
-  Registrada: ['border-success/30 bg-success/10 text-success', HiOutlineCheck],
-  Aceptada: ['border-success/30 bg-success/10 text-success', HiOutlineCheck],
-  'Por aceptar': ['border-warning/30 bg-warning/10 text-warning', HiOutlineExclamationTriangle],
-  'En desacuerdo': ['border-warning/30 bg-warning/10 text-warning', HiOutlinePencilSquare],
-  Pendiente: ['border-line bg-surface text-secondary', HiOutlineClock],
+// Los mismos tonos y la misma forma que el `Badge` del panel: bien (`active`), atención (`alert`) e inactivo (`muted`).
+const TONE: Record<TMarkState, string> = {
+  Registrada: 'border-success/30 bg-success/10 text-success',
+  Aceptada: 'border-success/30 bg-success/10 text-success',
+  Trabajando: 'border-success/30 bg-success/10 text-success',
+  'Esperando respuesta': 'border-warning/30 bg-warning/10 text-warning',
+  'En desacuerdo': 'border-warning/30 bg-warning/10 text-warning',
+  'En descanso': 'border-warning/30 bg-warning/10 text-warning',
+  Pendiente: 'border-line bg-surface text-secondary',
+  'Fuera de turno': 'border-line bg-surface text-secondary',
 };
 
-export const Chip = ({ state }: { state: TMarkState }) => {
-  const [tone, Icon] = STATE[state];
-  return (
-    <span key={state} className={cn('inline-flex animate-landing-pop items-center gap-[0.35em] rounded-xl border px-[0.6em] py-[0.35em] text-[0.78em] leading-none font-medium whitespace-nowrap', tone)}>
-      <Icon aria-hidden="true" className="size-[1.05em] stroke-2" />
-      {state}
-    </span>
-  );
-};
+export const Chip = ({ state }: { state: TMarkState }) => (
+  <span key={state} className={cn('inline-flex h-[1.75em] w-fit shrink-0 animate-landing-pop items-center border px-[0.5em] font-medium whitespace-nowrap', ART_RADIUS, ART_SMALL, TONE[state])}>
+    {state}
+  </span>
+);

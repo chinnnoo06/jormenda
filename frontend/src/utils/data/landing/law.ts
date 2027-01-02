@@ -6,7 +6,7 @@ export const SIZES = [
   { id: '251', slug: 'mas-de-250', label: '251 o más', date: '1 de mayo de 2027', note: 'Son las primeras empresas obligadas.' },
   { id: '51', slug: '51-a-250', label: '51 a 250', date: '1 de enero de 2029', note: 'Hay tiempo para prepararse, pero las horas extra ya tienes que poder comprobarlas.' },
   { id: '11', slug: '11-a-50', label: '11 a 50', date: '1 de enero de 2030', note: 'Hay tiempo para prepararse, pero las horas extra ya tienes que poder comprobarlas.' },
-  { id: '1', slug: 'hasta-10', label: 'Hasta 10', date: 'Registro voluntario', note: 'Los centros de trabajo de 1 a 10 personas están exceptuados. Siguen vigentes los límites de jornada y el pago de horas extra.' },
+  { id: '1', slug: 'hasta-10', label: 'Hasta 10', date: 'Registro voluntario', voluntary: true, note: 'Los centros de trabajo de 1 a 10 personas están exceptuados. Siguen vigentes los límites de jornada y el pago de horas extra.' },
 ];
 
 export const WEEK = [
@@ -25,6 +25,12 @@ export const SOURCE_LFT = 'Fuente: reforma a la LFT, DOF, 1 de mayo de 2026.';
 
 /** Horas triples que la ley admite a la semana después del tope de dobles (art. 68). */
 export const TRIPLE_MAX = 4;
+
+// Las cifras de la calculadora de horas extra (jornada diurna), las mismas que usa Jormenda: límite diario (art. 61), máximos
+// por día y días con extra (arts. 66 y 68) y la tolerancia de los avisos de un día (decisión de producto, 15 min).
+export const OVERTIME_RULES = { dailyLimit: 8, dayExtraMax: 4, dayTotalMax: 12, extraDaysMax: 4, warningTolerance: 0.25 };
+
+export const WEEK_DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
 /** Descansos obligatorios de 2027 (art. 74 de la LFT), con el mes desde 1. */
 export const HOLIDAYS_2027: { month: number; day: number; name: string; why?: string }[] = [

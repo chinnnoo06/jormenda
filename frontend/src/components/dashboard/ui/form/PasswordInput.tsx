@@ -1,5 +1,5 @@
 import { HiOutlineEye, HiOutlineEyeSlash } from 'react-icons/hi2';
-import { usePasswordVisibility } from '@/hooks/ui/usePasswordVisibility';
+import { usePasswordVisibility } from '@/hooks/dashboard/usePasswordVisibility';
 import { cn } from '@/utils/cn';
 import { Input, type TInputProps } from './Input';
 

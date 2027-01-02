@@ -1,7 +1,9 @@
 import { type UIEvent, useRef } from 'react';
 
-/** Sincroniza un slider móvil con scroll-snap y el índice activo. */
-export function useSnapSlider(active: number, setActive: (i: number) => void) {
+type TUseSnapSliderParams = { active: number; setActive: (i: number) => void };
+
+// Sincroniza un slider móvil con scroll-snap y el índice activo.
+export const useSnapSlider = ({ active, setActive }: TUseSnapSliderParams) => {
   const ref = useRef<HTMLDivElement>(null);
   const go = (i: number) => {
     setActive(i);
@@ -17,4 +19,4 @@ export function useSnapSlider(active: number, setActive: (i: number) => void) {
     if (Math.abs(at - i) < 0.02 && i !== active) setActive(i);
   };
   return { ref, go, onScroll };
-}
+};

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { TTimeRecord } from '@/schemas/workday/time-record/time-record.schemas';
 import type { TTimeRecordsDay } from '@/schemas/workday/time-record/time-record.response.schemas';
-import { capitalize } from '@/utils/capitalize';
+import { capitalize } from '@/utils/dashboard/capitalize';
 import { cn } from '@/utils/cn';
 import { TIME_RECORD_FLAG, TIME_RECORD_STATUS, TIME_RECORD_TYPE_LABEL } from '@/utils/data/dashboard/punchLabels';
 import { formatLocalDate, formatLocalDateLong, formatRecordTime } from '@/utils/formatDate';

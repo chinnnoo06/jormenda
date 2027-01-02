@@ -27,6 +27,9 @@ const CONTENT_TYPES: Record<ReportFormat, string> = {
     [ReportFormat.CSV]: "text/csv; charset=utf-8",
 }
 
+// En la prueba la empresa todavía no captura sus datos legales
+const NOT_CAPTURED = "Sin capturar"
+
 export class ReportService {
 
     // --- Datos ---
@@ -122,7 +125,7 @@ export class ReportService {
 
         return {
             audience,
-            company: { legalName: company.legalName, rfc: company.rfc, tradeName: company.tradeName, timeZone: company.timeZone },
+            company: { legalName: company.legalName ?? NOT_CAPTURED, rfc: company.rfc ?? NOT_CAPTURED, tradeName: company.tradeName, timeZone: company.timeZone },
             worker: { fullName: worker.fullName, employeeNumber: worker.employeeNumber, curp: worker.curp, position: worker.position },
             period: { from: periodStart, to: periodEnd < today ? periodEnd : today },
             generatedAt: new Date(),

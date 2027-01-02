@@ -1,4 +1,4 @@
-export type TMarkState = 'Registrada' | 'Aceptada' | 'Por aceptar' | 'En desacuerdo' | 'Pendiente';
+export type TMarkState = 'Registrada' | 'Aceptada' | 'Esperando respuesta' | 'En desacuerdo' | 'Pendiente' | 'Trabajando' | 'En descanso' | 'Fuera de turno';
 
 export type TPerson = 'luis' | 'jorge' | 'marisol' | 'carmen' | 'andres';
 

@@ -1,4 +1,4 @@
-import { useLogout } from '@/hooks/useLogout';
+import { useLogout } from '@/hooks/dashboard/useLogout';
 import { ConfirmModal } from '../modal/ConfirmModal';
 
 type TSignOutModalProps = {

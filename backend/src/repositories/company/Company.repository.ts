@@ -6,7 +6,6 @@ import { ServiceStatus, ValidationStatus } from "../../types/enums/company/compa
 import Admin from "../../models/user/admin/Admin"
 import Owner from "../../models/user/owner/Owner"
 import ServicePeriod from "../../models/company/ServicePeriod"
-import Plan from "../../models/company/Plan"
 import { unaccentILike } from "../../utils/search"
 import { TCompaniesFilter, TCompanyInListQuery, TCompanyForAdminQuery, TCompanyForOwnerQuery, TSameRfcCompany } from "../../types/company/company.types"
 
@@ -43,6 +42,27 @@ export class CompanyRepository {
         return companies.map(company => company.get({ plain: true }) as unknown as TSameRfcCompany)
     }
 
+    static async countFounders(transaction?: Transaction) {
+        return Company.count({ where: { founderSince: { [Op.ne]: null } }, transaction })
+    }
+
+    static async setFounderSince(id: Company['id'], founderSince: string, transaction: Transaction) {
+        const [affectedRows] = await Company.update(
+            { founderSince },
+            { where: { id, founderSince: null }, transaction }
+        )
+        return affectedRows
+    }
+
+    static async clearFounderSince(id: Company['id'], transaction: Transaction) {
+        await Company.update({ founderSince: null }, { where: { id }, transaction })
+    }
+
+    // La prueba empieza al verificar el correo; un segundo enlace de verificación no la reinicia
+    static async startTrial(id: Company['id'], trialEndsAt: string, transaction: Transaction) {
+        await Company.update({ trialEndsAt }, { where: { id, trialEndsAt: null }, transaction })
+    }
+
     static async approve(id: Company['id'], adminId: number, transaction: Transaction) {
         const [affectedRows] = await Company.update(
             { validationStatus: ValidationStatus.APPROVED, rejectionReason: null, validatedById: adminId, validatedAt: new Date() },
@@ -62,7 +82,7 @@ export class CompanyRepository {
     static async suspend(id: Company['id'], reason: string, transaction: Transaction) {
         const [affectedRows] = await Company.update(
             { isSuspended: true, suspensionReason: reason },
-            { where: { id, validationStatus: ValidationStatus.APPROVED, isSuspended: false }, transaction }
+            { where: { id, isSuspended: false }, transaction }
         )
         return affectedRows
     }
@@ -97,12 +117,7 @@ export class CompanyRepository {
             }, {
                 model: ServicePeriod,
                 as: 'servicePeriods',
-                attributes: ['id', 'months', 'startDate', 'endDate', 'endedEarlyOn', 'amountCents', 'note', 'voidedAt', 'voidReason', 'createdAt'],
-                include: [{
-                    model: Plan,
-                    as: 'plan',
-                    attributes: ['id', 'name']
-                }],
+                attributes: ['id', 'type', 'seats', 'billingCycle', 'months', 'startDate', 'endDate', 'endedEarlyOn', 'monthlyPriceCents', 'discountPercent', 'amountCents', 'vatPercent', 'vatCents', 'totalCents', 'isComplimentary', 'source', 'paymentReference', 'note', 'voidedAt', 'voidReason', 'createdAt'],
                 separate: true,
                 order: [['startDate', 'DESC']]
             }]
@@ -137,7 +152,7 @@ export class CompanyRepository {
                     ...(cursor ? [{ id: { [Op.lt]: cursor } }] : [])
                 ]
             },
-            attributes: ['id', 'personType', 'legalName', 'tradeName', 'rfc', 'logo', 'timeZone', 'validationStatus', 'isSuspended', 'createdAt'],
+            attributes: ['id', 'personType', 'legalName', 'tradeName', 'rfc', 'logo', 'timeZone', 'validationStatus', 'isSuspended', 'trialEndsAt', 'founderSince', 'createdAt'],
             include: [{
                 model: Industry,
                 as: 'industry',
@@ -161,10 +176,11 @@ export class CompanyRepository {
     }
 
 
-    static async findApprovedWithOwner() {
+    // Las que ya empezaron su prueba (verificaron su correo) y no están suspendidas
+    static async findForServiceNotifications() {
         return Company.findAll({
-            where: { validationStatus: ValidationStatus.APPROVED, isSuspended: false },
-            attributes: ['id', 'timeZone'],
+            where: { trialEndsAt: { [Op.ne]: null }, isSuspended: false },
+            attributes: ['id', 'timeZone', 'trialEndsAt'],
             include: [{ model: Owner, as: 'owner', attributes: ['id', 'isActive'] }]
         })
     }
@@ -187,31 +203,35 @@ const companiesFilterWhere = (filter: TCompaniesFilter): WhereOptions<Company> =
 
     if (!filter.serviceStatus) return {}
 
-    if (filter.serviceStatus === ServiceStatus.SUSPENDED) {
-        return { validationStatus: ValidationStatus.APPROVED, isSuspended: true }
-    }
+    if (filter.serviceStatus === ServiceStatus.SUSPENDED) return { isSuspended: true }
 
-    const expiringSoonDays = Number(filter.settings.expiringSoonDays)
-    const graceDays = Number(filter.settings.graceDays)
+    const { expiringSoonDays, graceDays, trialReadOnlyDays } = filter.settings
+    const today = `(NOW() AT TIME ZONE "Company"."timeZone")::date`
+
+    // Igual que resolveServiceStatus: sin un periodo iniciado manda la prueba
+    const hasStartedPeriod = `EXISTS (SELECT 1 FROM "ServicePeriod" sp
+        WHERE sp."companyId" = "Company"."id" AND sp."voidedAt" IS NULL AND sp."startDate" <= ${today})`
 
     const daysLeft = `(
         (SELECT MAX(COALESCE(sp."endedEarlyOn", sp."endDate")) FROM "ServicePeriod" sp
          WHERE sp."companyId" = "Company"."id" AND sp."voidedAt" IS NULL)
-        - (NOW() AT TIME ZONE "Company"."timeZone")::date
+        - ${today}
     )`
 
+    const trialDaysLeft = `("Company"."trialEndsAt" - ${today})`
+
     const conditions: Record<Exclude<ServiceStatus, ServiceStatus.SUSPENDED>, string> = {
-        [ServiceStatus.ACTIVE]: `${daysLeft} > ${expiringSoonDays}`,
-        [ServiceStatus.EXPIRING_SOON]: `${daysLeft} BETWEEN 0 AND ${expiringSoonDays}`,
-        [ServiceStatus.GRACE]: `${daysLeft} BETWEEN ${-graceDays} AND -1`,
-        // Sin periodos válidos (el admin anuló todos) daysLeft es NULL: también cuenta como vencida
-        [ServiceStatus.EXPIRED]: `(${daysLeft} IS NULL OR ${daysLeft} < ${-graceDays})`,
+        [ServiceStatus.TRIAL]: `NOT ${hasStartedPeriod} AND ${trialDaysLeft} >= 0`,
+        [ServiceStatus.TRIAL_READ_ONLY]: `NOT ${hasStartedPeriod} AND ${trialDaysLeft} BETWEEN ${-trialReadOnlyDays} AND -1`,
+        [ServiceStatus.TRIAL_LOCKED]: `NOT ${hasStartedPeriod} AND ("Company"."trialEndsAt" IS NULL OR ${trialDaysLeft} < ${-trialReadOnlyDays})`,
+        [ServiceStatus.ACTIVE]: `${hasStartedPeriod} AND ${daysLeft} > ${expiringSoonDays}`,
+        [ServiceStatus.EXPIRING_SOON]: `${hasStartedPeriod} AND ${daysLeft} BETWEEN 0 AND ${expiringSoonDays}`,
+        [ServiceStatus.GRACE]: `${hasStartedPeriod} AND ${daysLeft} BETWEEN ${-graceDays} AND -1`,
+        [ServiceStatus.EXPIRED]: `${hasStartedPeriod} AND ${daysLeft} < ${-graceDays}`,
     }
 
     return {
-        validationStatus: ValidationStatus.APPROVED,
         isSuspended: false,
         [Op.and]: literal(conditions[filter.serviceStatus])
     }
-
 }

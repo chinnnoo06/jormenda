@@ -68,7 +68,7 @@ export class NotificationRepository {
             include: [{
                 model: Company,
                 as: 'company',
-                attributes: ['legalName']
+                attributes: ['tradeName']
             }],
             order: [['createdAt', 'ASC']],
             limit

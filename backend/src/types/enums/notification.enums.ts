@@ -7,6 +7,8 @@ export enum NotificationType {
     SERVICE_EXPIRING_SOON = 'service_expiring_soon',
     SERVICE_GRACE = 'service_grace',
     SERVICE_EXPIRED = 'service_expired',
+    TRIAL_ENDED = 'trial_ended',
+    TRIAL_LOCKED = 'trial_locked',
     LEGAL_VERSION_PUBLISHED = 'legal_version_published',
 
     // --- Dueño: sus trabajadores (solo app) ---

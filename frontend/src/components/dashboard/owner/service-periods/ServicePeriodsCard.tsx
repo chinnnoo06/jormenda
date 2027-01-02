@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { TServicePeriodForOwner } from '@/schemas/company/service-period/service-period.schemas';
 import { todayIn } from '@/utils/formatDate';
-import { getServicePeriodStatus } from '@/utils/servicePeriodStatus';
+import { getServicePeriodStatus } from '@/utils/dashboard/servicePeriodStatus';
 import { Card } from '../../ui/data-display/Card';
 import { DataTable } from '../../ui/table/DataTable';
 import { SERVICE_PERIODS_COLUMNS } from './servicePeriodsColumns';
@@ -18,8 +18,8 @@ export const ServicePeriodsCard = ({ servicePeriods, timeZone }: TServicePeriods
   }, [servicePeriods, timeZone]);
 
   return (
-    <Card title="Periodos de servicio" description="Cada alta, renovación o cambio de plan, del más reciente al más antiguo.">
-      <DataTable data={rows} columns={SERVICE_PERIODS_COLUMNS} hideToolbar emptyText="Todavía no hay periodos." />
+    <Card title="Periodos de servicio" description="Cada pago registrado (renovaciones y ampliaciones de lugares), del más reciente al más antiguo.">
+      <DataTable data={rows} columns={SERVICE_PERIODS_COLUMNS} hideToolbar emptyText="Todavía no hay pagos registrados." />
     </Card>
   );
 };

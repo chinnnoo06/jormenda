@@ -21,7 +21,7 @@ export const ModuleCarousel = ({ tab }: { tab: TModuleTab }) => {
     <div className="flex flex-col gap-4">
       <Reveal variants={staggerParent()}>
         <div ref={viewport} {...dragHandlers} className="w-full cursor-grab touch-pan-y overflow-hidden select-none active:cursor-grabbing">
-          <div ref={track} className="flex w-max gap-4 px-4 lg:px-[max(2rem,calc((100vw-1700px)/2+2rem))]">
+          <div ref={track} className="flex w-max gap-4 px-4 lg:px-[max(2rem,calc((100vw-1600px)/2+2rem))]">
             {tab.cards.map((card, i) => (
               <motion.article
                 key={card.title}
@@ -29,7 +29,7 @@ export const ModuleCarousel = ({ tab }: { tab: TModuleTab }) => {
                 style={{ '--ratio': card.ratio.join('/') } as CSSProperties}
                 className="flex w-80 shrink-0 flex-col gap-4 lg:w-min"
               >
-                <div className={cn('relative h-90 overflow-hidden rounded-xl lg:aspect-(--ratio) lg:h-110', TONE[i % TONE.length])}>
+                <div className={cn('relative h-90 overflow-hidden rounded-3xl lg:aspect-(--ratio) lg:h-110', TONE[i % TONE.length])}>
                   {card.art ? <ArtFit name={card.art} /> : <Photo name={card.photo} alt={card.alt} sizes="(max-width: 1023px) 320px, 50vw" />}
                 </div>
                 <div className="max-w-md text-sm text-secondary lg:text-base">
@@ -41,7 +41,7 @@ export const ModuleCarousel = ({ tab }: { tab: TModuleTab }) => {
           </div>
         </div>
       </Reveal>
-      <div className="mx-auto w-full max-w-[1700px] px-4 lg:px-8">
+      <div className="mx-auto w-full max-w-[1600px] px-4 lg:px-8">
         <div className="flex items-center gap-4 lg:hidden">
           <Dots count={tab.cards.length} active={index} onSelect={actions.settle} label="Seleccionar módulo destacado" />
           <SwipeHint />

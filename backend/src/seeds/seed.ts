@@ -1,4 +1,4 @@
-// Seed de desarrollo: catálogos (estados, tipos de jornada, giros, planes), configuración general
+// Seed de desarrollo: catálogos (estados, tipos de jornada, giros, tramos de precio), configuración general
 // (Setting), reglas legales por año (AnnualRule), avisos de jornada (Warning), administradores y
 // documentos legales de prueba.
 // Uso: pnpm seed. Solo desarrollo: no corre en producción.
@@ -13,7 +13,7 @@ import WorkdayType from '../models/catalog/WorkdayType'
 import Industry from '../models/catalog/Industry'
 import CorrectionReason from '../models/catalog/CorrectionReason'
 import IncidentType from '../models/catalog/IncidentType'
-import Plan from '../models/company/Plan'
+import PricingTier from '../models/company/PricingTier'
 import Setting from '../models/Setting'
 import Admin from '../models/user/admin/Admin'
 import PrivacyNotice from '../models/legal/PrivacyNotice'
@@ -105,12 +105,13 @@ const industries: { name: string, isRecordExempt: boolean }[] = [
     { name: 'Trabajo del hogar', isRecordExempt: true },
 ]
 
-// Precio mensual en centavos, sin IVA. El monto de cada periodo es precio × meses (no se captura).
-// Cambiar un precio aquí no altera los periodos ya registrados: cada uno guarda lo que se cobró
-const plans: { name: string, workerLimit: number, monthlyPriceCents: number }[] = [
-    { name: 'Inicial', workerLimit: 10, monthlyPriceCents: 45000 },
-    { name: 'Pyme', workerLimit: 20, monthlyPriceCents: 85000 },
-    { name: 'Empresa', workerLimit: 100, monthlyPriceCents: 350000 },
+// Centavos. Cambiar un precio aquí no altera los periodos ya registrados: cada uno guarda lo que se cobró.
+// Precio graduado (propuesta, sin IVA): el primer tramo es un precio base; los demás, por lugar
+const pricingTiers: { minWorkers: number, maxWorkers: number, baseCents: number | null, perWorkerCents: number | null }[] = [
+    { minWorkers: 1, maxWorkers: 10, baseCents: 29_900, perWorkerCents: null },
+    { minWorkers: 11, maxWorkers: 50, baseCents: null, perWorkerCents: 2_700 },
+    { minWorkers: 51, maxWorkers: 250, baseCents: null, perWorkerCents: 2_300 },
+    { minWorkers: 251, maxWorkers: 500, baseCents: null, perWorkerCents: 2_000 }
 ]
 
 // Configuración general (enteros). Las reglas legales por año no van aquí (van en AnnualRule)
@@ -118,6 +119,18 @@ const settings: { key: SettingKey, value: number, description: string }[] = [
     { key: SettingKey.SERVICE_EXPIRING_SOON_DAYS, value: 15, description: 'Días antes del fin del servicio en que se marca "por vencer"' },
     { key: SettingKey.SERVICE_GRACE_DAYS, value: 7, description: 'Días de gracia después del fin del servicio en que todavía se puede operar' },
     { key: SettingKey.CORRECTION_REQUEST_DAYS, value: 15, description: 'Días después de la jornada en que el trabajador puede pedir una corrección (disposición Sexta STPS, DOF 16-dic-2026)' },
+    { key: SettingKey.TRIAL_DAYS, value: 15, description: 'Días de la prueba gratis, desde que el dueño verifica su correo' },
+    { key: SettingKey.TRIAL_WORKER_LIMIT, value: 10, description: 'Trabajadores activos permitidos durante la prueba' },
+    { key: SettingKey.TRIAL_READ_ONLY_DAYS, value: 30, description: 'Días después de la prueba en que el dueño todavía puede consultar y exportar; después la cuenta se bloquea' },
+    { key: SettingKey.ANNUAL_MONTHS_PAID, value: 10, description: 'Meses que se pagan por cada año en el pago anual' },
+    { key: SettingKey.FOUNDER_SPOTS, value: 10, description: 'Empresas fundadoras: las primeras que registran su primer pago' },
+    { key: SettingKey.FOUNDER_DISCOUNT_PERCENT, value: 20, description: 'Descuento de las fundadoras (no se acumula con el anual)' },
+    { key: SettingKey.FOUNDER_MONTHS, value: 24, description: 'Meses del descuento de fundadora, desde su primer pago' },
+    { key: SettingKey.FOUNDER_GROWTH_PERCENT, value: 20, description: 'Lugares extra sin costo de las fundadoras, en porcentaje de sus lugares' },
+    { key: SettingKey.FOUNDER_GROWTH_MAX, value: 50, description: 'Máximo de lugares extra sin costo de una fundadora' },
+    { key: SettingKey.FOUNDER_GROWTH_MONTHS, value: 12, description: 'Meses de los lugares extra sin costo, desde su primer pago' },
+    { key: SettingKey.VAT_PERCENT, value: 16, description: 'Tasa de IVA de los cobros, en %; cada periodo guarda la suya' },
+    { key: SettingKey.FOUNDER_DEADLINE, value: 20270430, description: 'Último día (AAAAMMDD) para entrar como fundadora con el primer pago' },
     { key: SettingKey.WORKDAY_AUTO_CLOSE_HOURS, value: 16, description: 'Horas desde la entrada para cerrar automáticamente una jornada sin salida (queda "a revisar")' },
 ]
 
@@ -433,6 +446,7 @@ async function seed() {
     }
 
     await db.authenticate()
+    await db.query('CREATE EXTENSION IF NOT EXISTS unaccent')
 
     // Igual que el servidor en desarrollo: crea las tablas que falten y agrega las columnas nuevas,
     // para que el seed funcione aunque no se haya levantado el servidor después de cambiar un modelo
@@ -486,12 +500,12 @@ async function seed() {
             }
         }
 
-        for (const data of plans) {
-            const plan = await Plan.findOne({ where: { name: data.name }, transaction })
-            if (plan) {
-                await plan.update(data, { transaction })
+        for (const data of pricingTiers) {
+            const tier = await PricingTier.findOne({ where: { minWorkers: data.minWorkers }, transaction })
+            if (tier) {
+                await tier.update(data, { transaction })
             } else {
-                await Plan.create(data, { transaction })
+                await PricingTier.create(data, { transaction })
             }
         }
 
@@ -553,7 +567,7 @@ async function seed() {
         }
     })
 
-    console.log(`Seed listo: ${states.length} estados, ${workdayTypes.length} tipos de jornada, ${industries.length} giros, ${correctionReasons.length} motivos de corrección, ${incidentTypes.length} tipos de incidencia, ${plans.length} planes, ${settings.length} configuraciones, ${annualRules.length} reglas anuales, ${recordObligationRules.length} reglas del registro obligatorio, ${warnings.length} avisos, ${createdAdmins} administradores nuevos (de ${admins.length}) y documentos legales ${TEST_VERSION}.`)
+    console.log(`Seed listo: ${states.length} estados, ${workdayTypes.length} tipos de jornada, ${industries.length} giros, ${correctionReasons.length} motivos de corrección, ${incidentTypes.length} tipos de incidencia, ${pricingTiers.length} tramos de precio, ${settings.length} configuraciones, ${annualRules.length} reglas anuales, ${recordObligationRules.length} reglas del registro obligatorio, ${warnings.length} avisos, ${createdAdmins} administradores nuevos (de ${admins.length}) y documentos legales ${TEST_VERSION}.`)
 }
 
 seed()

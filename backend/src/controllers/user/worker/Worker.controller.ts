@@ -2,7 +2,6 @@ import type { NextFunction, Response } from "express"
 import { WorkerService } from "../../../services/user/worker/Worker.service";
 import { TCreateWorkerDto, TDeactivateWorkerDto, TGetWorkersQueryParams, TUpdateWorkerDto } from "../../../types/user/worker/worker.dtos";
 import { TRequestWithOwner } from "../../../types/express/user/owner/owner";
-import { TRequestWithServicePeriod } from "../../../types/express/company/servicePeriod";
 import { TRequestWithTargetWorker } from "../../../types/express/user/worker/targetWorker";
 import { TMulterFiles } from "../../../types/multer.types";
 import { TRequestWithCompany } from "../../../types/express/company/company";
@@ -50,11 +49,11 @@ export class WorkerController {
         }
     }
 
-    static createWorker = async (req: TRequestWithCompany<{}, {}, TCreateWorkerDto> & TRequestWithServicePeriod<{}, {}, TCreateWorkerDto>, res: Response, next: NextFunction) => {
+    static createWorker = async (req: TRequestWithCompany<{}, {}, TCreateWorkerDto>, res: Response, next: NextFunction) => {
         try {
             const files = req.files as TMulterFiles | undefined
 
-            const { token, warnings } = await WorkerService.createWorker(req.company, req.body, req.servicePeriod, files)
+            const { token, warnings } = await WorkerService.createWorker(req.company, req.body, files)
 
             return res.status(201).json({
                 status: "success",
@@ -120,9 +119,9 @@ export class WorkerController {
         }
     }
 
-    static reactivateWorker = async (req: TRequestWithTargetWorker & TRequestWithOwner & TRequestWithServicePeriod, res: Response, next: NextFunction) => {
+    static reactivateWorker = async (req: TRequestWithTargetWorker & TRequestWithOwner & TRequestWithCompany, res: Response, next: NextFunction) => {
         try {
-            const { hasAccess } = await WorkerService.reactivateWorker(req.targetWorker, req.servicePeriod, req.owner.id)
+            const { hasAccess } = await WorkerService.reactivateWorker(req.targetWorker, req.company, req.owner.id)
 
             return res.status(200).json({
                 status: "success",

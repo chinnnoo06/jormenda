@@ -1,7 +1,7 @@
 import { HiOutlineXMark } from 'react-icons/hi2';
 import type { TReportWorker } from '@/types/dashboard/report';
 import { getUploadUrl } from '@/utils/files';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { ActionButton } from '../../ui/buttons/ActionButton';
 import { Avatar } from '../../ui/data-display/Avatar';
 import { SpanError } from '../../ui/form/SpanError';

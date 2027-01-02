@@ -106,7 +106,7 @@ export class OwnerRepository {
             include: [{
                 model: Company,
                 as: 'company',
-                attributes: ['id', 'legalName', 'tradeName', 'logo', 'validationStatus', 'isSuspended', 'suspensionReason', 'timeZone']
+                attributes: ['id', 'legalName', 'tradeName', 'logo', 'validationStatus', 'rejectionReason', 'isSuspended', 'suspensionReason', 'timeZone', 'trialEndsAt']
             }]
         })
 

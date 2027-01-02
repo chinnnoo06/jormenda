@@ -1,8 +1,10 @@
 import { Router } from "express"
 import { authOwner } from "../middleware/auth"
 import { ownerLegalAccepted } from "../middleware/legal"
-import { companyApproved, loadOwnerCompany, validateResubmitCompanyInput, validateUpdateCompanyInput } from "../middleware/company/company"
-import { planActive } from "../middleware/company/servicePeriod"
+import { companyAccess, companyNotSuspended, loadOwnerCompany, validateSubmitCompanyInput, validateUpdateCompanyInput } from "../middleware/company/company"
+import { serviceActive, validateOwnerPlanQuoteInput } from "../middleware/company/servicePeriod"
+import { ServicePeriodController } from "../controllers/company/ServicePeriod.controller"
+import { quoteLimiter } from "../config/limiter"
 import { handleInputErrors, validateImagesFormat } from "../middleware/reqValidation"
 import { validateCatalogCompany } from "../middleware/validateCatalog"
 import { companyLogoUploads } from "../middleware/uploads"
@@ -23,26 +25,38 @@ router.get('/',
     CompanyController.getCompanyForOwner
 )
 
+// Sin companyAccess: con la prueba bloqueada también ve su plan para saber cuánto pagar
 router.get('/plan',
-    companyApproved,
+    loadOwnerCompany,
+    companyNotSuspended,
     CompanyController.getCompanyPlan
 )
 
+// Sin aprobación ni servicio vigente: cotiza antes de contratar, con el descuento de fundadora real
+router.post('/plan/quote',
+    quoteLimiter,
+    validateOwnerPlanQuoteInput,
+    handleInputErrors,
+    loadOwnerCompany,
+    companyNotSuspended,
+    ServicePeriodController.quoteCompanyPlan
+)
+
 router.get('/legal-warnings',
-    companyApproved,
+    companyAccess,
     LegalController.getLegalWarnings
 )
 
 router.get('/audit-logs',
-    companyApproved,
+    companyAccess,
     validateGetAuditLogsForOwnerQueryParams,
     handleInputErrors,
     AuditLogController.getAuditLogsForOwner
 )
 
 router.patch('/',
-    companyApproved,
-    planActive,
+    companyAccess,
+    serviceActive,
     validateUpdateCompanyInput,
     handleInputErrors,
     validateCatalogCompany,
@@ -50,24 +64,26 @@ router.patch('/',
 )
 
 router.patch('/week-start',
-    companyApproved,
-    planActive,
+    companyAccess,
+    serviceActive,
     validateUpdateWeekStartInput,
     handleInputErrors,
     CompanyWeekStartController.updateWeekStart
 )
 
-router.patch('/resubmit',
+// Activar la cuenta o reenviarla tras un rechazo; también con la prueba bloqueada
+router.patch('/submit',
     loadOwnerCompany,
-    validateResubmitCompanyInput,
+    companyNotSuspended,
+    validateSubmitCompanyInput,
     handleInputErrors,
     validateCatalogCompany,
-    CompanyController.resubmitCompany
+    CompanyController.submitCompany
 )
 
 router.patch('/logo',
-    companyApproved,
-    planActive,
+    companyAccess,
+    serviceActive,
     companyLogoUploads.fields([{ name: "companyLogo", maxCount: 1 }]),
     validateImagesFormat,
     converToWebP,
@@ -75,8 +91,8 @@ router.patch('/logo',
 )
 
 router.delete('/logo',
-    companyApproved,
-    planActive,
+    companyAccess,
+    serviceActive,
     CompanyController.deleteCompanyLogo
 )
 

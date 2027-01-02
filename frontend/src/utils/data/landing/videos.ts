@@ -1,13 +1,9 @@
 import demoPoster from '@/assets/media/landing/video/demo.webp';
-import demo from '@/assets/media/landing/video/demo.mp4';
 import presentacionPoster from '@/assets/media/landing/video/presentacion.webp';
 import presentacion from '@/assets/media/landing/video/presentacion.mp4';
-import type { TVideoId } from '@/types/landing/video';
 
-/** Videos provisionales, con pantallas de ejemplo: para cambiarlos, reemplaza el archivo y su portada. */
-export const VIDEOS: Record<TVideoId, { src: string; poster: string; label: string }> = {
-  /** 16:9 */
-  demo: { src: demo, poster: demoPoster, label: 'Demo de Jormenda' },
-  /** 9:16, el del cuadro flotante. */
-  presentacion: { src: presentacion, poster: presentacionPoster, label: 'Así registra tu gente' },
-};
+// El video de la demo vive en el backend (se ve con el enlace del correo); aquí solo su portada.
+export const DEMO_VIDEO = { poster: demoPoster, label: 'Demo de Jormenda' };
+
+// Provisional, con pantallas de ejemplo (9:16, el del cuadro flotante): para cambiarlo, reemplaza el archivo y su portada.
+export const PRESENTATION_VIDEO = { src: presentacion, poster: presentacionPoster, label: 'Así registra tu gente' };

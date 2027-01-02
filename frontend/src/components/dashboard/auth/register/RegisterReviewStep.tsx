@@ -1,16 +1,15 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
-import { HiOutlineArrowLeft, HiOutlinePaperAirplane } from 'react-icons/hi2';
+import { HiOutlineArrowLeft, HiOutlineCheck } from 'react-icons/hi2';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { RegisterReviewFormSchema, type TRegisterCompanyForm, type TRegisterOwnerForm, type TRegisterReviewForm } from '@/schemas/auth/auth.form.schemas';
 import { MEXICO_TIME_ZONES, WEEK_DAY_OPTIONS } from '@/utils/data/dashboard/formOptions';
-import { PERSON_TYPE_LABEL } from '@/utils/data/dashboard/companyLabels';
 import { useAuthOwner } from '@/hooks/auth/useAuthOwner';
-import { maskPhone } from '@/utils/masks';
-import { getInitials } from '@/utils/initials';
-import { useObjectUrl } from '@/hooks/ui/useObjectUrl';
+import { maskPhone } from '@/utils/dashboard/masks';
+import { getInitials } from '@/utils/dashboard/initials';
+import { useObjectUrl } from '@/hooks/dashboard/useObjectUrl';
 import { Avatar } from '../../ui/data-display/Avatar';
 import { ActionButton } from '../../ui/buttons/ActionButton';
 import { Checkbox } from '../../ui/form/Checkbox';
@@ -18,7 +17,6 @@ import { SpanError } from '../../ui/form/SpanError';
 import { useGetCompanyFormCatalog } from '@/hooks/catalog/useGetCompanyFormCatalog';
 
 type TRegisterReviewStepProps = {
-  token: string;
   company: TRegisterCompanyForm;
   owner: TRegisterOwnerForm;
   acceptPrivacy: boolean;
@@ -29,7 +27,7 @@ type TRegisterReviewStepProps = {
 
 const LINK = 'font-medium text-main underline underline-offset-2 outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand';
 
-export const RegisterReviewStep = ({ token, company, owner, acceptPrivacy, onEdit, onBack, onSuccess }: TRegisterReviewStepProps) => {
+export const RegisterReviewStep = ({ company, owner, acceptPrivacy, onEdit, onBack, onSuccess }: TRegisterReviewStepProps) => {
   const { register, handleSubmit, getValues, formState: { errors } } = useForm({
     resolver: zodResolver(RegisterReviewFormSchema),
     defaultValues: { acceptPrivacy },
@@ -58,14 +56,13 @@ export const RegisterReviewStep = ({ token, company, owner, acceptPrivacy, onEdi
   const weekStartDay = WEEK_DAY_OPTIONS.find((day) => day.value === company.weekStartDay)?.label.toLowerCase();
 
   const summary = [
-    { step: 0, label: 'Empresa', thumbnail: { src: logoUrl, initials: getInitials(company.tradeName || company.legalName), shape: 'square' as const }, value: company.tradeName || company.legalName, detail: `${company.tradeName ? `${company.legalName} · ` : ''}${PERSON_TYPE_LABEL[company.personType]} · RFC ${company.rfc} · ${industry}` },
-    { step: 0, label: 'Domicilio', value: company.address, detail: `${state} · ${timeZone} · La semana empieza en ${weekStartDay}` },
+    { step: 0, label: 'Empresa', thumbnail: { src: logoUrl, initials: getInitials(company.tradeName), shape: 'square' as const }, value: company.tradeName, detail: `${industry} · ${state} · ${timeZone} · La semana empieza en ${weekStartDay}` },
     { step: 1, label: 'Dueño', thumbnail: { src: avatarUrl, initials: getInitials(owner.fullName), shape: 'circle' as const }, value: owner.fullName, detail: `${owner.email} · ${maskPhone(owner.phone)}` },
   ];
 
   const onSubmit = ({ acceptPrivacy }: TRegisterReviewForm) => {
     const { fullName, email, phone, password, ownerAvatar } = owner;
-    registerOwner.handleRegister({ token, company, owner: { fullName, email, phone, password, ownerAvatar }, acceptPrivacy });
+    registerOwner.handleRegister({ company, owner: { fullName, email, phone, password, ownerAvatar }, acceptPrivacy });
   };
 
   return (
@@ -104,8 +101,8 @@ export const RegisterReviewStep = ({ token, company, owner, acceptPrivacy, onEdi
           Atrás
         </ActionButton>
         <ActionButton type="submit" className="flex-1" loading={registerOwner.loading}>
-          {registerOwner.loading ? 'Enviando…' : 'Enviar a revisión'}
-          <HiOutlinePaperAirplane aria-hidden />
+          {registerOwner.loading ? 'Creando tu cuenta…' : 'Crear mi cuenta'}
+          <HiOutlineCheck aria-hidden />
         </ActionButton>
       </div>
     </form>

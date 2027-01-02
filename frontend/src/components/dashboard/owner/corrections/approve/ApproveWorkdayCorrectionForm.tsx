@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useCorrection } from '@/hooks/workday/correction/useCorrection';
 import { ApproveWorkdayCorrectionFormSchema, type TApproveWorkdayCorrectionForm } from '@/schemas/workday/correction/correction.form.schemas';
 import type { TCorrection } from '@/schemas/workday/correction/correction.schemas';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { toZonedParts } from '@/utils/zonedTime';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 import { FormSection } from '@/components/dashboard/ui/form/FormSection';

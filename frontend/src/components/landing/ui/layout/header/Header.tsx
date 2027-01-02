@@ -26,12 +26,12 @@ export const Header = () => {
       >
         <div aria-hidden="true" className="h-2 animate-landing-gradient bg-[linear-gradient(90deg,var(--color-brand),color-mix(in_oklab,var(--color-brand)_45%,transparent),var(--color-brand),color-mix(in_oklab,var(--color-brand)_45%,transparent),var(--color-brand))] bg-size-[200%_100%]" />
 
-        <div className="mx-auto flex h-20 w-full max-w-[1700px] items-center justify-between gap-6 px-4 lg:px-8">
+        <div className="mx-auto flex h-20 w-full max-w-[1600px] items-center justify-between gap-6 px-4 lg:px-8">
           <div className="relative flex h-full min-w-0 flex-1 items-center" onMouseEnter={actions.keepMega} onMouseLeave={actions.leaveMega}>
             <div className="relative z-10 flex w-full items-center justify-between gap-8 min-[1440px]:grid min-[1440px]:grid-cols-[1fr_auto_1fr]">
-              <Link to="/" aria-label="Inicio" className="flex w-fit shrink-0 rounded-xl outline-none transition-opacity duration-300 hover:opacity-80 focus-visible:opacity-80">
-                <Logo version="color" className="max-sm:hidden" />
-                <Logo variant="isotype" version="color" className="size-10 sm:hidden" />
+              <Link to="/" aria-label="Inicio" className="flex w-fit shrink-0 rounded-3xl outline-none transition-opacity duration-300 hover:opacity-80 focus-visible:opacity-80">
+                <Logo version="color" className="max-sm:hidden lg:max-xl:hidden" />
+                <Logo variant="isotype" version="color" className="sm:max-lg:hidden xl:hidden" />
               </Link>
 
               <nav aria-label="Navegación" className="hidden lg:block">
@@ -46,18 +46,18 @@ export const Header = () => {
                         onMouseEnter={() => actions.openMega(key)}
                         onClick={() => actions.openMega(key)}
                         className={cn(
-                          'flex h-10 cursor-pointer items-center gap-1 rounded-xl px-2 text-base font-medium whitespace-nowrap outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand',
+                          'flex h-9 cursor-pointer items-center gap-1 rounded-3xl px-2 text-sm font-medium whitespace-nowrap xl:text-base outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand',
                           mega === key ? 'text-brand' : mega && 'text-secondary',
                         )}
                       >
                         {label}
-                        <HiOutlineChevronDown aria-hidden="true" className="size-4.5" />
+                        <HiOutlineChevronDown aria-hidden="true" className="size-4.5 xl:size-5" />
                       </button>
                     </li>
                   ))}
                   {NAV_LINKS.map((link) => (
                     <li key={link.href} className="flex">
-                      <Link to={link.href} onMouseEnter={actions.closeMega} className={cn('flex h-10 cursor-pointer items-center gap-1 rounded-xl px-2 text-base font-medium whitespace-nowrap outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand', mega && 'text-secondary')}>
+                      <Link to={link.href} onMouseEnter={actions.closeMega} className={cn('flex h-9 cursor-pointer items-center gap-1 rounded-3xl px-2 text-sm font-medium whitespace-nowrap xl:text-base outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand', mega && 'text-secondary')}>
                         {link.title}
                       </Link>
                     </li>
@@ -66,8 +66,8 @@ export const Header = () => {
               </nav>
 
               <div className="flex shrink-0 items-center gap-2 justify-self-end max-lg:hidden" onMouseEnter={actions.closeMega}>
-                <LinkButton href="/iniciar-sesion" size="md">Iniciar sesión</LinkButton>
-                <LinkButton href={TRIAL_HREF} variant="dark" size="md" className="lg:max-xl:hidden">{TRIAL_CTA}</LinkButton>
+                <LinkButton href="/iniciar-sesion" size="md" className="lg:h-8 lg:text-xs xl:h-9 xl:text-sm">Iniciar sesión</LinkButton>
+                <LinkButton href={TRIAL_HREF} variant="dark" size="md" className="lg:h-8 lg:text-xs xl:h-9 xl:text-sm">{TRIAL_CTA}</LinkButton>
               </div>
             </div>
 
@@ -79,7 +79,7 @@ export const Header = () => {
                   role="region"
                   aria-label="Menú"
                   {...MEGA_PANEL}
-                  className="absolute top-0 -inset-x-6 overflow-hidden rounded-xl bg-card pt-22 pb-2"
+                  className="absolute top-0 -inset-x-6 overflow-hidden rounded-3xl bg-card pt-22 pb-2"
                 >
                   <motion.div key={mega} {...MEGA_CONTENT} data-mega-content={mega} className="px-6 pt-8 pb-6">
                     <MegaContent id={mega} onNavigate={actions.closeMega} />
@@ -91,7 +91,10 @@ export const Header = () => {
           </div>
 
           <div className="flex items-center gap-4 lg:hidden">
-            <LinkButton href="/iniciar-sesion" size="md">Iniciar sesión</LinkButton>
+            <div className="flex items-center gap-2">
+              <LinkButton href="/iniciar-sesion" size="md">Iniciar sesión</LinkButton>
+              <LinkButton href={TRIAL_HREF} variant="dark" size="md" className="max-sm:hidden">{TRIAL_CTA}</LinkButton>
+            </div>
             <HamburgerButton open={menuVisible} toggleMenu={actions.toggleMenu} />
           </div>
         </div>

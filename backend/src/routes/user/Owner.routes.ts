@@ -1,8 +1,8 @@
 import { Router } from "express"
 import { authOwner } from "../../middleware/auth"
 import { ownerLegalAccepted } from "../../middleware/legal"
-import { companyApproved } from "../../middleware/company/company"
-import { planActive } from "../../middleware/company/servicePeriod"
+import { companyAccess } from "../../middleware/company/company"
+import { serviceActive } from "../../middleware/company/servicePeriod"
 import { handleInputErrors, validateImagesFormat } from "../../middleware/reqValidation"
 import { validateUpdateOwnerProfileInput } from "../../middleware/user/owner"
 import { validateChangePasswordInput, validateRequestEmailChangeInput } from "../../middleware/user/user"
@@ -21,16 +21,16 @@ router.get('/',
 )
 
 router.patch('/',
-    companyApproved,
-    planActive,
+    companyAccess,
+    serviceActive,
     validateUpdateOwnerProfileInput,
     handleInputErrors,
     OwnerController.updateOwnerProfile
 )
 
 router.patch('/avatar',
-    companyApproved,
-    planActive,
+    companyAccess,
+    serviceActive,
     ownerAvatarUploads.fields([{ name: "ownerAvatar", maxCount: 1 }]),
     validateImagesFormat,
     converToWebP,
@@ -38,22 +38,22 @@ router.patch('/avatar',
 )
 
 router.delete('/avatar',
-    companyApproved,
-    planActive,
+    companyAccess,
+    serviceActive,
     OwnerController.deleteOwnerAvatar
 )
 
 router.patch('/password',
-    companyApproved,
-    planActive,
+    companyAccess,
+    serviceActive,
     validateChangePasswordInput,
     handleInputErrors,
     OwnerController.changeOwnerPassword
 )
 
 router.patch('/email',
-    companyApproved,
-    planActive,
+    companyAccess,
+    serviceActive,
     validateRequestEmailChangeInput,
     handleInputErrors,
     OwnerController.requestOwnerEmailChange

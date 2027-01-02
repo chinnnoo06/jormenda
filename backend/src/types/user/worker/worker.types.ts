@@ -40,8 +40,8 @@ export type TWorkerProfileQuery = {
     restDay: WeekDay
     hireDate: string
     company: {
-        legalName: string
-        tradeName: string | null
+        legalName: string | null
+        tradeName: string
         logo: string | null
     }
 }
@@ -75,12 +75,13 @@ export type TWorkerMeQuery = {
     avatar: string | null
     company: {
         id: number
-        legalName: string
-        tradeName: string | null
+        legalName: string | null
+        tradeName: string
         logo: string | null
         validationStatus: ValidationStatus
         isSuspended: boolean
         timeZone: string
+        trialEndsAt: string | null
     }
 }
 

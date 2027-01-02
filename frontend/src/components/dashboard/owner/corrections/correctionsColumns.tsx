@@ -1,9 +1,9 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { TCorrection } from '@/schemas/workday/correction/correction.schemas';
 import { CORRECTION_KIND, CORRECTION_SOURCE, CORRECTION_STATUS } from '@/utils/data/dashboard/correctionLabels';
-import { correctionTarget } from '@/utils/correction';
+import { correctionTarget } from '@/utils/dashboard/correction';
 import { formatDateTime } from '@/utils/formatDate';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { Badge } from '@/components/dashboard/ui/data-display/Badge';
 import { DataTableColumnHeader } from '@/components/dashboard/ui/table/DataTableColumnHeader';
 import { WorkerIdentity } from '@/components/dashboard/owner/workers/WorkerIdentity';

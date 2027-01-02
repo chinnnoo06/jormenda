@@ -4,7 +4,7 @@ import { RecordsRangeFormSchema } from '@/schemas/workday/time-record/time-recor
 import type { TTimeRecord } from '@/schemas/workday/time-record/time-record.schemas';
 import { cn } from '@/utils/cn';
 import { todayIn } from '@/utils/formatDate';
-import { addDays } from '@/utils/weekStart';
+import { addDays } from '@/utils/dashboard/weekStart';
 import { RecordsDayCard } from '@/components/dashboard/punches/RecordsDayCard';
 import { Card } from '@/components/dashboard/ui/data-display/Card';
 import { EmptyState } from '@/components/dashboard/ui/feedback/EmptyState';

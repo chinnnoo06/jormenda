@@ -1,7 +1,7 @@
 import { useMemo, type ReactNode } from 'react';
 import * as Tooltip from '@radix-ui/react-tooltip';
-import { useSearchMenu } from '@/hooks/ui/useSearchMenu';
-import { useSidebar } from '@/hooks/ui/useSidebar';
+import { useSearchMenu } from '@/hooks/dashboard/useSearchMenu';
+import { useSidebar } from '@/hooks/dashboard/useSidebar';
 import type { TBottomNav, TNavGroup, TSessionUser, TSidebarCompany } from '@/types/dashboard/navigation';
 import { DashboardHeader } from './header/DashboardHeader';
 import { BottomNav } from './BottomNav';

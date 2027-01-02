@@ -2,7 +2,7 @@ import { useGetOwnerMe } from '@/hooks/auth/useGetOwnerMe';
 import type { TWorkerForOwner } from '@/schemas/user/worker/worker.schemas';
 import { ageOn } from '@/utils/age';
 import { formatLocalDate, todayIn } from '@/utils/formatDate';
-import { getWeekDayLabel } from '@/utils/weekStart';
+import { getWeekDayLabel } from '@/utils/dashboard/weekStart';
 import { Card } from '@/components/dashboard/ui/data-display/Card';
 import { InfoList } from '@/components/dashboard/ui/data-display/InfoList';
 

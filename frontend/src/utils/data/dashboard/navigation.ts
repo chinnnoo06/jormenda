@@ -1,5 +1,6 @@
-import { HiOutlineArrowDownTray, HiOutlineArrowTrendingUp, HiOutlineBell, HiOutlineBookOpen, HiOutlineBuildingOffice2, HiOutlineCalendarDays, HiOutlineClipboardDocumentCheck, HiOutlineClipboardDocumentList, HiOutlineClock, HiOutlineCog6Tooth, HiOutlineCreditCard, HiOutlineDevicePhoneMobile, HiOutlineDocumentText, HiOutlineKey, HiOutlineLink, HiOutlineQueueList, HiOutlineScale, HiOutlineSquares2X2, HiOutlineSwatch, HiOutlineUserCircle, HiOutlineUsers, HiOutlineWallet } from 'react-icons/hi2';
+import { HiOutlineArrowDownTray, HiOutlineArrowTrendingUp, HiOutlineBell, HiOutlineBookOpen, HiOutlineBuildingOffice2, HiOutlineCalendarDays, HiOutlineClipboardDocumentCheck, HiOutlineClipboardDocumentList, HiOutlineClock, HiOutlineCog6Tooth, HiOutlineCreditCard, HiOutlineDevicePhoneMobile, HiOutlineDocumentText, HiOutlineKey, HiOutlinePlayCircle, HiOutlineQueueList, HiOutlineScale, HiOutlineSquares2X2, HiOutlineSwatch, HiOutlineUserCircle, HiOutlineUsers, HiOutlineWallet } from 'react-icons/hi2';
 import { FaWhatsapp } from 'react-icons/fa6';
+import { CONTACT_WHATSAPP } from '@/utils/data/contact';
 import type { TBottomNav, TMenuLink, TNavGroup, TSettingsNavItem, TUserMenu } from '@/types/dashboard/navigation';
 
 // Menús de ajustes (SettingsLayout): pestañas, título y descripción de la sección. Mismo orden en los tres paneles:
@@ -76,7 +77,7 @@ export const ADMIN_NAV: TNavGroup[] = [
     title: 'Administración',
     items: [
       { title: 'Empresas', url: '/admin/empresas', icon: HiOutlineBuildingOffice2 },
-      { title: 'Invitaciones', url: '/admin/invitaciones', icon: HiOutlineLink },
+      { title: 'Demos', url: '/admin/demos', icon: HiOutlinePlayCircle },
     ],
   },
   {
@@ -169,7 +170,7 @@ export const OWNER_USER_MENU: TUserMenu = {
   links: [
     { title: 'Perfil', url: '/empresa/ajustes/perfil', icon: HiOutlineUserCircle },
     { title: 'Contraseña', url: '/empresa/ajustes/contrasena', icon: HiOutlineKey },
-    { title: 'Ayuda por WhatsApp', url: 'https://wa.me/', icon: FaWhatsapp },
+    { title: 'Ayuda por WhatsApp', url: CONTACT_WHATSAPP.url, icon: FaWhatsapp },
   ],
   logoutUrl: '/iniciar-sesion?rol=dueno',
 };

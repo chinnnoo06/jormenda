@@ -1,6 +1,6 @@
 import type { TCorrection, TCorrectionResponse } from '@/schemas/workday/correction/correction.schemas';
 import { CORRECTION_KIND } from '@/utils/data/dashboard/correctionLabels';
-import { correctionTarget } from '@/utils/correction';
+import { correctionTarget } from '@/utils/dashboard/correction';
 import { formatRecordTime } from '@/utils/formatDate';
 import { useGetWorkerMe } from '@/hooks/auth/useGetWorkerMe';
 import { Modal } from '@/components/dashboard/ui/modal/Modal';

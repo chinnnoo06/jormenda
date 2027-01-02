@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { useModal } from '@/hooks/ui/useModal';
-import { useOnline } from '@/hooks/ui/useOnline';
+import { useModal } from '@/hooks/dashboard/useModal';
+import { useOnline } from '@/hooks/dashboard/useOnline';
 import { useTimeRecord } from '@/hooks/workday/time-record/useTimeRecord';
 import type { TTimeRecordType } from '@/schemas/workday/time-record/time-record.schemas';
 import type { TTodayResponse } from '@/schemas/workday/time-record/time-record.response.schemas';
@@ -97,7 +97,7 @@ export const TodayClockCard = ({ today, companyTimeZone, readOnly }: TTodayClock
 
         {readOnly ? (
           <Notice className="w-full text-left" title="No puedes marcar por ahora">
-            {online ? 'El servicio de tu empresa está vencido. Habla con tu patrón.' : 'Para marcar necesitas internet. Cuando vuelva la señal, marca normalmente.'}
+            {online ? 'Por ahora tu empresa no tiene el servicio activo. Habla con tu patrón.' : 'Para marcar necesitas internet. Cuando vuelva la señal, marca normalmente.'}
           </Notice>
         ) : (
           <div className="flex w-full flex-col gap-2">

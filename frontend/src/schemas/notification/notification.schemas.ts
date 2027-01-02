@@ -15,6 +15,8 @@ export const OWNER_NOTIFICATION_TYPES = [
   'service_expiring_soon',
   'service_grace',
   'service_expired',
+  'trial_ended',
+  'trial_locked',
   'legal_version_published',
   'correction_requested',
   'correction_disputed',

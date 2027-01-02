@@ -10,7 +10,7 @@ import { SpanError } from '../../../../ui/form/SpanError';
 import { Textarea } from '../../../../ui/form/Textarea';
 import { useCompany } from '@/hooks/company/useCompany';
 import { SuspendCompanyFormSchema, type TSuspendCompanyForm } from '@/schemas/company/company.form.schemas';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 
 type TSuspendCompanyFormProps = {
   companyId: number;

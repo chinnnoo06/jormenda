@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { HiOutlineArrowLeft, HiOutlineBuildingOffice2, HiOutlineWrenchScrewdriver } from 'react-icons/hi2';
 import { AuthHeading } from '@/components/dashboard/auth/AuthHeading';
 import { AuthResult } from '@/components/dashboard/auth/AuthResult';
@@ -84,7 +84,15 @@ export const LoginPage = () => {
       <AuthHeading title="Inicia sesión" description="Entra a tu panel para ver la jornada de tu gente, o a tu app para marcar la tuya." />
       <SegmentedControl label="Tipo de cuenta" value={role} options={ROLES} onChange={changeRole} fullWidth />
       {role === 'owner' ? (
-        <OwnerLoginForm onSuccess={() => navigate('/empresa', { replace: true })} onUnverified={setUnverifiedEmail} />
+        <>
+          <OwnerLoginForm onSuccess={() => navigate('/empresa', { replace: true })} onUnverified={setUnverifiedEmail} />
+          <div className="flex flex-col gap-2 rounded-xl border border-line bg-surface p-4 text-xs leading-relaxed lg:text-sm">
+            <p className="font-medium text-main">¿Todavía no tienes cuenta?</p>
+            <p className="text-secondary">
+              <Link to="/registro" className="font-medium text-main underline underline-offset-2 outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand">Registra tu empresa</Link> y pruébala gratis, sin tarjeta.
+            </p>
+          </div>
+        </>
       ) : (
         <>
           <WorkerLoginForm onSuccess={() => navigate('/trabajador', { replace: true })} />

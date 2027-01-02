@@ -16,8 +16,8 @@ type TSectionTitleProps = {
 type THeading = 'h1' | 'h2' | 'h3';
 
 const SIZE = {
-  hero: 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl',
-  section: 'text-3xl md:text-4xl lg:text-5xl',
+  hero: 'text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-[5.25rem]',
+  section: 'text-3xl md:text-4xl lg:text-5xl xl:text-6xl',
   feature: 'text-2xl lg:text-4xl',
   card: 'text-xl lg:text-2xl',
 } as const;

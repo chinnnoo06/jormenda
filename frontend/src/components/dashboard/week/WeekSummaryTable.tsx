@@ -1,4 +1,4 @@
-import { useCardLayout } from '@/hooks/ui/useCardLayout';
+import { useCardLayout } from '@/hooks/dashboard/useCardLayout';
 import type { TSummaryDay } from '@/schemas/workday/daily-summary/daily-summary.schemas';
 import type { TWeekSummaryForWorkerResponse } from '@/schemas/workday/daily-summary/daily-summary.response.schemas';
 import { cn } from '@/utils/cn';

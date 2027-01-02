@@ -34,7 +34,7 @@ export const VerifyEmailPage = () => {
 
   return (
     <AuthResult tone="success" title={verifyEmail.success} actions={<LinkButton href="/iniciar-sesion" width="full">Iniciar sesión<HiOutlineArrowRight aria-hidden /></LinkButton>}>
-      <p>Ya puedes entrar con tu correo y tu contraseña. Revisamos los datos de tu empresa y te avisamos por correo cuando quede lista para operar.</p>
+      <p>Ya puedes entrar con tu correo y tu contraseña. Tu prueba gratis ya empezó: entra a tu panel y da de alta a tu gente.</p>
     </AuthResult>
   );
 };

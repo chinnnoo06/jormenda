@@ -23,6 +23,7 @@ import legalRouter from './routes/Legal.routes'
 import catalogRouter from './routes/Catalog.routes'
 import myWorkdayRouter from './routes/workday/MyWorkday.routes'
 import correctionsRouter from './routes/workday/Corrections.routes'
+import demoRequestRouter from './routes/DemoRequest.routes'
 
 import { scheduleAutoCloseWorkdays } from './jobs/autoCloseWorkdays.job'
 import { scheduleCleanupTokens } from './jobs/cleanupTokens.job'
@@ -91,6 +92,7 @@ server.use('/api/legal', legalRouter)
 server.use('/api/catalog', catalogRouter)
 server.use('/api/my-workday', myWorkdayRouter)
 server.use('/api/corrections', correctionsRouter)
+server.use('/api/demo-requests', demoRequestRouter)
 
 server.use(errorHandler);
 

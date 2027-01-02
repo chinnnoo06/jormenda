@@ -3,8 +3,9 @@ import CorrectionReason from "../models/catalog/CorrectionReason"
 import IncidentType from "../models/catalog/IncidentType"
 import State from "../models/catalog/State"
 import WorkdayType from "../models/catalog/WorkdayType"
-import Plan from "../models/company/Plan"
-import { TCorrectionReasonQuery, TIncidentTypeQuery, TIndustryQuery, TPlanQuery, TStateQuery } from "../types/catalog.types"
+import PricingTier from "../models/company/PricingTier"
+import { TPricingTier } from "../types/company/pricing/pricing.types"
+import { TCorrectionReasonQuery, TIncidentTypeQuery, TIndustryQuery, TStateQuery } from "../types/catalog.types"
 
 export const catalogRepository = {
     async getStatesQuery(): Promise<TStateQuery[]> {
@@ -46,13 +47,12 @@ export const catalogRepository = {
         return types.map(type => type.get({ plain: true })) as unknown as TIncidentTypeQuery[]
     },
 
-    async getActivePlansQuery(): Promise<TPlanQuery[]> {
-        const plans = await Plan.findAll({
-            where: { isActive: true },
-            attributes: ['id', 'name', 'workerLimit', 'monthlyPriceCents'],
-            order: [['monthlyPriceCents', 'ASC']]
+    async getPricingTiersQuery(): Promise<TPricingTier[]> {
+        const tiers = await PricingTier.findAll({
+            attributes: ['minWorkers', 'maxWorkers', 'baseCents', 'perWorkerCents'],
+            order: [['minWorkers', 'ASC']]
         })
-        return plans.map(plan => plan.get({ plain: true })) as unknown as TPlanQuery[]
+        return tiers.map(tier => tier.get({ plain: true })) as TPricingTier[]
     },
 
     async findIncidentTypeById(id: IncidentType['id']) {

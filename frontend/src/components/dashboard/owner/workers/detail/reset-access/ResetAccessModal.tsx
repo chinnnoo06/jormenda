@@ -4,7 +4,7 @@ import { HiOutlineArrowPath, HiOutlineCheck, HiOutlineXMark } from 'react-icons/
 import { toast } from 'sonner';
 import { useWorker } from '@/hooks/user/worker/useWorker';
 import type { TWorkerForOwner } from '@/schemas/user/worker/worker.schemas';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
 import { CopyField } from '@/components/dashboard/ui/data-display/CopyField';

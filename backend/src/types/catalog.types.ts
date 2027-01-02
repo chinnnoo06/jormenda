@@ -16,13 +16,6 @@ export type TIncidentTypeQuery = {
     name: string
 }
 
-export type TPlanQuery = {
-    id: number
-    name: string
-    workerLimit: number
-    monthlyPriceCents: number
-}
-
 export type TIndustryQuery = {
     id: number
     name: string

@@ -12,7 +12,7 @@ type TMegaMasterDetailProps = {
   closing: [string, string];
 };
 
-// Pestañas verticales: cada familia cambia los enlaces y la tarjeta destacada al pasar el cursor o con el foco.
+// Pestañas verticales: cada familia cambia los enlaces, la tarjeta destacada y el enlace de abajo al pasar el cursor o con el foco.
 export const MegaMasterDetail = ({ id, families, closing }: TMegaMasterDetailProps) => {
   const [active, setActive] = useState(0);
   const family = families[active];
@@ -33,7 +33,7 @@ export const MegaMasterDetail = ({ id, families, closing }: TMegaMasterDetailPro
               onFocus={() => setActive(i)}
               onClick={() => setActive(i)}
               className={cn(
-                'flex cursor-pointer items-center gap-4 rounded-xl px-4 py-2 text-left text-base font-medium outline-none transition-colors duration-300',
+                'flex cursor-pointer items-center gap-4 rounded-3xl px-4 py-2 text-left text-base font-medium outline-none transition-colors duration-300',
                 i === active ? 'bg-brand/10 text-brand' : 'text-main',
               )}
             >
@@ -46,13 +46,13 @@ export const MegaMasterDetail = ({ id, families, closing }: TMegaMasterDetailPro
           role="tabpanel"
           id={`md-${id}`}
           aria-labelledby={`md-tab-${id}-${active}`}
-          className="grid min-h-64 grid-cols-[repeat(2,minmax(0,420px))] content-start gap-2"
+          className="grid min-h-64 grid-cols-1 content-start gap-2 xl:grid-cols-[repeat(2,minmax(0,420px))]"
         >
           {family.items.map((item) => <MegaItem key={item.title} item={item} />)}
         </div>
         <MegaFeatured entry={family.featured} />
       </div>
-      <MegaClosing to={closing} />
+      <MegaClosing to={family.closing ?? closing} />
     </div>
   );
 };

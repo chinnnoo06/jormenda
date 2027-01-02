@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { useWorkerCondition } from '@/hooks/user/worker/condition/useWorkerCondition';
 import { WorkerConditionFormSchema, type TWorkerConditionForm } from '@/schemas/user/worker/condition/condition.form.schemas';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { WorkerConditionForm } from '../WorkerConditionForm';
 
 type TCreateConditionFormProps = {

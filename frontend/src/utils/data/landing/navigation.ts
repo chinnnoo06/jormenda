@@ -1,4 +1,4 @@
-import type { TMegaKey, TMegaPanel } from '@/types/landing/navigation';
+import type { TFooterColumn, TFooterLink, TMegaKey, TMegaPanel } from '@/types/landing/navigation';
 import { TRIAL_HREF } from '@/utils/data/landing/pricing';
 
 export const NAV_ITEMS: { key: TMegaKey; label: string }[] = [
@@ -20,39 +20,46 @@ export const MEGA: Record<TMegaKey, TMegaPanel> = {
       {
         label: 'Conoce Jormenda',
         items: [
-          { title: 'Cómo funciona', desc: 'De dar de alta a tu equipo a tener el registro listo, paso a paso.', href: '/como-funciona', icon: 'route' },
-          { title: 'Sirve como prueba', desc: 'Por qué importa que lo acuerden los dos y cómo queda guardado.', href: '/sirve-como-prueba', icon: 'badge' },
+          { title: 'Cómo funciona', desc: 'De dar de alta a tu equipo a tener las horas de la semana, paso a paso.', href: '/como-funciona', icon: 'route' },
+          { title: 'Sirve como prueba', desc: 'Por qué el registro se puede demostrar y cómo queda guardado.', href: '/sirve-como-prueba', icon: 'badge' },
+          { title: 'Para trabajadores', desc: 'Lo que ve y lo que puede hacer cada persona desde su celular.', href: '/trabajadores', icon: 'users' },
+          { title: 'Horas extra', desc: 'Dobles, triples y cómo baja el tope de la semana cada año.', href: '/horas-extra', icon: 'clock' },
           { title: 'Demo en video', desc: 'Mira cómo se registra, se corrige y se entrega una jornada.', href: '/demo', icon: 'phone' },
           { title: 'Nosotros', desc: 'Quiénes somos y por qué hicimos Jormenda.', href: '/nosotros', icon: 'building' },
         ],
-        featured: { title: 'Lo acuerdan los dos', desc: 'Cada cambio queda escrito y el trabajador lo acepta o lo impugna.', href: '/sirve-como-prueba', icon: 'badge', art: 'correction' },
+        featured: { title: 'Un botón y la hora actual', desc: 'Sin correo, sin aparatos y sin capacitación larga.', href: '/como-funciona#registro', icon: 'phone', art: 'clock' },
+        closing: ['Ver la demo', '/demo'],
+      },
+      {
+        label: 'Cómo funciona',
+        items: [
+          { title: 'Tu equipo', desc: 'Das de alta a cada persona con su nombre y su usuario.', href: '/como-funciona#equipo', icon: 'users' },
+          { title: 'Registro desde el celular', desc: 'Entrada, descansos y salida con un botón y la hora actual.', href: '/como-funciona#registro', icon: 'phone' },
+          { title: 'Las horas de la semana', desc: 'Ordinarias y extra de cada quien, frente al tope del año.', href: '/como-funciona#jornadas', icon: 'clock' },
+        ],
+        featured: { title: 'La semana de un vistazo', desc: 'Quién trabajó, cuánto y cuántas horas fueron extra.', href: '/como-funciona#jornadas', icon: 'clock', art: 'week' },
+        closing: ['Ver cómo funciona', '/como-funciona'],
       },
       {
         label: 'Para el trabajador',
         items: [
-          { title: 'Registro desde el celular', desc: 'Entrada, pausas y salida con un botón y la hora actual.', href: '/como-funciona#registro', icon: 'phone' },
-          { title: 'Acuerdo del trabajador', desc: 'Lee y acepta cómo se registra su jornada al activar su cuenta.', href: '/sirve-como-prueba#acuerdo', icon: 'handshake' },
-          { title: 'Respuesta a correcciones', desc: 'Acepta o impugna cada cambio que se haga a sus horas.', href: '/sirve-como-prueba#correcciones', icon: 'badge' },
-          { title: 'Lo que ve el trabajador', desc: 'Sus horas, sus descansos y lo que le toca responder.', href: '/trabajadores', icon: 'users' },
+          { title: 'Tu día, en tres toques', desc: 'Llegas, descansas y terminas, cada vez con un botón.', href: '/trabajadores#dia', icon: 'phone' },
+          { title: 'Si cambian una hora', desc: 'Acepta o impugna cada cambio que se haga a sus horas.', href: '/trabajadores#cambios', icon: 'pencil' },
+          { title: 'Ve lo mismo que su patrón', desc: 'Sus horas de hoy, su semana y su historial, sin montos.', href: '/trabajadores#tus-horas', icon: 'users' },
         ],
-        featured: { title: 'Un botón y la hora actual', desc: 'Sin correo, sin aparatos y sin capacitación larga.', href: '/como-funciona', icon: 'phone', art: 'clock' },
+        featured: { title: 'Sus horas también son suyas', desc: 'Pide una corrección desde su historial dentro de los 15 días.', href: '/trabajadores#tus-horas', icon: 'users', art: 'phone' },
+        closing: ['Ver lo que ve el trabajador', '/trabajadores'],
       },
       {
-        label: 'Para el patrón',
+        label: 'Sirve como prueba',
         items: [
-          { title: 'Tu equipo', desc: 'Das de alta a cada persona con su nombre y su usuario.', href: '/como-funciona#equipo', icon: 'users' },
-          { title: 'Horas extra', desc: 'Las horas de cada quien frente al límite de la semana.', href: '/horas-extra', icon: 'clock' },
-          { title: 'Correcciones', desc: 'Ajustas una hora con su motivo; la original no se borra.', href: '/sirve-como-prueba#correcciones', icon: 'pencil' },
-        ],
-        featured: { title: 'La semana de un vistazo', desc: 'Quién trabajó, cuánto y qué falta por aceptar.', href: '/como-funciona#jornadas', icon: 'clock', art: 'week' },
-      },
-      {
-        label: 'Para demostrarlo',
-        items: [
+          { title: 'El acuerdo por escrito', desc: 'Se firma con cada persona, en su contrato o con nuestro modelo.', href: '/sirve-como-prueba#acuerdo', icon: 'handshake' },
+          { title: 'Correcciones', desc: 'Cada cambio lleva motivo y la hora original no se borra.', href: '/sirve-como-prueba#correcciones', icon: 'pencil' },
           { title: 'Bitácora', desc: 'Quién cambió qué y cuándo. Nada se sobrescribe.', href: '/sirve-como-prueba#bitacora', icon: 'list' },
-          { title: 'Reporte de jornada', desc: 'Ordenado, con el patrón identificado y los cambios visibles.', href: '/sirve-como-prueba#reporte', icon: 'file' },
+          { title: 'Reporte de jornada', desc: 'En PDF, Excel o CSV, con el patrón identificado y los cambios visibles.', href: '/sirve-como-prueba#reporte', icon: 'file' },
         ],
-        featured: { title: 'Listo para entregar', desc: 'Si la autoridad pide el registro, ya está hecho.', href: '/sirve-como-prueba#reporte', icon: 'file', art: 'report' },
+        featured: { title: 'Nada cambia en silencio', desc: 'Cada cambio queda escrito y el trabajador lo acepta o lo impugna.', href: '/sirve-como-prueba#correcciones', icon: 'badge', art: 'correction' },
+        closing: ['Ver por qué sirve como prueba', '/sirve-como-prueba'],
       },
     ],
     closing: ['Ver cómo funciona', '/como-funciona'],
@@ -68,9 +75,10 @@ export const MEGA: Record<TMegaKey, TMegaPanel> = {
           { title: 'Comercio', desc: 'Una tienda o varias, en el mismo panel.', href: '/giros/comercio', icon: 'receipt' },
           { title: 'Construcción', desc: 'El registro va con la cuadrilla, de obra en obra.', href: '/giros/construccion', icon: 'tools' },
           { title: 'Oficinas y talleres', desc: 'El horario de siempre, por escrito.', href: '/giros/oficinas', icon: 'building' },
-          { title: 'Trabajo del hogar', desc: 'Las dos partes ven las mismas horas.', href: '/giros#hogar', icon: 'home' },
+          { title: 'Trabajo del hogar', desc: 'Las dos partes ven las mismas horas.', href: '/giros/hogar', icon: 'home' },
         ],
-        featured: { title: 'Todos los giros', desc: 'Cambia el lugar y cambia la hora. La pregunta es la misma.', href: '/giros', icon: 'building', photo: 'cocinero' },
+        featured: { title: '¿No ves el tuyo?', desc: 'Si tu gente entra, descansa y sale, también funciona para ti.', href: '/giros#otros-giros', icon: 'building', photo: 'cocinero' },
+        closing: ['Ver todos los giros', '/giros'],
       },
       {
         label: 'Por tamaño',
@@ -81,6 +89,7 @@ export const MEGA: Record<TMegaKey, TMegaPanel> = {
           { title: 'Más de 250', desc: 'Obligatorio desde mayo de 2027.', href: '/empresas/mas-de-250', icon: 'users' },
         ],
         featured: { title: '¿Desde cuándo me toca?', desc: 'La fecha depende de cuántas personas trabajan contigo.', href: '/ley#cuando', icon: 'calendar', photo: 'oficina-dos' },
+        closing: ['Ver todos los tamaños', '/empresas'],
       },
     ],
     closing: ['Ver todos los giros', '/giros'],
@@ -113,10 +122,77 @@ export const MEGA: Record<TMegaKey, TMegaPanel> = {
   },
 };
 
-export const FOOTER_COLUMNS: { title: string; links: [string, string][] }[] = [
-  { title: 'Producto', links: [['Cómo funciona', '/como-funciona'], ['Sirve como prueba', '/sirve-como-prueba'], ['Horas extra', '/horas-extra'], ['Para trabajadores', '/trabajadores'], ['Precios', '/precios'], ['Demo', '/demo'], ['Prueba gratis', TRIAL_HREF]] },
-  { title: 'Soluciones', links: [['Transporte', '/giros/transporte'], ['Restaurantes', '/giros/restaurantes'], ['Comercio', '/giros/comercio'], ['Construcción', '/giros/construccion'], ['Oficinas y talleres', '/giros/oficinas'], ['Hasta 10 personas', '/empresas/hasta-10'], ['De 11 a 50', '/empresas/11-a-50'], ['De 51 a 250', '/empresas/51-a-250'], ['Más de 250', '/empresas/mas-de-250']] },
-  { title: 'La ley', links: [['¿Desde cuándo me toca?', '/ley#cuando'], ['Jornada de 40 horas', '/ley#jornada'], ['Prueba plena', '/ley#prueba'], ['La multa', '/ley#multa'], ['Las reglas de la STPS', '/recursos/guia-stps']] },
-  { title: 'Recursos', links: [['Calendario 2027', '/recursos/calendario-laboral-2027'], ['Calculadora de horas extra', '/recursos/calculadora-horas-extra'], ['Acuerdo de registro', '/recursos/acuerdo-de-registro'], ['Formato en Excel', '/recursos/formato-de-registro'], ['Lista de preparación', '/recursos/lista-de-preparacion']] },
-  { title: 'Jormenda', links: [['Nosotros', '/nosotros'], ['Preguntas frecuentes', '/preguntas'], ['Contacto', '/contacto'], ['Términos', '/terminos'], ['Aviso de privacidad', '/aviso-de-privacidad']] },
+export const FOOTER_COLUMNS: TFooterColumn[] = [
+  {
+    title: 'Producto',
+    links: [
+      { label: 'Cómo funciona', href: '/como-funciona' },
+      { label: 'Sirve como prueba', href: '/sirve-como-prueba' },
+      { label: 'Horas extra', href: '/horas-extra' },
+      { label: 'Para trabajadores', href: '/trabajadores' },
+      { label: 'Precios', href: '/precios' },
+      { label: 'Demo', href: '/demo' },
+      { label: 'Prueba gratis', href: TRIAL_HREF },
+    ],
+  },
+  {
+    title: 'Soluciones',
+    links: [
+      { label: 'Todos los giros', href: '/giros' },
+      { label: 'Transporte', href: '/giros/transporte' },
+      { label: 'Restaurantes', href: '/giros/restaurantes' },
+      { label: 'Comercio', href: '/giros/comercio' },
+      { label: 'Construcción', href: '/giros/construccion' },
+      { label: 'Oficinas y talleres', href: '/giros/oficinas' },
+      { label: 'Trabajo del hogar', href: '/giros/hogar' },
+    ],
+  },
+  {
+    title: 'Por tamaño',
+    links: [
+      { label: 'Todos los tamaños', href: '/empresas' },
+      { label: 'Hasta 10 personas', href: '/empresas/hasta-10' },
+      { label: 'De 11 a 50', href: '/empresas/11-a-50' },
+      { label: 'De 51 a 250', href: '/empresas/51-a-250' },
+      { label: 'Más de 250', href: '/empresas/mas-de-250' },
+    ],
+  },
+  {
+    title: 'La ley',
+    links: [
+      { label: 'La reforma laboral', href: '/ley' },
+      { label: '¿Desde cuándo me toca?', href: '/ley#cuando' },
+      { label: 'Jornada de 40 horas', href: '/ley#jornada' },
+      { label: 'Prueba plena', href: '/ley#prueba' },
+      { label: 'La multa', href: '/ley#multa' },
+    ],
+  },
+  {
+    title: 'Recursos',
+    links: [
+      { label: 'Todos los recursos', href: '/recursos' },
+      { label: 'Las reglas de la STPS', href: '/recursos/guia-stps' },
+      { label: 'Calendario 2027', href: '/recursos/calendario-laboral-2027' },
+      { label: 'Calculadora de horas extra', href: '/recursos/calculadora-horas-extra' },
+      { label: 'Acuerdo de registro', href: '/recursos/acuerdo-de-registro' },
+      { label: 'Formato en Excel', href: '/recursos/formato-de-registro' },
+      { label: 'Lista de preparación', href: '/recursos/lista-de-preparacion' },
+    ],
+  },
+  {
+    title: 'Jormenda',
+    links: [
+      { label: 'Nosotros', href: '/nosotros' },
+      { label: 'Preguntas frecuentes', href: '/preguntas' },
+      { label: 'Contacto', href: '/contacto' },
+      { label: 'Iniciar sesión', href: '/iniciar-sesion' },
+    ],
+  },
+];
+
+// Van en el pie del footer, junto al ©.
+export const LEGAL_LINKS: TFooterLink[] = [
+  { label: 'Aviso de privacidad', href: '/aviso-de-privacidad' },
+  { label: 'Términos', href: '/terminos' },
+  { label: 'Licencia y créditos', href: '/creditos' },
 ];

@@ -4,7 +4,7 @@ import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 import { ModalTrigger } from '@/components/dashboard/ui/modal/ModalTrigger';
 import { DeactivateWorkerModal } from './DeactivateWorkerModal';
 
-// Sin readOnly: con el servicio vencido se puede dar de baja para ajustarse a un plan menor.
+// Sin readOnly: con el servicio vencido se puede dar de baja para renovar con menos lugares.
 export const DeactivateWorkerButton = ({ worker }: { worker: TWorkerForOwner }) => (
   <ModalTrigger
     renderTrigger={(openModal) => (

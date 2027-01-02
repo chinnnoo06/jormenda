@@ -7,7 +7,7 @@ export const MobileCardLinks = ({ items }: { items: TNavEntry[] }) => {
     <Link
       key={item.title}
       to={item.href}
-      className="group flex items-start gap-2 rounded-xl border-b border-line py-4 outline-none last:border-b-0"
+      className="group flex items-start gap-2 rounded-3xl border-b border-line py-4 outline-none last:border-b-0"
     >
       <MobileIcon name={item.icon} />
       <span className="flex min-w-0 flex-col gap-1">

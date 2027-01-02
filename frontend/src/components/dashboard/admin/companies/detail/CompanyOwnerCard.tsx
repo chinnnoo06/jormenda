@@ -4,7 +4,7 @@ import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
 import { Avatar } from '@/components/dashboard/ui/data-display/Avatar';
 import { Card } from '@/components/dashboard/ui/data-display/Card';
 import type { TCompanyForAdmin } from '@/schemas/company/company.schemas';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 
 export const CompanyOwnerCard = ({ company }: { company: TCompanyForAdmin }) => {
   const { owner } = company;

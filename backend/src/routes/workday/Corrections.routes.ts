@@ -1,15 +1,15 @@
 import { Router } from "express"
 import { authOwner } from "../../middleware/auth"
 import { ownerLegalAccepted } from "../../middleware/legal"
-import { companyApproved } from "../../middleware/company/company"
-import { planActive } from "../../middleware/company/servicePeriod"
+import { companyAccess } from "../../middleware/company/company"
+import { serviceActive } from "../../middleware/company/servicePeriod"
 import { handleInputErrors } from "../../middleware/reqValidation"
 import { validateApproveCorrectionInput, validateCorrectionExistsForOwner, validateCorrectionIdParam, validateGetCorrectionsQueryParams, validateRejectCorrectionInput } from "../../middleware/workday/correction"
 import { CorrectionController } from "../../controllers/workday/Correction.controller"
 
 const router: Router = Router()
 
-router.use(authOwner, ownerLegalAccepted, companyApproved)
+router.use(authOwner, ownerLegalAccepted, companyAccess)
 
 router.get('/',
     validateGetCorrectionsQueryParams,
@@ -22,7 +22,7 @@ router.get('/pending-count',
 )
 
 router.patch('/:correctionId/approve',
-    planActive,
+    serviceActive,
     validateCorrectionIdParam,
     validateApproveCorrectionInput,
     handleInputErrors,
@@ -31,7 +31,7 @@ router.patch('/:correctionId/approve',
 )
 
 router.patch('/:correctionId/reject',
-    planActive,
+    serviceActive,
     validateCorrectionIdParam,
     validateRejectCorrectionInput,
     handleInputErrors,

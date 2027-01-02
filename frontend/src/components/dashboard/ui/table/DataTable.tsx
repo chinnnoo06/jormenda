@@ -12,7 +12,7 @@ import {
   useReactTable,
 } from '@tanstack/react-table';
 import { HiOutlineChevronDown } from 'react-icons/hi2';
-import { useCardLayout } from '@/hooks/ui/useCardLayout';
+import { useCardLayout } from '@/hooks/dashboard/useCardLayout';
 import { cn } from '@/utils/cn';
 import { ActionButton } from '../buttons/ActionButton';
 import { DataTableCards } from './DataTableCards';

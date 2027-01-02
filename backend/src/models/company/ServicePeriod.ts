@@ -1,8 +1,8 @@
-import { Table, Column, Model, DataType, AllowNull, ForeignKey, BelongsTo } from 'sequelize-typescript'
+import { Table, Column, Model, DataType, AllowNull, Default, ForeignKey, BelongsTo } from 'sequelize-typescript'
 import type { InferAttributes, InferCreationAttributes, CreationOptional, NonAttribute } from "sequelize"
 import Company from './Company'
-import Plan from './Plan'
 import Admin from '../user/admin/Admin'
+import { BillingCycle, PaymentSource, ServicePeriodType } from '../../types/enums/company/company.enums'
 
 @Table({
     tableName: 'ServicePeriod',
@@ -12,7 +12,7 @@ import Admin from '../user/admin/Admin'
 })
 
 class ServicePeriod extends Model<InferAttributes<ServicePeriod>, InferCreationAttributes<ServicePeriod, {
-    omit: 'company' | 'plan' | 'registeredBy' | 'voidedBy'
+    omit: 'company' | 'registeredBy' | 'voidedBy'
 }>> {
     @Column({
         primaryKey: true,
@@ -35,19 +35,39 @@ class ServicePeriod extends Model<InferAttributes<ServicePeriod>, InferCreationA
     })
     declare company?: NonAttribute<Company>
 
-    @ForeignKey(() => Plan)
+    @AllowNull(false)
+    @Column({
+        type: DataType.ENUM(...Object.values(ServicePeriodType))
+    })
+    declare type: ServicePeriodType
+
+    // Lugares contratados = trabajadores activos permitidos (más el bono de fundadora, que se calcula al momento)
     @AllowNull(false)
     @Column({
         type: DataType.INTEGER
     })
-    declare planId: number
+    declare seats: number
 
-    @BelongsTo(() => Plan, {
-        foreignKey: 'planId',
-        onDelete: 'RESTRICT',
-        onUpdate: 'CASCADE'
+    @AllowNull(false)
+    @Column({
+        type: DataType.ENUM(...Object.values(BillingCycle))
     })
-    declare plan?: NonAttribute<Plan>
+    declare billingCycle: BillingCycle
+
+    // Foto del precio mensual de lista de esos lugares al registrarlo (sin descuento): una ampliación cobra
+    // la diferencia contra este valor
+    @AllowNull(false)
+    @Column({
+        type: DataType.INTEGER
+    })
+    declare monthlyPriceCents: number
+
+    @AllowNull(false)
+    @Default(0)
+    @Column({
+        type: DataType.INTEGER
+    })
+    declare discountPercent: CreationOptional<number>
 
     @AllowNull(false)
     @Column({
@@ -67,7 +87,7 @@ class ServicePeriod extends Model<InferAttributes<ServicePeriod>, InferCreationA
     })
     declare endDate: string
 
-    // Si se cortó antes por un cambio de plan: el periodo nuevo empieza al día siguiente.
+    // Si se cortó antes por una ampliación: el periodo nuevo empieza al día siguiente.
     // No se modifica endDate (queda lo que se pagó); la fecha de fin efectiva es esta.
     @AllowNull(true)
     @Column({
@@ -75,11 +95,56 @@ class ServicePeriod extends Model<InferAttributes<ServicePeriod>, InferCreationA
     })
     declare endedEarlyOn: CreationOptional<string | null>
 
+    // Subtotal sin IVA (con el descuento de fundadora o el factor del anual); 0 en una cortesía
     @AllowNull(false)
     @Column({
         type: DataType.INTEGER
     })
     declare amountCents: number
+
+    // Foto de la tasa de IVA al registrarlo
+    @AllowNull(false)
+    @Default(0)
+    @Column({
+        type: DataType.INTEGER
+    })
+    declare vatPercent: CreationOptional<number>
+
+    @AllowNull(false)
+    @Default(0)
+    @Column({
+        type: DataType.INTEGER
+    })
+    declare vatCents: CreationOptional<number>
+
+    // Lo que se cobra: subtotal + IVA
+    @AllowNull(false)
+    @Default(0)
+    @Column({
+        type: DataType.INTEGER
+    })
+    declare totalCents: CreationOptional<number>
+
+    // Sin costo: lo registra el admin siempre a mano (también cuando haya pagos en línea); no cuenta para fundadoras
+    @AllowNull(false)
+    @Default(false)
+    @Column({
+        type: DataType.BOOLEAN
+    })
+    declare isComplimentary: CreationOptional<boolean>
+
+    @AllowNull(false)
+    @Default(PaymentSource.MANUAL)
+    @Column({
+        type: DataType.ENUM(...Object.values(PaymentSource))
+    })
+    declare source: CreationOptional<PaymentSource>
+
+    @AllowNull(true)
+    @Column({
+        type: DataType.STRING(120)
+    })
+    declare paymentReference: CreationOptional<string | null>
 
     @AllowNull(true)
     @Column({
@@ -87,12 +152,13 @@ class ServicePeriod extends Model<InferAttributes<ServicePeriod>, InferCreationA
     })
     declare note: CreationOptional<string | null>
 
+    // null en los pagos en línea (después del MVP)
     @ForeignKey(() => Admin)
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({
         type: DataType.INTEGER
     })
-    declare registeredById: number
+    declare registeredById: CreationOptional<number | null>
 
     @BelongsTo(() => Admin, {
         foreignKey: 'registeredById',

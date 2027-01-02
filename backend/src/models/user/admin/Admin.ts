@@ -1,14 +1,13 @@
 import { Table, Column, Model, DataType, AllowNull, Default, Unique, HasMany } from 'sequelize-typescript'
 import type { InferAttributes, InferCreationAttributes, CreationOptional, NonAttribute } from "sequelize"
 import Company from '../../company/Company'
-import Invitation from '../../company/Invitation'
 
 @Table({
     tableName: 'Admin'
 })
 
 class Admin extends Model<InferAttributes<Admin>, InferCreationAttributes<Admin, {
-    omit: 'validatedCompanies' | 'invitations'
+    omit: 'validatedCompanies'
 }>> {
     @Column({
         primaryKey: true,
@@ -65,8 +64,6 @@ class Admin extends Model<InferAttributes<Admin>, InferCreationAttributes<Admin,
     @HasMany(() => Company, { foreignKey: 'validatedById' })
     declare validatedCompanies?: NonAttribute<Company[]>
 
-    @HasMany(() => Invitation, { foreignKey: 'createdById' })
-    declare invitations?: NonAttribute<Invitation[]>
 }
 
 export default Admin;

@@ -3,6 +3,7 @@ import { HiOutlineQuestionMarkCircle } from 'react-icons/hi2';
 import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
 import { Logo } from '@/components/ui/Logo';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { CONTACT_WHATSAPP } from '@/utils/data/contact';
 
 export const AuthHeader = () => (
   <header className="flex h-20 shrink-0 items-center justify-between gap-4">
@@ -11,7 +12,7 @@ export const AuthHeader = () => (
     </Link>
     <div className="flex items-center gap-2">
       <ThemeToggle />
-      <LinkButton href="https://wa.me/" variant="outline">
+      <LinkButton href={CONTACT_WHATSAPP.url} variant="outline">
         <HiOutlineQuestionMarkCircle aria-hidden />
         Ayuda
       </LinkButton>

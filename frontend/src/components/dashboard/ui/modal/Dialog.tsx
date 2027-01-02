@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ToastNotification } from '@/components/ui/ToastNotification';
-import { useLockBodyScroll } from '@/hooks/ui/useLockBodyScroll';
+import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 import { cn } from '@/utils/cn';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 
 type TDialogProps = {
   open: boolean;

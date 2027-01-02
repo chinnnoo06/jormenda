@@ -1,5 +1,5 @@
 import { useId, type ChangeEvent } from 'react';
-import { useObjectUrl } from '@/hooks/ui/useObjectUrl';
+import { useObjectUrl } from '@/hooks/dashboard/useObjectUrl';
 import { HiOutlineArrowUpTray, HiOutlineTrash } from 'react-icons/hi2';
 import { Avatar } from '../data-display/Avatar';
 import { ActionButton } from '../buttons/ActionButton';

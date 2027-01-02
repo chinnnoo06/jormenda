@@ -6,7 +6,7 @@ export const MegaCue = ({ glass }: { glass?: boolean }) => {
   return (
     <span
       className={cn(
-        'flex h-8 items-center gap-2 self-start rounded-xl px-4 text-sm font-medium text-on-brand transition-[gap,background-color] duration-300 group-hover:gap-4 group-hover:bg-brand group-focus-visible:gap-4 group-focus-visible:bg-brand',
+        'flex h-8 items-center gap-2 self-start rounded-3xl px-4 text-sm font-medium text-on-brand transition-[gap,background-color] duration-300 group-hover:gap-4 group-hover:bg-brand group-focus-visible:gap-4 group-focus-visible:bg-brand',
         glass ? 'bg-card/16' : 'bg-main',
       )}
     >

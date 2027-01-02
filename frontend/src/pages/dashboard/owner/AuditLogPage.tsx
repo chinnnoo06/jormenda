@@ -4,7 +4,7 @@ import { PageHeading } from '@/components/dashboard/ui/layout/PageHeading';
 import { TableSkeleton } from '@/components/dashboard/ui/skeletons/TableSkeleton';
 import { DataTable } from '@/components/dashboard/ui/table/DataTable';
 import { useGetAuditLogsForOwner } from '@/hooks/audit-log/useGetAuditLogsForOwner';
-import { useUrlFilter } from '@/hooks/ui/useUrlFilter';
+import { useUrlFilter } from '@/hooks/dashboard/useUrlFilter';
 import { AUDIT_ENTITY_LABEL, OWNER_AUDIT_ENTITIES } from '@/utils/data/dashboard/auditLogLabels';
 
 const ENTITY_OPTIONS = OWNER_AUDIT_ENTITIES.map((entity) => ({ value: entity, ...AUDIT_ENTITY_LABEL[entity] }));

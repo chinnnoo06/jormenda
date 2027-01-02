@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useCorrectionResponse } from '@/hooks/workday/correction/useCorrectionResponse';
 import { RespondCorrectionFormSchema, type TRespondCorrectionForm } from '@/schemas/workday/correction/correction.form.schemas';
 import type { TCorrection, TCorrectionResponse } from '@/schemas/workday/correction/correction.schemas';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 import { FormSection } from '@/components/dashboard/ui/form/FormSection';
 import { HelpText } from '@/components/dashboard/ui/form/HelpText';

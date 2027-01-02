@@ -7,7 +7,7 @@ import { useWorker } from '@/hooks/user/worker/useWorker';
 import { UpdateWorkerFormSchema, type TUpdateWorkerForm } from '@/schemas/user/worker/worker.form.schemas';
 import type { TWorkerForOwner } from '@/schemas/user/worker/worker.schemas';
 import { WEEK_DAY_OPTIONS } from '@/utils/data/dashboard/formOptions';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 import { FormSection } from '@/components/dashboard/ui/form/FormSection';
 import { FormSectionTitle } from '@/components/dashboard/ui/form/FormSectionTitle';

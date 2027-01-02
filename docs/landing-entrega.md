@@ -14,13 +14,14 @@ El sitio dice que el trabajador lee y acepta cómo se registra su jornada, con f
 
 ### Por definir
 
-- **Precios:** los del sitio (desde $299 al mes, por persona y por tramos, pago anual y oferta de fundador) no son los planes de la app (Inicial, Pyme y Empresa). Se cambian en un solo archivo: ver «Cómo cambiar un precio».
-- **Prueba gratis:** 15 días sin tarjeta y 30 de solo consulta. La app no la tiene, y hoy el registro es por invitación.
+- **Precios:** la app ya cobra por lugares con precios por tramo, pago anual y oferta de fundadoras (desde el 2026-12-30), pero los del sitio siguen escritos a mano. Al ajustar la sección de precios se toman del backend (`GET /api/catalog/pricing`), con la oferta de fundadoras y los lugares que quedan.
+- **Prueba gratis:** 15 días sin tarjeta y 30 de solo consulta, con registro público. Ya está en la app y «Probar 15 días gratis» lleva a `/registro` (desde el 2026-12-31).
 - **No indexar:** el sitio anterior pedía a los buscadores no mostrarlo; aquí no hay nada que lo haga. Decidir si se bloquea hasta el lanzamiento.
 - **Teléfono y WhatsApp:** falta el número. Los enlaces van a `https://wa.me/`; se cambia en `utils/data/contact.ts` (`CONTACT_WHATSAPP`, lo usa toda la landing). Los botones del dashboard todavía llevan `https://wa.me/` escrito a mano.
 - **Forma de pago:** las preguntas de `/precios` dicen que se paga desde la cuenta, con tarjeta o transferencia SPEI. Todavía no hay pasarela.
 - **Lanzamiento:** `/precios`, `/contacto`, `/preguntas` y las páginas de `/giros/…` dicen que lanzamos en enero de 2027, empezando por transporte.
 - **Videos:** los dos son provisionales, con pantallas de ejemplo que no siguen el diseño real (esquinas, colores). Alejandro los rehace **grabando el panel real** con datos de prueba (sin pantallas recreadas): el trabajador marca en el celular, el dueño ve «Inicio» y los avisos, una corrección que el trabajador acepta y la descarga del reporte PDF. Escritorio a 1440 px o más, celular en vista móvil, tema claro, sin datos reales. Antes hace falta el seed de casos.
+- **Imágenes:** al terminar de ajustar la landing, revisar todas las fotos e ilustraciones usadas y cambiar las que no encajen con el texto de su sección (giro, situación, quién aparece). Ver la tabla de «Fotos».
 - **Textos legales:** los de `/terminos` y `/aviso-de-privacidad` son provisionales (`utils/data/landing/legal.ts`).
 - **Revisión legal y contable:** fechas, multas, límites de horas y fuentes citadas, las dos calculadoras, la guía de la STPS y el acuerdo modelo en Word.
 - **Lo que piden las reglas de la STPS:** `/recursos/guia-stps` dice que el sistema debe entregar archivos en PDF y en CSV o JSON, y tener otra forma de registrar si falla el internet. La app ya exporta PDF, Excel y CSV (JSON no se hará); el registro sin conexión quedó para después del MVP (mientras, corrección con motivo «Sin señal»). Revisar que la página no prometa que ya existe.
@@ -29,7 +30,7 @@ El sitio dice que el trabajador lee y acepta cómo se registra su jornada, con f
 
 Ninguno guarda ni envía datos a un servidor.
 
-- **Quitados el 2026-12-30:** `/empezar`, `/empezar/gracias`, `/asesoria`, `/asesoria/gracias` y `/demo/video`, con `LeadForm`. La prueba gratis (`TRIAL_HREF`), las cotizaciones (`QUOTE_HREF`) y la asesoría abren WhatsApp con un mensaje; con el registro público, la prueba irá a la página de registro. `/demo` muestra el video directo, sin formulario.
+- **Quitados el 2026-12-30:** `/empezar`, `/empezar/gracias`, `/asesoria`, `/asesoria/gracias` y `/demo/video`, con `LeadForm`. La prueba gratis (`TRIAL_HREF`) lleva a `/registro`; las cotizaciones (`QUOTE_HREF`) y la asesoría abren WhatsApp con un mensaje. `/demo` muestra el video directo, sin formulario.
 - **`/contacto`** (`components/landing/forms/ContactForm.tsx`): no es maqueta. Arma el mensaje y abre WhatsApp; la persona decide si lo manda. Sin número, WhatsApp le pide elegir a quién.
 - **Al conectarlo:** quitar el primer renglón de `/aviso-de-privacidad` («Vista previa»).
 

@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import type { TCorrection } from '@/schemas/workday/correction/correction.schemas';
 import { CORRECTION_KIND, CORRECTION_SOURCE_FOR_WORKER, CORRECTION_STATUS } from '@/utils/data/dashboard/correctionLabels';
-import { correctionTarget } from '@/utils/correction';
+import { correctionTarget } from '@/utils/dashboard/correction';
 import { formatDateTime } from '@/utils/formatDate';
 import { Badge } from '@/components/dashboard/ui/data-display/Badge';
 import { DataTableColumnHeader } from '@/components/dashboard/ui/table/DataTableColumnHeader';

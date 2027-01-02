@@ -1,7 +1,7 @@
 import { HiOutlineArrowRight } from 'react-icons/hi2';
 import { useGetOwnerMe } from '@/hooks/auth/useGetOwnerMe';
-import { useSearch } from '@/hooks/ui/useSearch';
-import { useUrlFilter, type TUrlFilterOption } from '@/hooks/ui/useUrlFilter';
+import { useSearch } from '@/hooks/dashboard/useSearch';
+import { useUrlFilter, type TUrlFilterOption } from '@/hooks/dashboard/useUrlFilter';
 import { useGetWorkersToday } from '@/hooks/workday/time-record/useGetWorkersToday';
 import { useGetWorkersTodayCounts } from '@/hooks/workday/time-record/useGetWorkersTodayCounts';
 import { useGetWorkersTodayWarnings } from '@/hooks/workday/time-record/useGetWorkersTodayWarnings';
@@ -9,7 +9,7 @@ import { useGetCorrections } from '@/hooks/workday/correction/useGetCorrections'
 import { useGetPendingCorrectionsCount } from '@/hooks/workday/correction/useGetPendingCorrectionsCount';
 import { useGetTeamWeekHours } from '@/hooks/workday/daily-summary/useGetTeamWeekHours';
 import type { TWorkdayState } from '@/schemas/workday/time-record/time-record.response.schemas';
-import { capitalize } from '@/utils/capitalize';
+import { capitalize } from '@/utils/dashboard/capitalize';
 import { WORKDAY_STATE } from '@/utils/data/dashboard/punchLabels';
 import { formatLocalDateLong, todayIn } from '@/utils/formatDate';
 import { PageContent } from '@/components/dashboard/ui/layout/PageContent';

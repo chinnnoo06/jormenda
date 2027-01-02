@@ -6,7 +6,7 @@ import { TableSkeleton } from '@/components/dashboard/ui/skeletons/TableSkeleton
 import { DataTable } from '@/components/dashboard/ui/table/DataTable';
 import { useGetAuditLogsForAdmin } from '@/hooks/audit-log/useGetAuditLogsForAdmin';
 import { useGetCompanyForAdmin } from '@/hooks/company/useGetCompanyForAdmin';
-import { useUrlFilter } from '@/hooks/ui/useUrlFilter';
+import { useUrlFilter } from '@/hooks/dashboard/useUrlFilter';
 import { ADMIN_AUDIT_ENTITIES, AUDIT_ENTITY_LABEL } from '@/utils/data/dashboard/auditLogLabels';
 import { NotFoundPage } from '@/pages/dashboard/errors/NotFoundPage';
 
@@ -25,7 +25,7 @@ export const AdminCompanyAuditLogPage = () => {
   return (
     <>
       <PageHeading
-        back={{ href: `/admin/empresas/${companyId}`, label: company.tradeName ?? company.legalName }}
+        back={{ href: `/admin/empresas/${companyId}`, label: company.tradeName }}
         title="Bitácora"
         description="Cambios de la empresa y de sus periodos."
       />

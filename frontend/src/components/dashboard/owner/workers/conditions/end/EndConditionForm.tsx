@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useWorkerCondition } from '@/hooks/user/worker/condition/useWorkerCondition';
 import { EndWorkerConditionFormSchema, type TEndWorkerConditionForm } from '@/schemas/user/worker/condition/condition.form.schemas';
 import type { TWorkerCondition } from '@/schemas/user/worker/condition/condition.schemas';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 import { FormSection } from '@/components/dashboard/ui/form/FormSection';
 import { HelpText } from '@/components/dashboard/ui/form/HelpText';

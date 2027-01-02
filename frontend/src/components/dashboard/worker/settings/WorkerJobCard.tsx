@@ -1,6 +1,6 @@
 import type { TWorkerProfile } from '@/schemas/user/worker/worker.schemas';
 import { formatLocalDate } from '@/utils/formatDate';
-import { getWeekDayLabel } from '@/utils/weekStart';
+import { getWeekDayLabel } from '@/utils/dashboard/weekStart';
 import { Card } from '@/components/dashboard/ui/data-display/Card';
 import { InfoList } from '@/components/dashboard/ui/data-display/InfoList';
 

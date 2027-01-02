@@ -22,31 +22,33 @@ class Company extends Model<InferAttributes<Company>, InferCreationAttributes<Co
     })
     declare id: CreationOptional<number>
 
-    @AllowNull(false)
+    // Tipo de persona, razón social, RFC y domicilio se capturan al activar la cuenta (no en el registro)
+    @AllowNull(true)
     @Column({
         type: DataType.ENUM(...Object.values(PersonType))
     })
-    declare personType: PersonType
-
-    @AllowNull(false)
-    @Column({
-        type: DataType.STRING(200)
-    })
-    declare legalName: string
+    declare personType: CreationOptional<PersonType | null>
 
     @AllowNull(true)
     @Column({
+        type: DataType.STRING(200)
+    })
+    declare legalName: CreationOptional<string | null>
+
+    // El nombre con el que se muestra la empresa: es lo único que se captura al registrarse
+    @AllowNull(false)
+    @Column({
         type: DataType.STRING(120)
     })
-    declare tradeName: CreationOptional<string | null>
+    declare tradeName: string
 
     // No es único: una cuenta es un centro de trabajo, y un patrón con varias sucursales tiene una cuenta por cada una.
-    @AllowNull(false)
+    @AllowNull(true)
     @Index
     @Column({
         type: DataType.STRING(13)
     })
-    declare rfc: string
+    declare rfc: CreationOptional<string | null>
 
     @ForeignKey(() => Industry)
     @AllowNull(false)
@@ -62,11 +64,11 @@ class Company extends Model<InferAttributes<Company>, InferCreationAttributes<Co
     })
     declare industry?: NonAttribute<Industry>
 
-    @AllowNull(false)
+    @AllowNull(true)
     @Column({
         type: DataType.STRING(250)
     })
-    declare address: string
+    declare address: CreationOptional<string | null>
 
     @ForeignKey(() => State)
     @AllowNull(false)
@@ -97,7 +99,7 @@ class Company extends Model<InferAttributes<Company>, InferCreationAttributes<Co
 
     @AllowNull(false)
     @Index
-    @Default(ValidationStatus.PENDING)
+    @Default(ValidationStatus.NOT_SUBMITTED)
     @Column({
         type: DataType.ENUM(...Object.values(ValidationStatus))
     })
@@ -128,6 +130,21 @@ class Company extends Model<InferAttributes<Company>, InferCreationAttributes<Co
         type: DataType.DATE
     })
     declare validatedAt: CreationOptional<Date | null>
+
+    // Último día de la prueba gratis; se fija al verificar el correo (antes no puede entrar)
+    @AllowNull(true)
+    @Column({
+        type: DataType.DATEONLY
+    })
+    declare trialEndsAt: CreationOptional<string | null>
+
+    // Fecha del primer pago si entró como fundadora (lugares disponibles y antes de la fecha límite)
+    @AllowNull(true)
+    @Index
+    @Column({
+        type: DataType.DATEONLY
+    })
+    declare founderSince: CreationOptional<string | null>
 
     @AllowNull(false)
     @Default(false)

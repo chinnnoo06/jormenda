@@ -1,5 +1,5 @@
 import type { TAuditLog } from '@/schemas/audit-log/auditLog.schemas';
-import { describeAuditLog } from '@/utils/auditLog';
+import { describeAuditLog } from '@/utils/dashboard/auditLog';
 
 type TAuditLogDetailProps = {
   log: TAuditLog;

@@ -1,6 +1,6 @@
 import type { TCorrection } from '@/schemas/workday/correction/correction.schemas';
 import { CORRECTION_KIND } from '@/utils/data/dashboard/correctionLabels';
-import { correctionTarget } from '@/utils/correction';
+import { correctionTarget } from '@/utils/dashboard/correction';
 import { Modal } from '@/components/dashboard/ui/modal/Modal';
 import { CorrectionRequestSummary } from '../CorrectionRequestSummary';
 import { RejectCorrectionForm } from './RejectCorrectionForm';

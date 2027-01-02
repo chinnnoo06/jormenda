@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
-import { useLockBodyScroll } from '@/hooks/ui/useLockBodyScroll';
+import { useLockBodyScroll } from '@/hooks/useLockBodyScroll';
 import type { TMegaKey } from '@/types/landing/navigation';
 
 // Al salir del renglón, el menú grande espera un momento antes de cerrarse: así no se cierra al pasar al panel.

@@ -4,12 +4,12 @@ import { Badge } from '@/components/dashboard/ui/data-display/Badge';
 import { PageContent } from '@/components/dashboard/ui/layout/PageContent';
 import { PageHeading } from '@/components/dashboard/ui/layout/PageHeading';
 import { TableSkeleton } from '@/components/dashboard/ui/skeletons/TableSkeleton';
-import { useUrlFilter } from '@/hooks/ui/useUrlFilter';
+import { useUrlFilter } from '@/hooks/dashboard/useUrlFilter';
 import { useGetNotificationsForOwner } from '@/hooks/notification/useGetNotificationsForOwner';
 import { useGetUnreadNotificationsCountForOwner } from '@/hooks/notification/useGetUnreadNotificationsCountForOwner';
 import { useOwnerNotification } from '@/hooks/notification/useOwnerNotification';
 import { NOTIFICATION_READ_STATUS_OPTIONS } from '@/utils/data/dashboard/notificationLabels';
-import { toOwnerNotificationItem } from '@/utils/notification';
+import { toOwnerNotificationItem } from '@/utils/dashboard/notification';
 
 export const OwnerNotificationsPage = () => {
   const { value: status, filter } = useUrlFilter({ id: 'status', title: 'Estado', param: 'estado', options: NOTIFICATION_READ_STATUS_OPTIONS });

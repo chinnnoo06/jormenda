@@ -8,7 +8,7 @@ import { useWorker } from '@/hooks/user/worker/useWorker';
 import { DeactivateWorkerFormSchema, type TDeactivateWorkerForm } from '@/schemas/user/worker/worker.form.schemas';
 import type { TWorkerForOwner } from '@/schemas/user/worker/worker.schemas';
 import { todayIn } from '@/utils/formatDate';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 import { FormSection } from '@/components/dashboard/ui/form/FormSection';
 import { HelpText } from '@/components/dashboard/ui/form/HelpText';

@@ -9,7 +9,7 @@ import { ModalTrigger } from '@/components/dashboard/ui/modal/ModalTrigger';
 import { TableSkeleton } from '@/components/dashboard/ui/skeletons/TableSkeleton';
 import { DataTable } from '@/components/dashboard/ui/table/DataTable';
 import { useGetCorrections } from '@/hooks/workday/correction/useGetCorrections';
-import { useUrlFilter, type TUrlFilterOption } from '@/hooks/ui/useUrlFilter';
+import { useUrlFilter, type TUrlFilterOption } from '@/hooks/dashboard/useUrlFilter';
 import { CORRECTION_STATUSES, type TCorrectionStatus } from '@/schemas/workday/correction/correction.schemas';
 import { CORRECTION_STATUS } from '@/utils/data/dashboard/correctionLabels';
 

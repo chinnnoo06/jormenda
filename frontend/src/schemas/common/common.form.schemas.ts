@@ -15,7 +15,7 @@ export const EmailFormSchema = z.object({
 
 const INVALID_TOKEN_MESSAGE = 'El enlace no es válido o ya expiró';
 
-// Token de los enlaces (invitación, verificación, restablecer, cambio de correo, activación): igual que los
+// Token de los enlaces (verificación, restablecer, cambio de correo, activación): igual que los
 // validate…TokenInput del backend. El mensaje es uno solo para todos (el del backend cambia por enlace).
 export const TokenFormSchema = z
   .string()

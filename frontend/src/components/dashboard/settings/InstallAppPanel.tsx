@@ -1,5 +1,5 @@
 import { HiOutlineArrowDownTray, HiOutlineCheck } from 'react-icons/hi2';
-import { useInstallApp } from '@/hooks/ui/useInstallApp';
+import { useInstallApp } from '@/hooks/dashboard/useInstallApp';
 import { ActionButton } from '../ui/buttons/ActionButton';
 import { Notice } from '../ui/feedback/Notice';
 

@@ -8,7 +8,7 @@ import { useGetIncidentFormCatalog } from '@/hooks/catalog/useGetIncidentFormCat
 import { useIncident } from '@/hooks/workday/incident/useIncident';
 import type { TWorkerForOwner } from '@/schemas/user/worker/worker.schemas';
 import { CreateIncidentFormSchema, type TCreateIncidentForm } from '@/schemas/workday/incident/incident.form.schemas';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 import { FormSection } from '@/components/dashboard/ui/form/FormSection';
 import { HelpText } from '@/components/dashboard/ui/form/HelpText';

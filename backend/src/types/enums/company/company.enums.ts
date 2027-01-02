@@ -18,7 +18,11 @@ export enum MexicoTimeZone {
     TIJUANA = 'America/Tijuana',
 }
 
+// trial*: la empresa todavía no tiene un periodo pagado iniciado; los demás salen de sus periodos
 export enum ServiceStatus {
+    TRIAL = 'trial',
+    TRIAL_READ_ONLY = 'trial_read_only',
+    TRIAL_LOCKED = 'trial_locked',
     ACTIVE = 'active',
     EXPIRING_SOON = 'expiring_soon',
     GRACE = 'grace',
@@ -28,10 +32,21 @@ export enum ServiceStatus {
 
 export enum ServicePeriodType {
     RENEWAL = 'renewal',
-    PLAN_CHANGE = 'plan_change',
+    EXPANSION = 'expansion',
+}
+
+export enum BillingCycle {
+    MONTHLY = 'monthly',
+    ANNUAL = 'annual',
+}
+
+export enum PaymentSource {
+    MANUAL = 'manual',
+    ONLINE = 'online',
 }
 
 export enum ValidationStatus {
+    NOT_SUBMITTED = 'not_submitted',
     PENDING = 'pending',
     APPROVED = 'approved',
     REJECTED = 'rejected',

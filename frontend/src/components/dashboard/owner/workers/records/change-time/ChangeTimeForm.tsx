@@ -7,7 +7,7 @@ import { useGetCorrectionFormCatalog } from '@/hooks/catalog/useGetCorrectionFor
 import { useOwnerCorrection } from '@/hooks/workday/correction/useOwnerCorrection';
 import { ChangeTimeFormSchema, type TChangeTimeForm } from '@/schemas/workday/correction/correction.form.schemas';
 import type { TTimeRecord } from '@/schemas/workday/time-record/time-record.schemas';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { toZonedParts } from '@/utils/zonedTime';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 import { FormSection } from '@/components/dashboard/ui/form/FormSection';

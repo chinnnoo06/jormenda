@@ -3,17 +3,17 @@ import { animate, useInView, useMotionValue, useReducedMotion } from 'framer-mot
 import { useSnapSlider } from '@/hooks/landing/useSnapSlider';
 import { STEP_SECONDS } from '@/utils/motion/connect';
 
-type TUseStepCarouselProps = { count: number };
+type TUseStepCarouselParams = { count: number };
 
 type THold = { hover: boolean; focus: boolean; touch: boolean };
 
 // Pasos con fotos que avanzan solos; `progress` (0→1) marca el tiempo del paso. Se pausa con el cursor sobre el texto,
 // con el foco del teclado en los controles o con el dedo en la foto, y al soltar sigue desde donde iba.
-export const useStepCarousel = ({ count }: TUseStepCarouselProps) => {
+export const useStepCarousel = ({ count }: TUseStepCarouselParams) => {
   const section = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const [hold, setHold] = useState<THold>({ hover: false, focus: false, touch: false });
-  const { ref: track, go, onScroll } = useSnapSlider(active, setActive);
+  const { ref: track, go, onScroll } = useSnapSlider({ active, setActive });
   const inView = useInView(section, { amount: 0.3, once: true });
   const still = useReducedMotion();
   const progress = useMotionValue(0);

@@ -15,7 +15,7 @@ export const SuspendedPage = () => {
   if (!session.company.isSuspended) return <Navigate to="/empresa" replace />;
 
   const { company } = session;
-  const companyName = company.tradeName ?? company.legalName;
+  const companyName = company.tradeName;
 
   return (
     <>

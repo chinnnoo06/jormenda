@@ -1,24 +1,49 @@
-import { Art } from '@/components/landing/illustrations/Art';
-import { GAP, H2, LANDING_SHELL } from '@/components/landing/ui/styles';
+import { motion } from 'framer-motion';
+import { ArtFit } from '@/components/landing/illustrations/ArtFit';
+import { Reveal } from '@/components/landing/ui/Reveal';
+import { SectionTitle } from '@/components/landing/ui/SectionTitle';
 import type { TArtCard } from '@/types/landing/sections';
 import { cn } from '@/utils/cn';
+import { staggerItem, staggerParent } from '@/utils/motion/reveal';
 
-/** Tarjetas blancas con una pieza animada arriba. */
-export function ArtCards({ id, title, items }: { id?: string; title?: string; items: TArtCard[] }) {
-  return (
-    <section id={id} className={cn(LANDING_SHELL, GAP)}>
-      {title && <h2 className={cn(H2, 'mb-10 max-w-215 md:mb-17.5')}>{title}</h2>}
-      <div className={cn('grid gap-4 md:gap-10', items.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3')}>
-        {items.map((it) => (
-          <article key={it.title} className="group overflow-hidden rounded-landing-card-sm bg-card md:rounded-landing-card">
-            <div aria-hidden="true" className="flex h-75 items-center justify-center overflow-hidden text-[12px] transition-colors duration-500 group-hover:bg-brand/10 md:h-100 md:text-[13.5px]"><Art name={it.art} /></div>
-            <div className="px-6 pt-2.5 pb-7.5 md:px-10 md:pb-11">
-              <h3 className="text-[22px]/[1.2] font-semibold md:text-[26px]/[1.2]">{it.title}</h3>
-              <p className="mt-2.5 text-[16px]/[1.45] text-secondary md:text-[18px]/[1.45]">{it.text}</p>
+type TArtCardsProps = {
+  id?: string;
+  title?: string;
+  highlight?: string;
+  titleSize?: 'section' | 'hero';
+  items: TArtCard[];
+};
+
+// Columnas según cuántas tarjetas lleve la sección.
+const COLUMNS: Record<number, string> = {
+  2: 'md:grid-cols-2',
+  3: 'lg:grid-cols-3',
+  4: 'sm:grid-cols-2 xl:grid-cols-4',
+};
+
+// Tarjetas blancas con una pieza animada arriba (medida en `em`: su tamaño sale del texto). El título queda fijo; las tarjetas entran.
+// `titleSize="hero"` para una sección que se presenta con un título grande, como `Power` en el inicio.
+export const ArtCards = ({ id = 'tarjetas', title, highlight, titleSize = 'section', items }: TArtCardsProps) => (
+  <section id={id} className="mx-auto mt-24 flex w-full max-w-[1600px] flex-col gap-8 px-4 lg:mt-32 lg:px-8">
+    {title && (
+      <SectionTitle size={titleSize} as="h2" highlight={highlight} className="max-w-5xl">
+        {title}
+      </SectionTitle>
+    )}
+    <Reveal variants={staggerParent()}>
+      <ul className={cn('grid gap-4', COLUMNS[items.length] ?? COLUMNS[3])}>
+        {items.map((item) => (
+          <motion.li key={item.title} variants={staggerItem} className="group flex min-w-0 flex-col overflow-hidden rounded-3xl bg-card">
+            <div aria-hidden="true" className="relative h-72 overflow-hidden transition-colors duration-300 group-hover:bg-brand/10 lg:h-96">
+              <ArtFit name={item.art} max="14px" />
             </div>
-          </article>
+            <div className="flex flex-col gap-2 p-6 lg:p-12">
+              <SectionTitle size="card">{item.title}</SectionTitle>
+              <p className="text-sm text-secondary lg:text-base">{item.text}</p>
+            </div>
+          </motion.li>
         ))}
-      </div>
-    </section>
-  );
-}
+      </ul>
+    </Reveal>
+  </section>
+);

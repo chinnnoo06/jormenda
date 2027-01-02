@@ -9,7 +9,7 @@ import { UpdateCompanyFormSchema, type TUpdateCompanyForm } from '@/schemas/comp
 import type { TCompanyForOwner } from '@/schemas/company/company.schemas';
 import { MEXICO_TIME_ZONES } from '@/utils/data/dashboard/formOptions';
 import { getUploadUrl } from '@/utils/files';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { ActionButton } from '../../ui/buttons/ActionButton';
 import { AvatarField } from '../../ui/form/AvatarField';
 import { FormSection } from '../../ui/form/FormSection';
@@ -25,16 +25,18 @@ type TCompanyFormProps = {
   readOnly: boolean;
 };
 
-// Datos que el dueño puede editar con la empresa aprobada y el servicio vigente. El logo se sube o se quita al momento.
+// Datos que el dueño edita mientras puede operar (prueba o servicio vigente). El logo se sube o se quita al momento.
+// El domicilio, antes de la aprobación, solo se captura al activar la cuenta (es dato de la revisión).
 export const CompanyForm = ({ company, catalog, readOnly }: TCompanyFormProps) => {
   const { updateCompany, updateLogo, deleteLogo } = useCompany();
+  const isApproved = company.validationStatus === 'approved';
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<TUpdateCompanyForm>({
     resolver: zodResolver(UpdateCompanyFormSchema),
     defaultValues: {
-      tradeName: company.tradeName ?? '',
+      tradeName: company.tradeName,
       industryId: String(company.industry.id),
-      address: company.address,
+      address: company.address ?? '',
       stateId: String(company.state.id),
       timeZone: company.timeZone,
     },
@@ -82,7 +84,7 @@ export const CompanyForm = ({ company, catalog, readOnly }: TCompanyFormProps) =
         <FormSection>
           <AvatarField
             label="Logo"
-            initials={getInitials(company.tradeName ?? company.legalName)}
+            initials={getInitials(company.tradeName)}
             currentUrl={getUploadUrl('companies', company.logo)}
             shape="square"
             help="JPG, PNG o WebP, hasta 10 MB. Se guarda al elegirlo; sin logo mostramos las iniciales."
@@ -94,12 +96,12 @@ export const CompanyForm = ({ company, catalog, readOnly }: TCompanyFormProps) =
           />
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="tradeName">Nombre comercial</Label>
+            <Label htmlFor="tradeName">Nombre de la empresa</Label>
             <Input id="tradeName" autoComplete="organization" maxLength={120} placeholder="Ej. Abarrotes Pérez – Sucursal Centro" aria-invalid={!!errors.tradeName} {...register('tradeName')} />
             {errors.tradeName ? (
               <SpanError message={errors.tradeName.message} />
             ) : (
-              <HelpText>Opcional. Como te conoce tu gente; sin él usamos la razón social. Si tienes sucursales en cuentas distintas, pon aquí cuál es.</HelpText>
+              <HelpText>Como te conoce tu gente. Si tienes sucursales en cuentas distintas, pon aquí cuál es.</HelpText>
             )}
           </div>
 
@@ -113,11 +115,13 @@ export const CompanyForm = ({ company, catalog, readOnly }: TCompanyFormProps) =
             {errors.industryId ? <SpanError message={errors.industryId.message} /> : <HelpText>Decide qué avisos propios de tu giro aplican.</HelpText>}
           </div>
 
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="address">Domicilio</Label>
-            <Input id="address" autoComplete="street-address" maxLength={250} placeholder="Calle, número, colonia, código postal y municipio" aria-invalid={!!errors.address} {...register('address')} />
-            {errors.address ? <SpanError message={errors.address.message} /> : <HelpText>Hasta 250 caracteres.</HelpText>}
-          </div>
+          {isApproved && (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="address">Domicilio</Label>
+              <Input id="address" autoComplete="street-address" maxLength={250} placeholder="Calle, número, colonia, código postal y municipio" aria-invalid={!!errors.address} {...register('address')} />
+              {errors.address ? <SpanError message={errors.address.message} /> : <HelpText>Hasta 250 caracteres.</HelpText>}
+            </div>
+          )}
 
           <div className="flex flex-col gap-2">
             <Label htmlFor="stateId">Estado</Label>

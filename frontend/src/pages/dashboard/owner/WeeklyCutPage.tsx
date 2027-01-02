@@ -14,8 +14,8 @@ import { WeeklySalariesForm } from '@/components/dashboard/owner/weekly-cut/Week
 import { OvertimeTrendChart } from '@/components/dashboard/owner/weekly-cut/OvertimeTrendChart';
 import { useGetWeeklyClose } from '@/hooks/workday/weekly-salary/useGetWeeklyClose';
 import { useGetWeeklyCloseWorkers } from '@/hooks/workday/weekly-salary/useGetWeeklyCloseWorkers';
-import { useSearch } from '@/hooks/ui/useSearch';
-import { useUrlFilter, type TUrlFilterOption } from '@/hooks/ui/useUrlFilter';
+import { useSearch } from '@/hooks/dashboard/useSearch';
+import { useUrlFilter, type TUrlFilterOption } from '@/hooks/dashboard/useUrlFilter';
 import { cn } from '@/utils/cn';
 import { formatLocalDate } from '@/utils/formatDate';
 import { formatMinutes } from '@/utils/formatHours';

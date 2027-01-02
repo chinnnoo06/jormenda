@@ -121,7 +121,7 @@ const drawCover = (doc: TDoc, report: TWorkerReport) => {
     const left = [
         ["Patrón (razón social)", company.legalName],
         ["RFC", company.rfc],
-        ["Nombre comercial", company.tradeName ?? "—"],
+        ["Nombre comercial", company.tradeName],
         ["Zona horaria", timeZoneLabel(company.timeZone)],
         ["Generado", formatGeneratedAt(report)],
     ]

@@ -21,9 +21,9 @@ export const NO_EQUIPMENT: TBentoSwap[] = [
 ];
 
 export const REPORT_DAYS: TReportDay[] = [
-  { day: 'Lun 11', entry: '8:02', exit: '17:04', minutes: 502 },
-  { day: 'Mar 12', entry: '7:58', exit: '17:30*', minutes: 532 },
-  { day: 'Mié 13', entry: '8:05', exit: '17:01', minutes: 496 },
-  { day: 'Jue 14', entry: '8:00', exit: '16:50', minutes: 490 },
-  { day: 'Vie 15', entry: '8:04', exit: '17:14', minutes: 510 },
+  { day: 'Lun 11', entry: '8:02', exit: '17:04', minutes: 542 },
+  { day: 'Mar 12', entry: '7:58', exit: '17:30*', minutes: 572 },
+  { day: 'Mié 13', entry: '8:05', exit: '17:01', minutes: 536 },
+  { day: 'Jue 14', entry: '8:00', exit: '16:50', minutes: 530 },
+  { day: 'Vie 15', entry: '8:04', exit: '17:14', minutes: 550 },
 ];

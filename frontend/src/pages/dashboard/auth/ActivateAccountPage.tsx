@@ -7,7 +7,7 @@ import { AuthResult } from '@/components/dashboard/auth/AuthResult';
 import { InvitedBy } from '@/components/dashboard/auth/activate-account/InvitedBy';
 import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
 import { Spinner } from '@/components/dashboard/ui/feedback/Spinner';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { useCheckWorkerActivation } from '@/hooks/auth/useCheckWorkerActivation';
 
 export const ActivateAccountPage = () => {

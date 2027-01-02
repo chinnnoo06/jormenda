@@ -5,7 +5,7 @@ import { DataTable } from '@/components/dashboard/ui/table/DataTable';
 import { OfflineUnavailable } from '@/components/dashboard/worker/offline/OfflineUnavailable';
 import { MY_CORRECTIONS_COLUMNS } from '@/components/dashboard/worker/corrections/myCorrectionsColumns';
 import { useGetMyCorrections } from '@/hooks/workday/correction/useGetMyCorrections';
-import { useUrlFilter, type TUrlFilterOption } from '@/hooks/ui/useUrlFilter';
+import { useUrlFilter, type TUrlFilterOption } from '@/hooks/dashboard/useUrlFilter';
 import { CORRECTION_STATUSES, type TCorrectionStatus } from '@/schemas/workday/correction/correction.schemas';
 import { CORRECTION_STATUS } from '@/utils/data/dashboard/correctionLabels';
 

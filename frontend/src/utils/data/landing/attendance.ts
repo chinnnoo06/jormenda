@@ -1,6 +1,6 @@
-import type { TAttendanceItem } from '@/types/landing/attendance';
+import type { TTabbedItem } from '@/types/landing/sections';
 
-export const ATTENDANCE_ITEMS: TAttendanceItem[] = [
+export const ATTENDANCE_ITEMS: TTabbedItem[] = [
   { image: 'celular-hombre', alt: 'Hombre con camisa polo usando su celular', notice: ['Entrada registrada', 'Luis Hernández, 5:10'], title: 'Entrada', text: 'Desde las cinco de la mañana o a media tarde. Abre Jormenda, toca un botón y empieza su jornada.' },
   { image: 'cafe', alt: 'Manos preparando un café', notice: ['Pausa iniciada', 'Marisol Vega, 13:20'], title: 'Pausas', text: 'La comida y los descansos también se marcan. Así las horas trabajadas son las que de verdad fueron.' },
   { image: 'celular-mujer', alt: 'Mujer con blusa blanca usando su celular', notice: ['Jornada cerrada', 'Jorge Ramírez, 8:12 h'], title: 'Salida', text: 'Al terminar, un toque más. La jornada se cierra con el total del día.' },

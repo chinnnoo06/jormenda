@@ -12,8 +12,8 @@ type TIconButtonProps = ComponentPropsWithRef<'button'> & {
 
 // Cuadrado del alto de los botones de su tamaño. El icono va en children y toma su tamaño de aquí.
 const SIZE: Record<TButtonSize, string> = {
-  md: 'size-10 [&_svg]:size-4 lg:[&_svg]:size-4.5',
-  lg: 'size-12 lg:size-14 [&_svg]:size-4.5 lg:[&_svg]:size-5',
+  md: 'size-8 lg:size-9 [&_svg]:size-4 lg:[&_svg]:size-4.5',
+  lg: 'size-12 lg:size-14 [&_svg]:size-5 lg:[&_svg]:size-5.5',
 };
 
 export const IconButton = ({ children, variant = 'light', size = 'lg', className, type = 'button', ...props }: TIconButtonProps) => (

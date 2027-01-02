@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { useReport } from '@/hooks/workday/report/useReport';
 import { MyReportFormSchema, WORKER_REPORT_MAX_DAYS, type TMyReportForm } from '@/schemas/workday/report/report.form.schemas';
 import { MY_REPORT_FORMAT_OPTIONS } from '@/utils/data/dashboard/reportOptions';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { ReportPeriodFields } from '@/components/dashboard/reports/ReportPeriodFields';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 import { FormSection } from '@/components/dashboard/ui/form/FormSection';

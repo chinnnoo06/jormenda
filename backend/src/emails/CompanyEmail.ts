@@ -8,10 +8,9 @@ const LOGIN_URL = `${FRONTEND_URL}/iniciar-sesion`
 
 export class CompanyEmail {
 
-    static async sendCompanyApprovedEmail(owner: TEmailRecipient, legalName: string, serviceEndDate: string) {
+    static async sendCompanyApprovedEmail(owner: TEmailRecipient, companyName: string) {
         const name = escapeHtml(owner.fullName)
-        const company = escapeHtml(legalName)
-        const endDate = formatDateOnlyLong(serviceEndDate)
+        const company = escapeHtml(companyName)
 
         await transporter.sendMail({
             from: FROM,
@@ -20,22 +19,21 @@ export class CompanyEmail {
             text: [
                 `Hola ${owner.fullName}:`,
                 "",
-                `Revisamos los datos de ${legalName} y tu empresa quedó aprobada. Ya puedes dar de alta a tus trabajadores:`,
-                LOGIN_URL,
-                "",
-                `Tu servicio está vigente hasta el ${endDate}.`
+                `Revisamos los datos de ${companyName} y tu empresa quedó aprobada.`,
+                "Para seguir usando Jormenda al terminar tu prueba, contrata tus lugares. Por ahora el pago es por WhatsApp; entra a tu plan para ver el precio:",
+                LOGIN_URL
             ].join("\n"),
             html: renderLayout({
-                preheader: "Tu empresa quedó aprobada. Ya puedes dar de alta a tus trabajadores.",
+                preheader: "Tu empresa quedó aprobada. Ya puedes contratar tus lugares.",
                 title: "Tu empresa fue aprobada",
                 body: `
                     <p style="margin:0 0 12px 0;">Hola ${name}:</p>
                     <p style="margin:0 0 12px 0;">Revisamos los datos de <strong>${company}</strong> y tu empresa quedó aprobada.</p>
-                    <p style="margin:0;">Ya puedes entrar a tu panel, dar de alta a tus trabajadores y generar sus enlaces de activación.</p>
+                    <p style="margin:0;">Para seguir usando Jormenda al terminar tu prueba, contrata tus lugares. Por ahora el pago es por WhatsApp; en tu plan ves el precio.</p>
                 `,
-                buttonText: "Entrar a Jormenda",
+                buttonText: "Ver mi plan",
                 buttonUrl: LOGIN_URL,
-                footnote: `Tu servicio está vigente hasta el ${endDate}.`
+                footnote: "Lo que registraste en la prueba se conserva al contratar."
             })
         })
     }
@@ -165,6 +163,69 @@ export class CompanyEmail {
                 buttonText: "Ver mi plan",
                 buttonUrl: LOGIN_URL,
                 footnote: "Tus datos no se borran: al renovar, todo sigue como estaba."
+            })
+        })
+    }
+
+    // --- Prueba ---
+
+    static async sendTrialEndedEmail(owner: TEmailRecipient, companyName: string, readOnlyEndsOn: string) {
+        const name = escapeHtml(owner.fullName)
+        const company = escapeHtml(companyName)
+        const lockDate = formatDateOnlyLong(readOnlyEndsOn)
+
+        await transporter.sendMail({
+            from: FROM,
+            to: owner.email,
+            subject: "Terminó tu prueba de Jormenda",
+            text: [
+                `Hola ${owner.fullName}:`,
+                "",
+                `Terminó la prueba gratis de ${companyName}. Tus trabajadores ya no pueden marcar; tú puedes consultar y descargar tu información hasta el ${lockDate}.`,
+                "Para seguir, activa tu cuenta con los datos de tu empresa y contrata tus lugares:",
+                LOGIN_URL
+            ].join("\n"),
+            html: renderLayout({
+                preheader: "Activa tu cuenta y contrata tus lugares para seguir.",
+                title: "Terminó tu prueba",
+                body: `
+                    <p style="margin:0 0 12px 0;">Hola ${name}:</p>
+                    <p style="margin:0 0 12px 0;">Terminó la prueba gratis de <strong>${company}</strong>. Tus trabajadores ya no pueden marcar; tú puedes consultar y descargar tu información hasta el ${escapeHtml(lockDate)}.</p>
+                    <p style="margin:0;">Para seguir, activa tu cuenta con los datos de tu empresa y contrata tus lugares.</p>
+                `,
+                buttonText: "Activar mi cuenta",
+                buttonUrl: LOGIN_URL,
+                footnote: "Lo que registraste en la prueba se conserva al contratar."
+            })
+        })
+    }
+
+    static async sendTrialLockedEmail(owner: TEmailRecipient, companyName: string) {
+        const name = escapeHtml(owner.fullName)
+        const company = escapeHtml(companyName)
+
+        await transporter.sendMail({
+            from: FROM,
+            to: owner.email,
+            subject: "Tu cuenta de Jormenda está bloqueada",
+            text: [
+                `Hola ${owner.fullName}:`,
+                "",
+                `La cuenta de ${companyName} quedó bloqueada porque terminó la prueba sin contratar un plan. Tus datos no se borran.`,
+                "Para recuperarlos, activa tu cuenta y contrata tus lugares:",
+                LOGIN_URL
+            ].join("\n"),
+            html: renderLayout({
+                preheader: "Tus datos no se borran: contrata para recuperarlos.",
+                title: "Tu cuenta está bloqueada",
+                body: `
+                    <p style="margin:0 0 12px 0;">Hola ${name}:</p>
+                    <p style="margin:0 0 12px 0;">La cuenta de <strong>${company}</strong> quedó bloqueada porque terminó la prueba sin contratar un plan.</p>
+                    <p style="margin:0;">Para recuperar tu información, activa tu cuenta y contrata tus lugares.</p>
+                `,
+                buttonText: "Activar mi cuenta",
+                buttonUrl: LOGIN_URL,
+                footnote: "Tus datos no se borran."
             })
         })
     }

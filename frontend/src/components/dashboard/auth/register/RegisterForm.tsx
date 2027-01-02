@@ -5,14 +5,13 @@ import { RegisterOwnerStep } from './RegisterOwnerStep';
 import { RegisterReviewStep } from './RegisterReviewStep';
 import { RegisterStepper } from './RegisterStepper';
 
-const STEPS = ['Tu empresa', 'Tus datos', 'Revisa y envía'] as const;
+const STEPS = ['Tu empresa', 'Tus datos', 'Revisa y crea'] as const;
 
 type TRegisterFormProps = {
-  token: string;
   onSuccess: (email: string) => void;
 };
 
-export const RegisterForm = ({ token, onSuccess }: TRegisterFormProps) => {
+export const RegisterForm = ({ onSuccess }: TRegisterFormProps) => {
   const [step, setStep] = useState(0);
   const [company, setCompany] = useState<TRegisterCompanyForm>();
   const [owner, setOwner] = useState<TRegisterOwnerForm>();
@@ -50,7 +49,6 @@ export const RegisterForm = ({ token, onSuccess }: TRegisterFormProps) => {
 
       {step === 2 && company && owner && (
         <RegisterReviewStep
-          token={token}
           company={company}
           owner={owner}
           acceptPrivacy={acceptPrivacy}

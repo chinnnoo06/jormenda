@@ -7,7 +7,7 @@ import { useGetCorrectionFormCatalog } from '@/hooks/catalog/useGetCorrectionFor
 import { useCorrectionRequest } from '@/hooks/workday/correction/useCorrectionRequest';
 import { VoidWorkdayFormSchema, type TVoidWorkdayForm } from '@/schemas/workday/correction/correction.form.schemas';
 import type { TTimeRecord } from '@/schemas/workday/time-record/time-record.schemas';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { CorrectionReasonFields } from '@/components/dashboard/corrections/CorrectionReasonFields';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 import { FormSection } from '@/components/dashboard/ui/form/FormSection';

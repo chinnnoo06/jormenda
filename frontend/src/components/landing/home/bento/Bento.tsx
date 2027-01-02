@@ -15,18 +15,18 @@ import { staggerParent } from '@/utils/motion/reveal';
 
 export const Bento = () => {
   return (
-    <section id="razones" className="mx-auto mt-24 flex w-full max-w-[1700px] flex-col gap-8 px-4 lg:mt-32 lg:px-8">
-      <Reveal className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <section id="razones" className="mx-auto mt-24 flex w-full max-w-[1600px] flex-col gap-8 px-4 lg:mt-32 lg:px-8">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <SectionTitle className="max-w-4xl min-w-0">Por qué te va a gustar llevarlo con Jormenda</SectionTitle>
         <p className="max-w-3xl min-w-0 text-xl font-medium text-balance text-secondary lg:text-end lg:text-2xl">
           Hecho para ahorrarte papeleo, discusiones y dolores de cabeza. <strong className="font-medium text-main">El registro se lleva solo.</strong>
         </p>
-      </Reveal>
+      </div>
 
       <Reveal variants={staggerParent()} className="flex flex-col gap-4">
         <div className="flex flex-col gap-4 lg:flex-row">
-          <BentoTile className="bg-brand text-on-brand lg:w-7/12 lg:flex-row lg:items-center">
-            <div className="flex flex-col gap-2 lg:w-5/12 lg:shrink-0 lg:self-end">
+          <BentoTile className="bg-brand text-on-brand lg:w-7/12 xl:flex-row xl:items-center">
+            <div className="flex flex-col gap-2 xl:w-5/12 xl:shrink-0 xl:self-end">
               <SectionTitle size="feature" tone="light">Sabes cómo va tu equipo</SectionTitle>
               <p className="text-sm text-on-brand/80 lg:text-base">Quién ya empezó, quién está en pausa y quién terminó, sin llamarle a nadie.</p>
             </div>
@@ -40,7 +40,7 @@ export const Bento = () => {
             <span className="absolute inset-0 bg-linear-to-t from-main/80 via-main/25 to-transparent" />
             <ul aria-hidden="true" className="relative flex flex-col items-start gap-2 text-sm font-medium lg:text-base">
               {NO_EQUIPMENT.map((item) => (
-                <li key={item.label} className="flex items-center gap-2 rounded-xl bg-card py-2 pr-4 pl-2 text-main">
+                <li key={item.label} className="flex items-center gap-2 rounded-3xl bg-card py-2 pr-4 pl-2 text-main">
                   <span className={cn('flex size-6 items-center justify-center rounded-full', item.kept ? 'bg-success text-on-brand' : 'bg-line')}>
                     {item.kept ? <HiOutlineCheck className="size-4" /> : <HiOutlineXMark className="size-4" />}
                   </span>

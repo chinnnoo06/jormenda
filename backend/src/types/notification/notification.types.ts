@@ -18,7 +18,7 @@ export type TNotifyInput = {
 
 // Instancia (el job la guarda con save()) con la empresa siempre incluida
 export type TPendingEmailNotification = Notification & {
-    company: Pick<Company, 'legalName'>
+    company: Pick<Company, 'tradeName'>
 }
 
 export type TNotificationCorrection = Pick<Correction, 'id' | 'companyId' | 'workerId'>

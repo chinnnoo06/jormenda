@@ -6,13 +6,15 @@ export type TOwnerMeQuery = {
     avatar: string | null
     company: {
         id: number
-        legalName: string
-        tradeName: string | null
+        legalName: string | null
+        tradeName: string
         logo: string | null
         validationStatus: ValidationStatus
+        rejectionReason: string | null
         isSuspended: boolean
         suspensionReason: string | null
         timeZone: string
+        trialEndsAt: string | null
     }
 }
 

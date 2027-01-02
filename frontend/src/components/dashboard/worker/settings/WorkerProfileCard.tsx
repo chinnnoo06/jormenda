@@ -3,7 +3,7 @@ import type { TWorkerProfile } from '@/schemas/user/worker/worker.schemas';
 import { ageOn } from '@/utils/age';
 import { getUploadUrl } from '@/utils/files';
 import { formatLocalDate, todayIn } from '@/utils/formatDate';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { Avatar } from '@/components/dashboard/ui/data-display/Avatar';
 import { Card } from '@/components/dashboard/ui/data-display/Card';
 import { InfoList } from '@/components/dashboard/ui/data-display/InfoList';

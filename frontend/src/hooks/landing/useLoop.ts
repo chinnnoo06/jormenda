@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
-/**
- * Pasos en bucle mientras la pieza está a la vista. Con movimiento reducido se queda
- * en el último, que siempre es el estado completo.
- */
-export function useLoop<T extends HTMLElement = HTMLDivElement>(steps: number, ms = 1100, hold = 2) {
-  const ref = useRef<T>(null);
+type TUseLoopParams = { steps: number; ms?: number; hold?: number };
+
+// Pasos en bucle mientras la pieza está a la vista. Con movimiento reducido se queda en el último, que siempre es el estado completo.
+export const useLoop = ({ steps, ms = 1100, hold = 2 }: TUseLoopParams) => {
+  const ref = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(steps - 1);
   useEffect(() => {
     const el = ref.current;
@@ -27,4 +26,4 @@ export function useLoop<T extends HTMLElement = HTMLDivElement>(steps: number, m
     };
   }, [steps, ms, hold]);
   return { ref, step };
-}
+};

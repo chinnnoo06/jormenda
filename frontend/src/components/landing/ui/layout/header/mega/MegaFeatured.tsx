@@ -7,7 +7,7 @@ import { cn } from '@/utils/cn';
 
 export const MegaFeatured = ({ entry }: { entry: TNavEntry }) => {
   return (
-    <Link to={entry.href} className={cn('group relative flex min-h-78 w-110 flex-col justify-end overflow-hidden rounded-xl bg-brand/10 p-4 outline-none', entry.photo && 'text-on-brand')}>
+    <Link to={entry.href} className={cn('group relative flex min-h-78 w-80 flex-col xl:w-110 justify-end overflow-hidden rounded-3xl bg-brand/10 p-4 outline-none', entry.photo && 'text-on-brand')}>
       {entry.photo && (
         <>
           {/* El acercamiento de la foto es lento a propósito (700 ms): a 300 se ve brusco. */}

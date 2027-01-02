@@ -3,6 +3,8 @@ dotenv.config();
 
 export const DATABASE_URL = process.env.DATABASE_URL!
 export const UPLOADS_PATH = process.env.UPLOADS_PATH || 'src/uploads'
+// El video de la demo, dentro de UPLOADS_PATH (se sirve en /files como las imágenes)
+export const DEMO_VIDEO_FILE = process.env.DEMO_VIDEO_FILE || 'demo/jormenda-demo.mp4'
 export const SECRET_KEY = process.env.SECRET_KEY!
 export const ADMIN_SECRET_KEY = process.env.ADMIN_SECRET_KEY!
 export const FRONTEND_URL = process.env.FRONTEND_URL!

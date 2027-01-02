@@ -1,14 +1,12 @@
 import { CompanyForAdminSchema, CompanyForOwnerSchema, CompanyPlanSchema, type TCompanyForAdmin, type TCompanyForOwner, type TCompanyPlan } from '@/schemas/company/company.schemas';
 import {
-  ApproveCompanyFormSchema,
   RejectCompanyFormSchema,
-  ResubmitCompanyFormSchema,
+  SubmitCompanyFormSchema,
   SuspendCompanyFormSchema,
   UpdateCompanyFormSchema,
   UpdateCompanyLegalNameFormSchema,
-  type TApproveCompanyForm,
   type TRejectCompanyForm,
-  type TResubmitCompanyForm,
+  type TSubmitCompanyForm,
   type TSuspendCompanyForm,
   type TUpdateCompanyForm,
   type TUpdateCompanyLegalNameForm,
@@ -17,7 +15,7 @@ import { ImageFileSchema } from '@/schemas/common/common.form.schemas';
 import { CompaniesResponseSchema, type TCompaniesResponse } from '@/schemas/company/company.response.schemas';
 import { SuccessResponseSchema } from '@/schemas/common/common.response.schemas';
 import type { TActionState } from '@/types/dashboard/common';
-import type { TCompanyStatusFilter } from '@/schemas/company/company.schemas';
+import { isValidationFilter, type TCompanyStatusFilter } from '@/schemas/company/company.schemas';
 import { api, isAccountStateError, isNoSessionError, isNotFoundError, parseApiError } from '../api';
 
 // --- Dueño ---
@@ -94,21 +92,22 @@ export const deleteCompanyLogo = async (): Promise<TActionState> => {
   }
 };
 
-export const resubmitCompany = async (data: TResubmitCompanyForm): Promise<TActionState> => {
-  const parsed = ResubmitCompanyFormSchema.safeParse(data);
+export const submitCompany = async (data: TSubmitCompanyForm): Promise<TActionState> => {
+  const parsed = SubmitCompanyFormSchema.safeParse(data);
 
   if (!parsed.success) {
     return { error: 'Datos inválidos', success: '' };
   }
 
   try {
-    const { data: json } = await api.patch('/company/resubmit', parsed.data);
+    const { data: json } = await api.patch('/company/submit', parsed.data);
 
     const result = SuccessResponseSchema.safeParse(json);
-    if (!result.success) return { error: 'Respuesta inesperada de PATCH /company/resubmit', success: '' };
+    if (!result.success) return { error: 'Respuesta inesperada de PATCH /company/submit', success: '' };
 
     return { error: '', success: result.data.message };
   } catch (error) {
+    if (isNoSessionError(error) || isAccountStateError(error)) throw error;
     const { message, code } = parseApiError(error);
     return { error: message, success: '', code };
   }
@@ -118,7 +117,7 @@ export const resubmitCompany = async (data: TResubmitCompanyForm): Promise<TActi
 
 // Una página de la lista de empresas. El filtro es de validación (status) o de servicio (serviceStatus): el backend no deja mandar los dos.
 export const getCompanies = async (cursor: number | null, search: string, filter?: TCompanyStatusFilter): Promise<TCompaniesResponse> => {
-  const isValidation = filter === 'pending' || filter === 'rejected';
+  const isValidation = !!filter && isValidationFilter(filter);
 
   const { data } = await api.get('/admin/companies', {
     params: {
@@ -150,12 +149,9 @@ export const getCompanyForAdmin = async (companyId: string): Promise<TCompanyFor
   }
 };
 
-export const approveCompany = async (companyId: TCompanyForAdmin['id'], data: TApproveCompanyForm): Promise<TActionState> => {
-  const parsed = ApproveCompanyFormSchema.safeParse(data);
-  if (!parsed.success) return { error: 'Datos inválidos', success: '' };
-
+export const approveCompany = async (companyId: TCompanyForAdmin['id']): Promise<TActionState> => {
   try {
-    const { data: json } = await api.patch(`/admin/companies/${companyId}/approve`, { ...parsed.data, note: parsed.data.note || undefined });
+    const { data: json } = await api.patch(`/admin/companies/${companyId}/approve`);
 
     const result = SuccessResponseSchema.safeParse(json);
     if (!result.success) return { error: 'Respuesta inesperada de PATCH /admin/companies/:companyId/approve', success: '' };

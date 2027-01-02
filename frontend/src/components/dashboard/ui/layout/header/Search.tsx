@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { HiOutlineMagnifyingGlass } from 'react-icons/hi2';
 import { cn } from '@/utils/cn';
-import { isMacPlatform } from '@/utils/platform';
+import { isMacPlatform } from '@/utils/dashboard/platform';
 import { IconButton } from '../../buttons/IconButton';
 
 type TSearchProps = {

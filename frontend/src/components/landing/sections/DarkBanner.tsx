@@ -1,25 +1,45 @@
 import type { ReactNode } from 'react';
 import { Art } from '@/components/landing/illustrations/Art';
 import { LinkButton } from '@/components/landing/ui/buttons/LinkButton';
-import { GAP, H2, LANDING_SHELL } from '@/components/landing/ui/styles';
+import { Reveal } from '@/components/landing/ui/Reveal';
+import { SectionTitle } from '@/components/landing/ui/SectionTitle';
 import type { TArtName } from '@/types/landing/art';
 import type { TCta } from '@/types/landing/sections';
-import { cn } from '@/utils/cn';
+import { fadeUpScale } from '@/utils/motion/reveal';
 
-/** Bloque oscuro con una pieza al lado. */
-export function DarkBanner({ id, title, text, cta, art, children, note }: { id?: string; title: ReactNode; text: string; cta?: TCta; art?: TArtName; children?: ReactNode; note?: string }) {
-  return (
-    <section id={id} className={cn(LANDING_SHELL, GAP)}>
-      <div className="relative grid grid-cols-1 items-center gap-10 overflow-hidden rounded-landing-card-sm bg-main p-6.5 py-12.5 text-on-brand md:min-h-130 md:grid-cols-2 md:gap-20 md:rounded-landing-card md:p-25">
-        <div>
-          <h2 className={H2}>{title}</h2>
-          <p className="mt-5 max-w-150 text-[17px]/[1.45] text-on-brand/80 md:mt-7 md:text-[21px]/[1.45]">{text}</p>
-          {cta && <LinkButton href={cta[1]} className="mt-7.5 md:mt-10">{cta[0]}</LinkButton>}
+type TDarkBannerProps = {
+  id?: string;
+  title: string;
+  text: string;
+  cta?: TCta;
+  art?: TArtName;
+  children?: ReactNode;
+  note?: string;
+};
+
+// Caja oscura: el texto a la izquierda y a la derecha una ilustración (`art`) o una pieza propia (`children`).
+export const DarkBanner = ({ id = 'destacado', title, text, cta, art, children, note }: TDarkBannerProps) => (
+  <section id={id} className="mx-auto mt-24 flex w-full max-w-[1600px] flex-col gap-8 px-4 lg:mt-32 lg:px-8">
+    <Reveal variants={fadeUpScale} className="flex flex-col gap-8 overflow-hidden rounded-3xl bg-main p-6 text-on-brand lg:flex-row lg:items-center lg:gap-24 lg:p-12">
+      <div className="flex min-w-0 flex-col items-start gap-8 lg:w-1/2">
+        <div className="flex flex-col gap-4">
+          <SectionTitle tone="light">{title}</SectionTitle>
+          <p className="max-w-2xl text-base text-on-brand/80 lg:text-lg">{text}</p>
         </div>
-        {art && <div aria-hidden="true" className="flex justify-center text-[min(13px,3.4vw)] md:text-[17px]"><Art name={art} /></div>}
-        {children}
+        {cta && <LinkButton href={cta[1]}>{cta[0]}</LinkButton>}
       </div>
-      {note && <p className="mt-4.5 text-[13px]/[1.5] text-secondary md:text-[15px]">{note}</p>}
-    </section>
-  );
-}
+      {(art || children) && (
+        <div className="flex min-w-0 justify-center lg:w-1/2">
+          {art ? (
+            <div aria-hidden="true" className="text-xs sm:text-sm lg:text-base">
+              <Art name={art} />
+            </div>
+          ) : (
+            children
+          )}
+        </div>
+      )}
+    </Reveal>
+    {note && <p className="text-sm text-secondary lg:text-base">{note}</p>}
+  </section>
+);

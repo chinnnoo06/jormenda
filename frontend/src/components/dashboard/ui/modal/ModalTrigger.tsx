@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useModal } from '@/hooks/ui/useModal';
+import { useModal } from '@/hooks/dashboard/useModal';
 
 type TModalTriggerProps = {
   /** El botón que abre el modal. */

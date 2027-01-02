@@ -1,8 +1,8 @@
 import { Router } from "express"
 import { authWorker } from "../../middleware/auth"
 import { workerLegalAccepted } from "../../middleware/legal"
-import { companyApproved } from "../../middleware/company/company"
-import { planActive } from "../../middleware/company/servicePeriod"
+import { companyAccess } from "../../middleware/company/company"
+import { serviceActive } from "../../middleware/company/servicePeriod"
 import { handleInputErrors } from "../../middleware/reqValidation"
 import { validateCreateTimeRecordInput, validateGetTimeRecordsQueryParams } from "../../middleware/workday/timeRecord"
 import { TimeRecordController } from "../../controllers/workday/TimeRecord.controller"
@@ -17,7 +17,7 @@ import { IncidentController } from "../../controllers/workday/Incident.controlle
 
 const router: Router = Router()
 
-router.use(authWorker, workerLegalAccepted, companyApproved)
+router.use(authWorker, workerLegalAccepted, companyAccess)
 
 router.get('/today',
     TimeRecordController.getToday
@@ -42,7 +42,7 @@ router.get('/report',
 )
 
 router.post('/records',
-    planActive,
+    serviceActive,
     validateCreateTimeRecordInput,
     handleInputErrors,
     TimeRecordController.createTimeRecord
@@ -63,14 +63,14 @@ router.get('/corrections',
 )
 
 router.post('/corrections',
-    planActive,
+    serviceActive,
     validateCreateCorrectionInput,
     handleInputErrors,
     CorrectionController.createCorrectionRequest
 )
 
 router.post('/corrections/:correctionId/response',
-    planActive,
+    serviceActive,
     validateCorrectionIdParam,
     validateRespondCorrectionInput,
     handleInputErrors,

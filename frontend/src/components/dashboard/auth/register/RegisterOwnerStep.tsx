@@ -3,7 +3,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { RegisterOwnerFormSchema, type TRegisterOwnerForm } from '@/schemas/auth/auth.form.schemas';
 import { PASSWORD_HELP } from '@/utils/data/dashboard/formOptions';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { ActionButton } from '../../ui/buttons/ActionButton';
 import { FormSection } from '../../ui/form/FormSection';
 import { HelpText } from '../../ui/form/HelpText';

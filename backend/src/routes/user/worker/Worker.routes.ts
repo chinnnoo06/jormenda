@@ -1,7 +1,7 @@
 import { Router } from "express"
 import { authWorker } from "../../../middleware/auth"
 import { workerLegalAccepted } from "../../../middleware/legal"
-import { companyApproved } from "../../../middleware/company/company"
+import { companyAccess } from "../../../middleware/company/company"
 import { WorkerController } from "../../../controllers/user/worker/Worker.controller"
 import { NotificationController } from "../../../controllers/Notification.controller"
 import { validateGetNotificationsQueryParams, validateNotificationExistsForWorker, validateNotificationIdParam } from "../../../middleware/notification"
@@ -12,31 +12,31 @@ const router: Router = Router()
 router.use(authWorker, workerLegalAccepted)
 
 router.get('/',
-    companyApproved,
+    companyAccess,
     WorkerController.getWorkerProfile
 )
 
 // --- Notificaciones ---
 
 router.get('/notifications',
-    companyApproved,
+    companyAccess,
     validateGetNotificationsQueryParams,
     handleInputErrors,
     NotificationController.getNotificationsForWorker
 )
 
 router.get('/notifications/unread-count',
-    companyApproved,
+    companyAccess,
     NotificationController.getUnreadCountForWorker
 )
 
 router.patch('/notifications/read-all',
-    companyApproved,
+    companyAccess,
     NotificationController.markAllAsReadForWorker
 )
 
 router.patch('/notifications/:notificationId/read',
-    companyApproved,
+    companyAccess,
     validateNotificationIdParam,
     handleInputErrors,
     validateNotificationExistsForWorker,

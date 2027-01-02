@@ -3,7 +3,7 @@ import type { TWorkerToday } from '@/schemas/workday/time-record/time-record.res
 import { WORKDAY_STATE } from '@/utils/data/dashboard/punchLabels';
 import { formatMinutes } from '@/utils/formatHours';
 import { getUploadUrl } from '@/utils/files';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { Badge } from '@/components/dashboard/ui/data-display/Badge';
 import { ProgressBar } from '@/components/dashboard/ui/feedback/ProgressBar';
 import { DataTableColumnHeader } from '@/components/dashboard/ui/table/DataTableColumnHeader';

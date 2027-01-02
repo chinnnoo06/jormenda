@@ -1,8 +1,8 @@
 import { HiOutlineArrowRight } from 'react-icons/hi2';
 import type { TCorrection } from '@/schemas/workday/correction/correction.schemas';
 import { CORRECTION_KIND } from '@/utils/data/dashboard/correctionLabels';
-import { correctionTarget } from '@/utils/correction';
-import { getInitials } from '@/utils/initials';
+import { correctionTarget } from '@/utils/dashboard/correction';
+import { getInitials } from '@/utils/dashboard/initials';
 import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
 import { Card } from '@/components/dashboard/ui/data-display/Card';
 import { EmptyState } from '@/components/dashboard/ui/feedback/EmptyState';

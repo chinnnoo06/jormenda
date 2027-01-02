@@ -26,17 +26,16 @@ export const AdminCompanyDetailPage = () => {
   if (company === null) return <NotFoundPage embedded />;
 
   const isPendingValidation = company.validationStatus === 'pending';
-  const isApproved = company.validationStatus === 'approved';
 
   return (
     <>
       <PageHeading
         back={{ href: '/admin/empresas', label: 'Empresas' }}
-        title={company.tradeName ?? company.legalName}
+        title={company.tradeName}
         description={
           <span className="flex flex-wrap items-center gap-2">
-            {company.tradeName && `${company.legalName} `}
-            <CompanyStatusBadges validation={company.validationStatus} service={company.service?.status} />
+            {company.legalName && `${company.legalName} `}
+            <CompanyStatusBadges validation={company.validationStatus} service={company.service.status} />
           </span>
         }
         actions={
@@ -51,7 +50,7 @@ export const AdminCompanyDetailPage = () => {
                 <ApproveCompanyButton company={company} />
               </>
             )}
-            {isApproved && (company.isSuspended ? <ReactivateCompanyButton company={company} /> : <SuspendCompanyButton company={company} />)}
+            {company.isSuspended ? <ReactivateCompanyButton company={company} /> : <SuspendCompanyButton company={company} />}
           </>
         }
       />

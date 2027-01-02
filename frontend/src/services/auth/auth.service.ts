@@ -81,17 +81,15 @@ export const registerOwner = async (data: TRegisterForm): Promise<TActionState> 
     return { error: 'Datos inválidos', success: '' };
   }
 
-  const { token, company, owner, acceptPrivacy } = parsed.data;
-  const { companyLogo, tradeName, ...companyFields } = company;
+  const { company, owner, acceptPrivacy } = parsed.data;
+  const { companyLogo, ...companyFields } = company;
   const { ownerAvatar, ...ownerFields } = owner;
 
   const formData = new FormData();
 
-  formData.append('token', token);
   formData.append('acceptPrivacy', String(acceptPrivacy));
 
   Object.entries(companyFields).forEach(([key, value]) => formData.append(`company[${key}]`, value));
-  if (tradeName) formData.append('company[tradeName]', tradeName);
   Object.entries(ownerFields).forEach(([key, value]) => formData.append(`owner[${key}]`, value));
 
   if (companyLogo) formData.append('companyLogo', companyLogo);

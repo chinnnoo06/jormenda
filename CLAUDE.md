@@ -50,6 +50,7 @@ JORMENDA/
   - **Conservación** (Octava): por lo menos el último año y un año después de terminada la relación laboral.
   - **Documentos** (Novena): autenticidad, integridad, confidencialidad y **no repudio** (cada acción atribuible a quien la hizo).
   - Biométricos permitidos solo si son estrictamente necesarios, como datos sensibles (Décima); jornada híbrida y teletrabajo (Décima Primera).
+  - **Implementación** (verificado en análisis de despachos el 2026-12-31, no contra el DOF): adecuar los contratos individuales y, en su caso, colectivos para incluir el uso del sistema (Décima Primera, fr. I) y capacitar a todas las personas trabajadoras para registrar, generar incidencias y consultar su información. Lo dice la Guía STPS de la landing.
   - **Qué significa para Jormenda:** sirve igual a una empresa obligada que a una exenta: las exentas siguen sujetas a los límites y al pago de extras, así que el valor es calcular bien las extras y tener evidencia (art. 784). Cubierto: incidencias, CURP, plazo de 15 días, exportación en CSV y PDF (la disposición Séptima pide **JSON o CSV**, y PDF: con CSV basta). Fuera del MVP (decidido el 2026-12-18): **registro alternativo / marcar sin conexión**.
 - Transporte: la NOM-087-SCT-2-2017 limita la **conducción** a 14 h, con 8 h de descanso continuo y pausas de 30 min cada 5 h.
 - Embarazo y lactancia (verificado contra la LFT vigente, última reforma DOF 14-05-2026, el 2026-12-15; la reforma de la jornada no tocó estos artículos): art. 166, si se pone en peligro su salud o la del producto, no pueden hacer horas extra, trabajo nocturno industrial ni trabajar en comercios o servicios después de las 22:00, sin perjuicio de su salario; art. 170, fr. IV, lactancia hasta 6 meses con dos reposos de media hora al día o, por acuerdo, la jornada reducida una hora; fr. I, nada de esfuerzos considerables durante el embarazo; fr. II, 6 semanas de descanso antes y 6 después del parto. **No codificar cifras legales en duro**: van en tablas de configuración (`reglas_anuales`).
@@ -60,32 +61,37 @@ JORMENDA/
 2. **Un solo flujo para todos los giros:** entrada, inicio de descanso, fin de descanso y salida. Nada de botones específicos como "conduciendo" o "esperando carga". Lo específico de cada giro son avisos.
 3. **Registros inmutables.** Los registros de jornada son de solo inserción. Toda corrección crea una entrada nueva en una bitácora (valor anterior, valor nuevo, autor, fecha, motivo). Nada se borra.
 4. **Transparencia para el trabajador.** Si el patrón corrige un registro, el trabajador recibe aviso y puede aceptarlo o impugnarlo; la marca "en desacuerdo" es permanente.
-5. **Reglas como datos.** Giros, avisos, reglas por año, plazos, motivos de corrección y planes viven en tablas, no en el código.
+5. **Reglas como datos.** Giros, avisos, reglas por año, plazos, motivos de corrección y tramos de precio viven en tablas, no en el código.
 6. **Multiempresa desde el día uno.** Todo cuelga de `empresa_id` y cada consulta filtra por la empresa del usuario autenticado. La empresa y el trabajador salen siempre de la sesión, nunca de la URL.
 
 ## Roles
 
-- **Administrador (yo):** panel mínimo. Genera y revoca invitaciones, valida (aprueba/rechaza) empresas, cambia la razón social de una empresa (con motivo), registra periodos de servicio pagados fuera de la plataforma (y anula los mal capturados), suspende/reactiva. Filtra empresas por estado de validación **o** por estado de servicio (para saber a quién cobrarle) y ve la bitácora de cada empresa, solo de la empresa y sus periodos (nunca de los trabajadores). Tabla y login propios.
-- **Dueño / propietario (cliente):** registra su empresa por invitación; da de alta trabajadores; ve horas, extras y alertas; ve la bitácora de su empresa (todo, salvo lo interno del admin: periodos anulados y notas de pago); aprueba, rechaza o realiza correcciones; ve su plan y vigencia; exporta reportes (PDF y Excel o CSV; dentro del MVP desde el 2026-12-15).
+- **Administrador (yo):** panel mínimo. Valida (aprueba/rechaza) empresas, cambia la razón social de una empresa (con motivo), registra los pagos hechos fuera de la plataforma como periodos de servicio (lugares, ciclo y meses; anula los mal capturados), suspende/reactiva. Filtra empresas por estado de validación **o** por estado de servicio (para saber a quién cobrarle) y ve la bitácora de cada empresa, solo de la empresa y sus periodos (nunca de los trabajadores). Ve quién pidió la demo en video, solo en consulta (rehecho el 2027-01-02: ya no invita ni reenvía). Tabla y login propios.
+- **Dueño / propietario (cliente):** registra su empresa solo (registro público, 15 días de prueba) y la activa con sus datos legales; da de alta trabajadores; ve horas, extras y alertas; ve la bitácora de su empresa (todo, salvo lo interno del admin: periodos anulados y notas de pago); aprueba, rechaza o realiza correcciones; ve sus lugares, vigencia y beneficios de fundadora; exporta reportes (PDF y Excel o CSV; dentro del MVP desde el 2026-12-15).
 - **Trabajador:** activa su cuenta con enlace; marca su jornada; ve su resumen de horas (ordinarias y extras), avisos e historial, y descarga su historial (solo horas); solicita correcciones e impugna cambios. En el MVP **no ve salarios ni montos** (ni su salario ni el pago estimado).
 
 ## Flujo principal
 
-1. Venta y pago por WhatsApp (fuera de la plataforma). No hay registro público ni pago en línea.
-2. El admin genera un enlace de invitación (token aleatorio, un solo uso, caduca en 72 h) y lo envía.
-3. El dueño llena un solo formulario: datos de la empresa + sus datos (correo y teléfono obligatorios) + contraseña + aceptación de aviso de privacidad y términos. Se crean la empresa y el dueño **en una sola transacción**. Estado de la empresa: `pendiente`.
-4. El dueño recibe un correo para verificar su cuenta; no puede iniciar sesión hasta verificarlo (si lo intenta, se le reenvía).
-5. Mientras la empresa está pendiente, rechazada o suspendida, no puede operar (bloqueo real en servidor con el middleware `companyApproved`, no solo en la UI).
-6. El admin valida (RFC en el portal del SAT, manual) y aprueba o rechaza con motivo. Al aprobar, registra el periodo de servicio pagado. Si la rechaza, el dueño ve el motivo, corrige sus datos (incluidos los legales) y la vuelve a enviar a revisión.
-7. El dueño da de alta trabajadores y genera para cada uno un enlace de activación; el trabajador define su propia contraseña.
+Rehecho el 2026-12-30 (registro público y precios por lugares; ya no hay invitaciones ni planes fijos):
+
+1. **Registro público:** el dueño llena un formulario corto: nombre de la empresa, giro, estado, zona horaria y día de inicio de semana + sus datos (correo y teléfono obligatorios) + contraseña + aceptación de aviso de privacidad y términos. Se crean la empresa y el dueño **en una sola transacción**. Estado de validación: `sin_enviar`. Sin datos legales todavía.
+2. El dueño verifica su correo (no puede iniciar sesión antes; si lo intenta, se le reenvía). **Al verificarlo empieza la prueba de 15 días** (`prueba_termina_en` = hoy + 15 − 1, en la zona de la empresa).
+3. **Prueba:** opera completo, con hasta 10 trabajadores activos, sin que nadie valide nada.
+4. **Activar la cuenta:** cuando quiere contratar, captura sus datos legales (tipo de persona, razón social, RFC, domicilio y estado) y la manda a validación (`pendiente`). Puede hacerlo durante la prueba o después.
+5. El admin valida (RFC en el portal del SAT, manual) y aprueba o rechaza con motivo. Aprobar ya no registra un periodo. Si la rechaza, el dueño ve el motivo, corrige y la vuelve a enviar.
+6. **Pago (MVP: por fuera, WhatsApp o transferencia):** el admin registra el periodo pagado (lugares, mensual o anual, meses). Si se registra durante la prueba, empieza el día siguiente a que termine. Después del MVP, el pago será en línea y automático (sin que el admin registre nada).
+7. **Si no paga:** al terminar la prueba queda **solo consulta** 30 días (consulta y exporta; no marca ni edita) y después **bloqueada** (solo ve su plan, activa su cuenta y acepta lo legal). Nunca se borran datos: al registrarse su pago vuelve a operar.
+8. El dueño da de alta trabajadores y genera para cada uno un enlace de activación; el trabajador define su propia contraseña.
 8. Uso diario: checks, avisos, correcciones, reportes.
 
 ## Modelo de datos (borrador)
 
 ```
-empresas            id, tipo_persona (fisica|moral), razon_social, nombre_comercial?, rfc, giro_id,
-                    domicilio, estado_id, zona_horaria, logo?, estado_validacion (pendiente|aprobada|rechazada),
-                    motivo_rechazo?, validada_por (admin)?, validada_en?, suspendida, motivo_suspension?
+empresas            id, tipo_persona? (fisica|moral), razon_social?, nombre_comercial (obligatorio), rfc?, giro_id,
+                    domicilio?, estado_id, zona_horaria, logo?, estado_validacion (sin_enviar|pendiente|aprobada|rechazada),
+                    motivo_rechazo?, validada_por (admin)?, validada_en?, suspendida, motivo_suspension?,
+                    prueba_termina_en? (se llena al verificar el correo), fundadora_desde? (inicio de su primer periodo)
+                    (los datos legales y el domicilio se capturan al activar la cuenta)
                     (sin public_id: la empresa nunca va en la URL)
 inicio_semana       id, empresa_id, dia_inicio_semana, vigente_desde (fecha local)   (solo inserción; el vigente
 (CompanyWeekStart)  en una fecha = el vigente_desde más reciente <= esa fecha; la primera fila, con el día que elige el
@@ -127,19 +133,16 @@ correcciones        id, public_id, empresa_id, trabajador_id, registro_id? (la m
                     tipo_marca, fecha_local, zona_horaria, hora_anterior?, hora_pedida?, hora_aplicada?,
                     motivo_id, nota?, estado (pendiente|aprobada|rechazada|esperando_respuesta|aceptada|impugnada),
                     resuelto_por_dueño_id?, resuelto_en?, motivo_rechazo?, respondido_en?, comentario_respuesta?
-invitaciones        id, tipo (empresa_nueva; dueno_adicional preparado para después), empresa_id?,
-                    nota_destinatario? (a quién se envió, p. ej. "Transportes Pérez - Juan"),
-                    token_hash, expira_en, usada_en, revocada_en, creada_por (admin)
-                    (solo para empresas; la activación del trabajador va en tokens_trabajador)
-                    (sin campo de estado: válida = no usada, no revocada y no vencida; al usarla,
-                    usada_en y empresa_id se llenan en la misma transacción que crea la empresa y el dueño)
-periodos_servicio   id, empresa_id, plan_id, meses, fecha_inicio, fecha_fin (inclusive), cortado_en?,
-(ServicePeriod)     monto_centavos (precio del plan × meses al registrarlo; no se captura), nota?,
-                    registrado_por (admin), anulado_en?, anulado_por (admin)?, motivo_anulacion?
+periodos_servicio   id, empresa_id, tipo (renovacion|ampliacion), lugares, ciclo (mensual|anual), meses,
+(ServicePeriod)     fecha_inicio, fecha_fin (inclusive), cortado_en?, precio_mensual_centavos (foto), descuento_porcentaje,
+                    monto_centavos (subtotal sin IVA, calculado; no se captura), iva_porcentaje (foto), iva_centavos,
+                    total_centavos (lo que se cobra), es_cortesia (sin costo), origen (manual|en_linea), referencia_pago?, nota?,
+                    registrado_por (admin)? (null en pagos en línea), anulado_en?, anulado_por (admin)?, motivo_anulacion?
                     (solo inserción; sin encimarse; fin efectivo = cortado_en ?? fecha_fin; los anulados
                     no cuentan para nada; solo se edita la nota)
-planes (Plan)       id, nombre, limite_trabajadores, precio_mensual_centavos (sin IVA), activo
-                    (por seed: Inicial 10 / $450, Pyme 20 / $850, Empresa 100 / $3,500)
+precios_por_tramo   id, min_trabajadores (único), max_trabajadores?, base_centavos?, por_trabajador_centavos?
+(PricingTier)       (precio graduado, sin IVA; por seed: 1–10 base $299; 11–50 $27 por lugar; 51–250 $23; 251–500 $20;
+                    más de 500: precio que captura el admin)
 avisos_privacidad   id, audiencia (owner|worker), version, contenido (Markdown), publicado_en
 (PrivacyNotice)     (versiones inmutables; la vigente es la de publicado_en más reciente <= ahora, por audiencia)
 terminos            id, version, contenido (Markdown), publicado_en               (contrato de uso del dueño)
@@ -173,8 +176,15 @@ administradores     id, nombre, email, correo_pendiente? (cambio de correo sin c
                     sin bitácora)
 bitacora            empresa_id, entidad, entidad_id, accion, valor_anterior, valor_nuevo, motivo?,
 (AuditLog)          actor_type (owner|worker|admin), actor_id, fecha   (solo inserción)
+solicitudes_demo    id, nombre_completo, email (único: una fila por correo), telefono, empresa, trabajadores, giro_id,
+(DemoRequest)       privacidad_aceptada_en, token_hash (único, no vence), vista_en? (la primera vez que abrió el video),
+                    veces_vista   (rehecho el 2027-01-02: solo del formulario de la landing; el enlace llega por correo para
+                    tener correos reales, no para proteger el video; pedirla otra vez actualiza sus datos y cambia el token;
+                    el admin solo consulta)
 configuracion       llave, valor (entero), descripcion   (configuración general: días "por vencer" (15),
-(Setting)           días de gracia (7)…; las reglas legales por año van en reglas_anuales)
+(Setting)           días de gracia (7), prueba (15 días, 10 trabajadores, 30 días de solo consulta), meses pagados del anual (10),
+                    fundadoras (10 lugares, 20 %, 24 meses, +20 % lugares hasta 50 por 12 meses, fecha límite)…;
+                    las reglas legales por año van en reglas_anuales)
 ```
 
 Notas:
@@ -193,35 +203,39 @@ Notas:
   - Cada registro de jornada guarda su propia `zona_horaria` y su `fecha_local`, calculadas al insertar. Los cálculos y la presentación de un registro usan **esos valores**, nunca la zona actual de la empresa. Todos ven la hora del registro, no la de su dispositivo.
   - Cambiar la zona solo afecta a los registros nuevos; los `jornadas_diarias` ya calculados no se recalculan. Si el cambio ocurre con una jornada abierta, toda esa jornada usa la zona de su entrada.
 - Cambios de jornada aplican desde una fecha, sin recalcular el pasado. El salario se captura por semana (`salarios_semanales`), así que cada semana ya tiene el suyo.
-- El estado del servicio se calcula: vigente, por vencer (15 días), en gracia (7 días), vencido, suspendido. El 15 y el 7 van en una tabla de configuración, no en el código.
-- **Planes y periodos de servicio:**
-  - Tres planes fijos en la tabla `planes` (se cargan por seed, decidido el 2026-12-07): **Inicial** (hasta 10 trabajadores, $450 al mes), **Pyme** (hasta 20, $850) y **Empresa** (hasta 100, $3,500). Si llega un cliente con más de 100, se agrega un plan a la tabla (no hay "sin límite").
-  - **Precios sin IVA:** todavía no hay alta en el SAT para facturar. La UI (landing y "Mi plan") lo aclara: "Precios en pesos mexicanos, más IVA en caso de requerir factura". En el código no hay campo de IVA.
-  - El cobro sigue siendo por fuera (WhatsApp). **Para evitar errores de captura, el admin solo elige plan y meses (1 a 36):** no captura monto ni fechas. El monto del periodo (`monto_centavos`) = precio mensual del plan × meses, guardado como foto al registrarlo, así que cambiar precios no altera el historial. Sin descuentos.
-  - El fin siempre se calcula: inicio + meses − 1 día. El inicio también lo calcula el backend (ver abajo).
-  - Al aprobar una empresa se registra su primer periodo, que **empieza el día de la aprobación**. Al renovar, el periodo nuevo empieza el día siguiente al fin del anterior.
-  - Solo inserción y sin periodos encimados: una empresa tiene un solo periodo vigente a la vez.
-  - **Cambio de plan a mitad de periodo** (sin prorrateo, como Hostinger): el periodo nuevo empieza de inmediato (hoy) y se cobra completo. El periodo actual se corta llenando `cortado_en` con el día anterior; su `fecha_fin` original no se modifica.
-  - **Registrar un periodo nuevo (hecho el 2026-12-07):** el admin elige renovación o cambio de plan y la fecha de inicio la calcula el backend. Renovación con el servicio vigente, por vencer o en gracia → el día siguiente al fin del último periodo (cubre los días de gracia); renovación con el servicio ya vencido → hoy. Cambio de plan → hoy, y el periodo vigente se corta ayer. El estado del servicio (vigente, por vencer, en gracia, vencido) ya se calcula. Detalles en `backend/CLAUDE.md`.
-  - **Errores de captura (hecho el 2026-12-07):** un periodo no se edita. Si se capturó mal (plan, meses, renovación duplicada, empresa equivocada, pago que no llegó), el admin lo **anula** con motivo (queda en la bitácora y en el historial del admin, marcado; deja de contar para todo y el dueño ya no lo ve) y registra el correcto. Solo se puede anular el último periodo. Lo único editable es la nota, también con bitácora.
+- El estado del servicio se calcula: **prueba**, **prueba terminada (solo consulta, 30 días)**, **prueba bloqueada**, vigente, por vencer (15 días), en gracia (7 días), vencido, suspendido. Mientras no haya un periodo pagado ya iniciado, manda la prueba. Las cifras van en `configuracion`, no en el código.
+- **Precios por lugares (rehecho el 2026-12-30; ya no hay planes fijos):**
+  - La empresa contrata **lugares** (trabajadores activos a la vez). Precio mensual graduado por tramos (`precios_por_tramo`): los primeros 10 lugares cuestan $299 en total; del 11 al 50, $27 cada uno; del 51 al 250, $23; del 251 al 500, $20. Más de 500: el admin captura el precio mensual acordado. Ej.: 10 → $299, 50 → $1,379, 80 → $2,069.
+  - **Precios sin IVA, cobro con IVA** (decidido el 2026-12-31): los tramos y el precio de lista se guardan sin IVA; cada periodo guarda el subtotal, la tasa (foto de `configuracion`: `vat_percent` = 16; la tasa la decide quien cobra, que está en Guadalajara, así que es la misma para todos los clientes, también los de la frontera), el IVA y el total. La UI dice «Precios en pesos mexicanos, más IVA». Mientras no haya alta en el SAT no se debe cobrar IVA a nadie: el primer cobro real va después del alta. La factura (CFDI) usará esas tres cifras tal cual (después del MVP).
+  - **Cortesía** (decidido el 2026-12-31): el admin puede registrar un periodo sin costo (`es_cortesia`, con nota obligatoria): mismas reglas de fechas y lugares, total 0 y no cuenta para fundadoras. Lo registra siempre a mano, también cuando haya pagos en línea.
+  - **Mensual o anual:** el anual paga 10 meses por cada 12 (solo 12, 24 o 36 meses). Mensual: de 1 a 36 meses.
+  - **Fundadoras (automático):** las primeras 10 empresas cuyo primer pago se registra antes del 30-abr-2027. 20 % de descuento en los meses que caen dentro de los 24 meses desde su primer periodo (no se suma al anual: un mes con descuento = mensual × 0.8) y 20 % de lugares extra (máximo 50) durante 12 meses.
+  - **El admin solo elige tipo, lugares, ciclo y meses** (y la referencia del pago): no captura monto ni fechas. Precio mensual, descuento y monto se guardan como foto al registrar, así que cambiar precios no altera el historial. El panel muestra una cotización antes de confirmar.
+  - **Cotizar (2026-12-31):** el precio siempre lo calcula el backend, con las mismas funciones que al registrar. Cotizador público (landing, sin empresa: precio normal y el ejemplo de fundadora mientras la oferta siga abierta) y cotización del dueño en «Mi plan» (con sus fechas y su descuento de fundadora reales, sin estar aprobada). Más de 500 lugares: se acuerda por WhatsApp.
+  - El fin siempre se calcula: inicio + meses − 1 día. **Inicio:** el primer pago empieza el día siguiente al fin de la prueba si sigue vigente, o hoy; una renovación, el día siguiente al fin del último periodo si todavía está vigente, por vencer o en gracia, o hoy si ya venció.
+  - Solo inserción y sin periodos encimados: una empresa tiene un solo periodo vigente a la vez. Solo empresas aprobadas pueden registrar un pago.
+  - **Ampliar lugares a mitad de periodo** (justo: no se vuelve a cobrar lo pagado): el periodo vigente se corta ayer y el nuevo va de hoy **al mismo fin**; se cobra la diferencia mensual × meses restantes (redondeados hacia arriba), con el factor del anual y el descuento de fundadora si aplica.
+  - **Bajar de lugares solo al renovar**, y nunca por debajo de los trabajadores activos (409): el dueño primero da de baja a los que sobran (puede aunque su servicio esté vencido).
+  - Detalles en `backend/CLAUDE.md`.
+  - **Errores de captura (hecho el 2026-12-07):** un periodo no se edita. Si se capturó mal (lugares, meses, renovación duplicada, empresa equivocada, pago que no llegó), el admin lo **anula** con motivo (queda en la bitácora y en el historial del admin, marcado; deja de contar para todo y el dueño ya no lo ve) y registra el correcto. Solo se puede anular el último periodo; anular una ampliación le regresa su fin al periodo que cortó. Lo único editable es la nota, también con bitácora.
 - En las URLs se usa `public_id` (UUID), no el ID numérico, solo en recursos que viajan en la URL (trabajadores, correcciones, incidencias y notificaciones). La empresa no lo lleva. Excepción: las rutas del admin (`/api/admin/companies/:companyId`) sí llevan el `id` numérico de la empresa, porque el admin gestiona todas y su ruta está protegida con `authAdmin`.
 - Los nombres de este borrador están en español para describir; en el código todo va en inglés (ver `backend/CLAUDE.md`).
 
 ## Reglas de negocio clave
 
 - **Datos legales de la empresa** (`tipo_persona`, `razon_social`, `rfc`):
-  - Obligatorios al registrarse. La app valida el formato y el admin los valida manualmente antes de aprobar.
+  - Se capturan al **activar la cuenta** (no en el registro, desde el 2026-12-30), junto con el domicilio y el estado. La app valida el formato y el admin los valida manualmente antes de aprobar. Mientras no existen, los reportes dicen «Sin capturar».
   - Una vez **aprobada** la empresa, el dueño **no** puede editarlos ni solicitar su cambio desde la app (no hay formulario de solicitud; sale del MVP). Si necesita cambiar la razón social, contacta al admin por fuera (WhatsApp o correo).
-  - **Única excepción: empresa rechazada.** Mientras su estado sea `rechazada`, el dueño puede corregir `tipo_persona`, `razon_social` y `rfc`, además de `domicilio` y `estado` (lo que puede motivar un rechazo; el giro y lo demás los corrige cuando ya esté aprobada), y volver a enviarla a revisión: vuelve a `pendiente` y se borra el motivo de rechazo. Misma validación que en el registro (formato según el tipo de persona). No va a la bitácora: la empresa nunca operó.
+  - **Única excepción: empresa rechazada.** Mientras su estado sea `rechazada` (o `sin_enviar`, que es la primera captura), el dueño puede corregir `tipo_persona`, `razon_social` y `rfc`, además de `domicilio` y `estado` (lo que puede motivar un rechazo; el giro y lo demás los corrige cuando ya esté aprobada), y volver a enviarla a revisión: vuelve a `pendiente` y se borra el motivo de rechazo. Misma validación que en el registro (formato según el tipo de persona). No va a la bitácora: los datos legales nunca operaron aprobados.
   - El admin puede cambiar **solo** la `razon_social` desde su panel, indicando un motivo; queda en la bitácora con valor anterior, nuevo y motivo (RF-ADM-12).
   - Una vez aprobada, `rfc` y `tipo_persona` nunca cambian, ni por el admin: si cambian, es otra empresa y otra cuenta.
-  - **Una cuenta = una zona horaria, una semana y un plan** (decidido el 2026-12-23). No hay centros de trabajo dentro de una cuenta: todo en ella comparte zona horaria, día de inicio de semana, domicilio, plan (límite de trabajadores) y reportes. **No se limita a una sucursal:** un patrón puede llevar varias sucursales en la misma cuenta si comparten zona horaria (p. ej. dos en la misma ciudad, 10 y 10 trabajadores en un plan de 20); cómo las organiza es decisión suya. Si tiene sucursales con otra zona horaria (otro estado), se recomienda una cuenta por cada una, con un correo de dueño distinto (el correo es el login), y las distingue con el nombre comercial (p. ej. «Abarrotes Pérez – Centro»). No hay reportes consolidados entre cuentas. Limitaciones de agrupar sucursales en una cuenta: los reportes no las separan, y la leyenda de si el registro electrónico es obligatorio (`recordObligation`) cuenta a todos los activos de la cuenta, aunque la STPS cuenta por centro de trabajo (podría decir que es obligatorio antes de lo que le toca). **Esto se explica en la landing, los términos y las preguntas frecuentes** (pendiente).
+  - **Una cuenta = una zona horaria, una semana y unos lugares contratados** (decidido el 2026-12-23). No hay centros de trabajo dentro de una cuenta: todo en ella comparte zona horaria, día de inicio de semana, domicilio, lugares (límite de trabajadores) y reportes. **No se limita a una sucursal:** un patrón puede llevar varias sucursales en la misma cuenta si comparten zona horaria (p. ej. dos en la misma ciudad, 10 y 10 trabajadores con 20 lugares); cómo las organiza es decisión suya. Si tiene sucursales con otra zona horaria (otro estado), se recomienda una cuenta por cada una, con un correo de dueño distinto (el correo es el login), y las distingue con el nombre comercial (p. ej. «Abarrotes Pérez – Centro»). No hay reportes consolidados entre cuentas. Limitaciones de agrupar sucursales en una cuenta: los reportes no las separan, y la leyenda de si el registro electrónico es obligatorio (`recordObligation`) cuenta a todos los activos de la cuenta, aunque la STPS cuenta por centro de trabajo (podría decir que es obligatorio antes de lo que le toca). **Esto se explica en la landing, los términos y las preguntas frecuentes** (pendiente).
   - Por eso `rfc` **no es único** (desde el 2026-12-23; antes sí lo era): varias cuentas pueden tener el mismo RFC. El admin ve en el detalle de la empresa las otras cuentas con ese RFC (`sameRfcCompanies`) y, si no son del mismo patrón, la rechaza con motivo.
   - Un trabajador que labora en dos sucursales se da de alta en cada cuenta, y cada una calcula sus horas y extras por separado (legalmente se sumarían: es decisión del patrón cómo lo maneja). Jormenda da las horas de cada centro de trabajo.
-  - Si un cliente con plan vencido regresa, se reactiva la cuenta de esa sucursal; no se crea otra para el mismo centro de trabajo.
+  - Si un cliente con servicio vencido regresa, se reactiva la cuenta de esa sucursal; no se crea otra para el mismo centro de trabajo.
   - Los reportes usan la razón social actual; los PDF ya generados no cambian.
-  - El dueño sí puede editar: nombre comercial, giro, domicilio, estado, logo, zona horaria y día de inicio de semana, **solo con la empresa aprobada y el servicio vigente**. Mientras está pendiente o rechazada no edita nada de esto (se queda lo que capturó al registrarse); la rechazada solo corrige sus datos legales, domicilio y estado al reenviarla. La empresa no tiene teléfono (el de contacto es el del dueño). El giro no es un dato legal: solo decide qué avisos por giro aplican, y cambiarlo afecta los avisos desde ese momento.
-- **Catálogos con `activo`** (giros, motivos de corrección, planes): inactivo = ya no se ofrece para registros nuevos; nunca invalida lo que ya lo usa. Se filtra solo en las listas de los formularios y al validar un valor **nuevo** o que **cambia**; conservar el mismo valor al editar se acepta aunque esté inactivo. Estados y tipos de jornada son fijos (no tienen `activo`).
+  - El dueño sí puede editar: nombre comercial, giro, domicilio, estado, logo, zona horaria y día de inicio de semana, **siempre que pueda operar** (prueba o servicio vigente), aunque no esté validada. El domicilio, antes de la aprobación, solo se captura al activar la cuenta. La empresa no tiene teléfono (el de contacto es el del dueño). El giro no es un dato legal: solo decide qué avisos por giro aplican, y cambiarlo afecta los avisos desde ese momento.
+- **Catálogos con `activo`** (giros, motivos de corrección): inactivo = ya no se ofrece para registros nuevos; nunca invalida lo que ya lo usa. Se filtra solo en las listas de los formularios y al validar un valor **nuevo** o que **cambia**; conservar el mismo valor al editar se acepta aunque esté inactivo. Estados y tipos de jornada son fijos (no tienen `activo`).
 
 - **Tipo de jornada (real, por día).**
   - Los tipos legales son diurna, nocturna y mixta (art. 60 LFT). "Ordinaria" no es un tipo: es lo opuesto a "extra".
@@ -327,9 +341,9 @@ Notas:
   - **Anular una jornada** (decidido y hecho el 2026-12-18): se anula la jornada **completa** (entrada, sus descansos y su salida), nunca una marca suelta. Igual que las demás correcciones: el trabajador lo pide (dentro de los 15 días) y el dueño aprueba o rechaza, o el dueño lo aplica directo y el trabajador acepta o impugna (impugnar no la revive: sus marcas quedan "en desacuerdo"). Las marcas no se borran: quedan con `anulada_en` y dejan de contar para todo (cálculo, panel, secuencia, cierre automático); se siguen viendo en el historial y en los reportes como "anulada". No se puede deshacer: si se anuló por error, se agrega de nuevo como jornada completa.
   - La corrección del dueño (directa, o al aprobar con otra hora) **se aplica de inmediato**; el trabajador puede impugnarla y la marca queda "en desacuerdo" para siempre, con la hora corregida y la original a la vista.
   - Plazo para que el trabajador **pida** una corrección: 15 días contados desde el día de la jornada (disposición Sexta de la STPS; configurable en `correction_request_days`). El dueño no tiene plazo; impugnar tampoco.
-- **Servicio vencido tras la gracia** (se calcula con los periodos de servicio): el dueño solo consulta; los trabajadores no pueden marcar. Nunca se borran datos.
-- **Empresa suspendida** (`suspendida`, la pone el administrador a mano): no puede operar ni consultar hasta que la reactive (`companyApproved` la bloquea igual que a una pendiente).
-- **Límite de plan:** frena nuevas altas y reactivaciones de trabajadores, nunca los checks de los que ya están dados de alta. Solo cuentan trabajadores activos. El límite que aplica es el más bajo entre el plan vigente y los periodos ya registrados que empiezan después (una renovación con un plan menor). El admin no puede registrar un plan con menos lugares que los trabajadores activos (409); para bajar de plan, el dueño primero da de baja a los que sobran, y puede hacerlo aunque su servicio esté vencido (decidido el 2026-12-15).
+- **Servicio vencido tras la gracia o prueba terminada** (se calcula): el dueño solo consulta y exporta; los trabajadores no pueden marcar. La prueba, además, pasa a **bloqueada** a los 30 días (solo su plan, activar la cuenta y lo legal). Nunca se borran datos.
+- **Empresa suspendida** (`suspendida`, la pone el administrador a mano): no puede operar ni consultar hasta que la reactive (`companyAccess` la bloquea en el servidor).
+- **Límite de lugares:** frena nuevas altas y reactivaciones de trabajadores, nunca los checks de los que ya están dados de alta. Solo cuentan trabajadores activos. En prueba, 10; con periodo, sus lugares + el bono de fundadora vigente, sin pasar de un periodo ya registrado con menos lugares que empieza después. El admin no puede registrar menos lugares que los trabajadores activos (409); para bajar, el dueño primero da de baja a los que sobran, y puede hacerlo aunque su servicio esté vencido (decidido el 2026-12-15).
 - **Avisos en tres niveles:** generales, por giro (Transporte, General, Restaurantes/comercio, Trabajo del hogar) y por condición del trabajador. Cada aviso es una plantilla con datos reales y un umbral opcional. Avisos de jornada:
   - Diario: acercarse al límite ordinario del día (con el tipo proyectado).
   - Semanal: acercarse al tope semanal de ordinarias.
@@ -349,7 +363,7 @@ Notas:
 
 - **Avisos ≠ notificaciones.** Los avisos ("te acercas al límite semanal") se calculan al momento y no se guardan. Las notificaciones son eventos guardados para leerse después.
 - **Canales:**
-  - Dueño, de su cuenta y su empresa (empresa aprobada o rechazada, servicio por vencer o vencido, nuevas políticas): en la app **y** por correo.
+  - Dueño, de su cuenta y su empresa (empresa aprobada o rechazada, servicio por vencer o vencido, prueba terminada o bloqueada, nuevas políticas): en la app **y** por correo.
   - Dueño, de sus trabajadores (corrección solicitada, impugnación, jornada sin cerrar, máximo de extra rebasado): **solo en la app**, para no saturar el correo.
   - Trabajador: **siempre solo en la app** (su correo es opcional y no está verificado).
 - **Modelo:** tabla `notificaciones` (destinatario owner|worker + id, empresa, tipo, datos JSON para la plantilla del texto, fecha, leída_en). Un solo servicio crea la notificación y decide si también manda correo. Sin duplicados del mismo evento (p. ej. una "jornada sin cerrar" por jornada).
@@ -395,13 +409,13 @@ Notas:
 
 ## Fuera del MVP
 
-Para después del MVP (lista revisada el 2026-12-18): pagos en línea, facturación, registro público, varios dueños por empresa (ver abajo), avisos por giro (con la NOM-087 para transporte), marcar sin conexión / registro alternativo (desfase del dispositivo, marcas pendientes de enviar, sesión caducada sin conexión), recordatorio de correcciones sin resolver (en el MVP solo el contador del menú), notificaciones push (para el dueño y el trabajador, decidido el 2026-12-18: el dueño recibe por correo solo las de su cuenta y su empresa, así que las de sus trabajadores también le sirven por push), prima dominical configurable por empresa (abajo), tramos de 3 h para menores de 16 (art. 177), panel de admin completo (con su resumen y cambiar el correo de un dueño), verificación en dos pasos del admin, refresh token, store compartido del rate limit (solo con varias instancias) y prerenderizar la landing (solo si hace falta SEO).
+Para después del MVP (lista revisada el 2026-12-18; el registro público entró al MVP el 2026-12-30): pagos en línea (el periodo se crearía solo, con `origen = en_linea`, sin que el admin registre nada; al pagar, el frontend manda el total que le mostró al cliente y el backend lo recalcula: si no coincide —p. ej. se acabaron los lugares de fundadora— responde 409 «El precio cambió» con la cotización nueva, sin cobrar, y el frontend la muestra para confirmar otra vez; decidido el 2026-12-31), facturación, varios dueños por empresa (ver abajo), avisos por giro (con la NOM-087 para transporte), marcar sin conexión / registro alternativo (desfase del dispositivo, marcas pendientes de enviar, sesión caducada sin conexión), recordatorio de correcciones sin resolver (en el MVP solo el contador del menú), notificaciones push (para el dueño y el trabajador, decidido el 2026-12-18: el dueño recibe por correo solo las de su cuenta y su empresa, así que las de sus trabajadores también le sirven por push), prima dominical configurable por empresa (abajo), tramos de 3 h para menores de 16 (art. 177), panel de admin completo (con su resumen y cambiar el correo de un dueño), verificación en dos pasos del admin, refresh token, store compartido del rate limit (solo con varias instancias) y prerenderizar la landing (solo si hace falta SEO).
 
 **Descartado por completo (decidido el 2026-12-18; no se construye):** un dueño con varias empresas; que el trabajador solicite una incidencia (solo la registra el dueño); días de descanso obligatorio (festivos, arts. 74 y 75: sus horas cuentan como un día normal y la leyenda del estimado aclara que no incluye su pago adicional); detectar esfuerzos considerables y el descanso pre y posnatal en embarazo y lactancia; exportación en JSON.
 
 - **Varios dueños por empresa (decidido el 2026-12-14, para después):** hoy una empresa tiene un solo dueño. `Owner.isActive` ya existe y se respeta (hecho el 2026-12-14), pero nada lo cambia todavía (para cortarle el acceso se suspende la empresa). Al agregar varios:
   - `Company` → lista de dueños (`@HasMany`) y los endpoints para desactivar y reactivar. **Nunca se borra un dueño**: es autor en la bitácora, en correcciones y en salarios; se desactiva.
-  - Rol del dueño (`principal` | `additional`). El principal invita (invitación `additional_owner`, ya prevista en `Invitation.type`) y desactiva o reactiva a los adicionales. El admin también puede hacerlo como soporte (el principal perdió acceso, pleito entre socios, cambiar quién es el principal), con motivo y bitácora.
+  - Rol del dueño (`principal` | `additional`). El principal invita (con su propia invitación; la tabla `Invitation` se borró el 2026-12-30 con el registro público) y desactiva o reactiva a los adicionales. El admin también puede hacerlo como soporte (el principal perdió acceso, pleito entre socios, cambiar quién es el principal), con motivo y bitácora.
   - Desactivar: `tokenVersion + 1` (cierra sus sesiones); `authOwner` y el login lo rechazan con 403 `ACCOUNT_DISABLED`, igual que al admin y al trabajador.
   - **Nunca se puede desactivar al último dueño activo** de una empresa.
   - Versión mínima posible: solo el admin desactiva (sin rol ni pantalla de gestión de dueños).
@@ -409,7 +423,7 @@ Para después del MVP (lista revisada el 2026-12-18): pagos en línea, facturaci
 
 ## Pendientes
 
-- Explicar en la landing, los términos y las preguntas frecuentes para qué es una cuenta (una zona horaria, una semana y un plan) y cuándo conviene otra cuenta (sucursales en otra zona horaria), con sus limitaciones (ver «Una cuenta = una zona horaria…» en Reglas de negocio).
+- Explicar en la landing, los términos y las preguntas frecuentes para qué es una cuenta (una zona horaria, una semana y unos lugares) y cuándo conviene otra cuenta (sucursales en otra zona horaria), con sus limitaciones (ver «Una cuenta = una zona horaria…» en Reglas de negocio). Hecho en las preguntas de `/precios` y en `/preguntas` (2026-12-31); faltan los términos.
 
 - Verificar y registrar el dominio .com.mx y la marca Jormenda en MARCia (IMPI).
 - Disposiciones de la STPS: decidido el 2026-12-18. JSON no se hará (basta CSV); marcar sin conexión, después del MVP.
@@ -417,6 +431,6 @@ Para después del MVP (lista revisada el 2026-12-18): pagos en línea, facturaci
 - **Incidencias:** backend hecho el 2026-12-18, también en `/summary` (cada día trae su `incident`), en los reportes (PDF, Excel y CSV) y quitando el aviso de "día sin registro". Frontend hecho: el dueño las registra y anula en el detalle del trabajador y el trabajador las ve en su Historial.
 - **Avisos por giro (decidido el 2026-12-18): se quedan, pero se hacen después del MVP.** Se conservan el giro y el nivel `giro` de los avisos (el de transporte saldría de la NOM-087). La leyenda de si el registro electrónico es obligatorio para la empresa ya está hecha (2026-12-18): `recordObligation` en `GET /api/company/legal-warnings` (ver `backend/CLAUDE.md`).
 - Aviso de privacidad y términos.
-- Confirmar los precios de los planes (se ve al final, antes del lanzamiento) (cargados en el seed como propuesta; referencia de competencia: ~$50 MXN por persona al mes + IVA).
+- Confirmar los precios por tramo y las condiciones de fundadoras (se ve al final, antes del lanzamiento) (cargados en el seed como propuesta; referencia de competencia: ~$50 MXN por persona al mes + IVA).
 - Admin (después): cambiar el correo de un dueño que perdió acceso al suyo (con motivo y bitácora); resumen del panel.
 - Darse de alta en el SAT antes de emitir la primera factura (consultar con un contador; persona física, posiblemente RESICO). Desde ese momento todos los cobros llevan IVA.

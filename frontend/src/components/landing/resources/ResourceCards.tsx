@@ -1,35 +1,59 @@
+import { motion } from 'framer-motion';
+import { HiArrowRight } from 'react-icons/hi2';
 import { Link } from 'react-router';
-import { ArrowIcon } from '@/components/landing/ui/ArrowIcon';
-import { H2, LANDING_SHELL } from '@/components/landing/ui/styles';
+import { Reveal } from '@/components/landing/ui/Reveal';
+import { SectionTitle } from '@/components/landing/ui/SectionTitle';
+import type { TResource } from '@/types/landing/resources';
 import { cn } from '@/utils/cn';
 import { RESOURCES } from '@/utils/data/landing/resources';
+import { staggerItem, staggerParent } from '@/utils/motion/reveal';
 
-const TONES = { brand: 'bg-brand text-on-brand', ink: 'bg-main text-on-brand', pink: 'bg-brand/15 text-brand' };
+type TResourceCardsProps = {
+  id?: string;
+  skip?: string;
+  title?: string;
+};
 
-/** Tarjetas de recursos. Con `skip` muestra otros tres, para cerrar la página de uno. */
-export function ResourceCards({ skip, title, className }: { skip?: string; title?: string; className?: string }) {
-  const at = RESOURCES.findIndex((r) => r.href === skip);
+const TONES: Record<TResource['tone'], string> = {
+  brand: 'bg-brand text-on-brand',
+  ink: 'bg-main text-on-brand',
+  pink: 'bg-brand/10 text-brand',
+};
+
+// Las tarjetas de los recursos. Con `skip` (la página de un recurso) muestra los tres que le siguen, para cerrar esa página.
+export const ResourceCards = ({ id = 'recursos', skip, title }: TResourceCardsProps) => {
+  const at = RESOURCES.findIndex((resource) => resource.href === skip);
   const items = skip ? [1, 2, 3].map((n) => RESOURCES[(at + n) % RESOURCES.length]) : RESOURCES;
+
   return (
-    <section className={cn(LANDING_SHELL, className ?? 'mt-24 md:mt-50')}>
-      {title && <h2 className={cn(H2, 'mb-9 md:mb-15')}>{title}</h2>}
-      <ul className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6')}>
-        {items.map((r) => (
-          <li key={r.href} className={cn(skip && 'sm:max-lg:last:hidden')}>
-            <Link to={r.href} className="group flex h-full flex-col overflow-hidden rounded-landing-card-sm bg-card md:rounded-landing-card">
-              <span aria-hidden="true" className={cn('flex h-47.5 items-end overflow-hidden p-6 md:h-62.5 md:p-8.5', TONES[r.tone])}>
-                <span className="text-[52px]/[0.9] font-semibold tracking-[-0.04em] whitespace-nowrap transition-transform duration-500 group-hover:-translate-y-1.5 md:text-[74px]/[0.9]">{r.mark}</span>
-              </span>
-              <span className="flex flex-1 flex-col p-6 md:p-8.5">
-                <span className="text-[14px]/[1.2] font-medium text-brand md:text-[16px]/[1.2]">{r.kind}</span>
-                <span className="mt-2 text-[22px]/[1.18] font-semibold md:text-[26px]/[1.15]">{r.title}</span>
-                <span className="mt-2 mb-6 text-[16px]/[1.4] text-secondary md:text-[18px]/[1.4]">{r.text}</span>
-                <span className="mt-auto flex items-center gap-2 text-[16px]/[1.2] font-semibold transition-[gap] group-hover:gap-3.5 group-hover:text-brand md:text-[17px]/[1.2]">Abrir <ArrowIcon name="flecha-larga" className="h-2.25 w-3.25" /></span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+    <section id={id} className="mx-auto mt-24 flex w-full max-w-[1600px] flex-col gap-8 px-4 lg:mt-32 lg:px-8">
+      {title && <SectionTitle>{title}</SectionTitle>}
+      <Reveal variants={staggerParent()}>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((resource) => (
+            <motion.li key={resource.href} variants={staggerItem} className={cn('min-w-0', skip && 'sm:max-lg:last:hidden')}>
+              <Link to={resource.href} className="group flex h-full flex-col overflow-hidden rounded-3xl bg-card">
+                <span aria-hidden="true" className={cn('flex h-48 items-end overflow-hidden p-6 lg:h-64 lg:p-12', TONES[resource.tone])}>
+                  <span className="text-5xl leading-none font-semibold tracking-tight whitespace-nowrap transition-transform duration-300 group-hover:-translate-y-2 xl:text-7xl">
+                    {resource.mark}
+                  </span>
+                </span>
+                <span className="flex flex-1 flex-col gap-6 p-6 lg:p-12">
+                  <span className="flex flex-col gap-2">
+                    <span className="text-sm font-medium text-brand lg:text-base">{resource.kind}</span>
+                    <SectionTitle size="card">{resource.title}</SectionTitle>
+                    <span className="text-sm text-secondary lg:text-base">{resource.text}</span>
+                  </span>
+                  <span className="mt-auto flex items-center gap-2 text-sm font-medium transition-colors duration-300 group-hover:text-brand lg:text-base">
+                    Abrir
+                    <HiArrowRight aria-hidden="true" className="size-4.5 transition-transform duration-300 group-hover:translate-x-1 lg:size-5" />
+                  </span>
+                </span>
+              </Link>
+            </motion.li>
+          ))}
+        </ul>
+      </Reveal>
     </section>
   );
-}
+};

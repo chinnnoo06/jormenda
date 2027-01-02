@@ -1,1 +1,0 @@
-export const CALC_INPUT = 'mt-2 h-14 w-full rounded-[14px] border border-line bg-card px-4.5 text-[18px] font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand md:text-[20px]';

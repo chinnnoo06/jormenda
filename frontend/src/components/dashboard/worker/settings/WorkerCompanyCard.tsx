@@ -1,7 +1,7 @@
 import type { TWorkerSession } from '@/schemas/user/worker/worker.schemas';
 import { MEXICO_TIME_ZONES } from '@/utils/data/dashboard/formOptions';
 import { getUploadUrl } from '@/utils/files';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { Avatar } from '@/components/dashboard/ui/data-display/Avatar';
 import { Card } from '@/components/dashboard/ui/data-display/Card';
 import { InfoList } from '@/components/dashboard/ui/data-display/InfoList';

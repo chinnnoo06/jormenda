@@ -9,7 +9,7 @@ import { SegmentedControl } from '@/components/dashboard/ui/navigation/Segmented
 import type { TWorkerForOwner } from '@/schemas/user/worker/worker.schemas';
 import { CONDITION, MINOR_TAG, WORKER_ACCOUNT, WORKER_STATUS } from '@/utils/data/dashboard/workerLabels';
 import { getUploadUrl } from '@/utils/files';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { PlanLimitNotice } from '../PlanLimitNotice';
 import { DeactivateWorkerButton } from './deactivate/DeactivateWorkerButton';
 import { EditWorkerButton } from './edit/EditWorkerButton';

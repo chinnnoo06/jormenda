@@ -36,7 +36,7 @@ export type TReportWeek = {
 
 export type TWorkerReport = {
     audience: TWarningAudience
-    company: { legalName: string, rfc: string, tradeName: string | null, timeZone: string }
+    company: { legalName: string, rfc: string, tradeName: string, timeZone: string }
     worker: { fullName: string, employeeNumber: string | null, curp: string, position: string }
     period: { from: string, to: string }
     generatedAt: Date

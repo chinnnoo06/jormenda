@@ -34,7 +34,7 @@ const Image = ({ image, muted }: { image: TWipePart['image']; muted?: boolean })
     {image === 'sello' ? (
       <img src={isotipo} alt="" width={80} height={80} className="size-[0.95em]" />
     ) : (
-      <span className="flex h-full items-center gap-[0.35em] rounded-xl bg-brand pr-[0.7em] pl-[0.5em] text-[0.62em] font-medium text-on-brand">
+      <span className="flex h-full items-center gap-[0.35em] rounded-3xl bg-brand pr-[0.7em] pl-[0.5em] text-[0.62em] font-medium text-on-brand">
         <HiOutlineCheck aria-hidden="true" className="size-[0.9em] stroke-3" />
         Aceptada
       </span>
@@ -81,7 +81,7 @@ const AnimatedWipe = ({ tokens, as: Tag, tone, className }: { tokens: TToken[]; 
   );
 };
 
-// Texto que se descubre palabra por palabra con el scroll (la frase de `Quote` y `Lit`, o un título que se anima). Con
+// Texto que se descubre palabra por palabra con el scroll (la frase de `Lit`, o un título que se anima). Con
 // «reducir movimiento» se muestra encendido desde el inicio.
 export const WipeText = ({ parts, as = 'p', tone = 'dark', className }: TWipeTextProps) => {
   const reduced = useReducedMotion();

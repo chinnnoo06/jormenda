@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useOnline } from '@/hooks/ui/useOnline';
+import { useOnline } from '@/hooks/dashboard/useOnline';
 import { formatLocalDate, formatTimeIn, todayIn } from '@/utils/formatDate';
 import { Notice } from '../../ui/feedback/Notice';
 

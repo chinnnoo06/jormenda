@@ -1,4 +1,4 @@
-import { useCardLayout } from '@/hooks/ui/useCardLayout';
+import { useCardLayout } from '@/hooks/dashboard/useCardLayout';
 import { cn } from '@/utils/cn';
 import { Skeleton } from '../shadcn/skeleton';
 import { CARD_BODY, CARD_HEADER, CARD_ITEM, CARD_LIST, TABLE_CELL_PADDING } from '../table/styles';

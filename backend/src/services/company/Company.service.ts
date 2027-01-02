@@ -4,10 +4,9 @@ import { ServiceStatus, ValidationStatus } from "../../types/enums/company/compa
 import { TCompaniesFilter } from "../../types/company/company.types";
 import { HttpError } from "../../utils/error";
 import db from "../../config/db";
-import { PlanRepository } from "../../repositories/company/Plan.repository";
 import { ServicePeriodRepository } from "../../repositories/company/ServicePeriod.repository";
 import { OwnerRepository } from "../../repositories/user/owner/Owner.repository";
-import { TApproveCompanyDto, TRejectCompanyDto, TResubmitCompanyDto, TSuspendCompanyDto, TUpdateCompanyDto, TUpdateCompanyLegalNameDto } from "../../types/company/company.dtos";
+import { TRejectCompanyDto, TSubmitCompanyDto, TSuspendCompanyDto, TUpdateCompanyDto, TUpdateCompanyLegalNameDto } from "../../types/company/company.dtos";
 import { AuditLogRepository } from "../../repositories/AuditLog.repository";
 import { AuditAction, AuditEntity } from "../../types/enums/auditLog.enums";
 import { AccountType } from "../../types/enums/user/user.enums";
@@ -47,20 +46,16 @@ export class CompanyService {
 
         const nextCursor: number | null = hasMore ? companies[companies.length - 1].id : null
 
-        const periods = await ServicePeriodRepository.getPeriodDatesByCompanyIds(
-            companies.filter(company => company.validationStatus === ValidationStatus.APPROVED).map(company => company.id)
-        )
+        const periods = await ServicePeriodRepository.getPeriodDatesByCompanyIds(companies.map(company => company.id))
 
         const mappedCompanies = companies.map(company => ({
             ...company,
-            service: company.validationStatus === ValidationStatus.APPROVED
-                ? ServicePeriodService.resolveServiceStatus(
-                    periods.filter(period => period.companyId === company.id),
-                    todayInTimeZone(company.timeZone),
-                    company.isSuspended,
-                    settings
-                )
-                : null
+            service: ServicePeriodService.resolveServiceStatus(
+                periods.filter(period => period.companyId === company.id),
+                todayInTimeZone(company.timeZone),
+                company,
+                settings
+            )
         }))
 
         return {
@@ -80,38 +75,33 @@ export class CompanyService {
 
         if (!company) throw new HttpError(404, "La empresa no existe")
 
-        const service = company.validationStatus === ValidationStatus.APPROVED
-            ? ServicePeriodService.resolveServiceStatus(
-                company.servicePeriods.filter(period => !period.voidedAt),
-                todayInTimeZone(company.timeZone),
-                company.isSuspended,
-                statusSettings
-            )
-            : null
+        const service = ServicePeriodService.resolveServiceStatus(
+            company.servicePeriods.filter(period => !period.voidedAt),
+            todayInTimeZone(company.timeZone),
+            company,
+            statusSettings
+        )
 
-        const [weekStart, sameRfcCompanies] = await Promise.all([
+        const [weekStart, sameRfcCompanies, workerLimit] = await Promise.all([
             CompanyWeekStartService.getWeekStart(companyId, company.timeZone),
-            CompanyRepository.findSameRfc(company.rfc, companyId)
+            company.rfc ? CompanyRepository.findSameRfc(company.rfc, companyId) : [],
+            ServicePeriodService.getWorkerLimit(company)
         ])
 
         return {
             ...company,
             ...weekStart,
             activeWorkersCount,
+            workerLimit: workerLimit.limit,
+            founderBonus: workerLimit.founderBonus,
             service,
             sameRfcCompanies
         }
     }
 
-    static async approveCompany(company: Company, data: TApproveCompanyDto, adminId: number) {
+    // Aprobar solo valida los datos legales: el primer periodo se registra cuando llega el pago
+    static async approveCompany(company: Company, adminId: number) {
         CompanyService.assertIsPending(company)
-
-        const plan = await PlanRepository.findActiveById(data.planId)
-
-        if (!plan) throw new HttpError(400, "El plan no existe o no está activo")
-
-        const startDate = todayInTimeZone(company.timeZone)
-        const endDate = addDays(addMonths(startDate, data.months), -1)
 
         const t = await db.transaction()
 
@@ -120,20 +110,9 @@ export class CompanyService {
 
             if (affectedRows === 0) throw new HttpError(409, "La empresa ya no está pendiente de revisión")
 
-            await ServicePeriodRepository.create({
-                companyId: company.id,
-                planId: plan.id,
-                months: data.months,
-                startDate,
-                endDate,
-                amountCents: plan.monthlyPriceCents * data.months,
-                note: data.note || null,
-                registeredById: adminId
-            }, t)
-
             const owner = await OwnerRepository.findByCompanyId(company.id)
-            
-            if (owner) await NotificationService.notifyCompanyApproved(owner.id, company.id, endDate, t)
+
+            if (owner) await NotificationService.notifyCompanyApproved(owner.id, company.id, t)
 
             await t.commit()
         } catch (error) {
@@ -164,10 +143,6 @@ export class CompanyService {
     }
 
     static async suspendCompany(company: Company, data: TSuspendCompanyDto, adminId: number) {
-        if (company.validationStatus !== ValidationStatus.APPROVED) {
-            throw new HttpError(409, "Solo se puede suspender una empresa aprobada")
-        }
-
         const t = await db.transaction()
 
         try {
@@ -302,9 +277,14 @@ export class CompanyService {
                 newValue.industryId = data.industryId
             }
 
-            company.tradeName = data.tradeName || null
+            // El domicilio es dato de la revisión: antes de aprobarse solo cambia al activar o reenviar la cuenta
+            if (company.validationStatus === ValidationStatus.APPROVED) {
+                if (!data.address) throw new HttpError(400, "El domicilio es obligatorio")
+                company.address = data.address
+            }
+
+            company.tradeName = data.tradeName
             company.industryId = data.industryId
-            company.address = data.address
             company.stateId = data.stateId
             company.timeZone = data.timeZone
             await company.save({ transaction: t })
@@ -330,19 +310,33 @@ export class CompanyService {
     }
 
     static async getCompanyPlan(company: Company) {
-        const [servicePeriods, activeWorkersCount, statusSettings] = await Promise.all([
+        const [servicePeriods, activeWorkersCount, statusSettings, pricing, workerLimit] = await Promise.all([
             ServicePeriodRepository.getServicePeriodsQuery(company.id),
             WorkerRepository.countActiveByCompanyId(company.id),
-            ServicePeriodService.getStatusSettings()
+            ServicePeriodService.getStatusSettings(),
+            ServicePeriodService.getPricingSettings(),
+            ServicePeriodService.getWorkerLimit(company)
         ])
 
         const today = todayInTimeZone(company.timeZone)
         const currentPeriod = ServicePeriodService.findCurrentPeriod(servicePeriods, today)
+        const founderSince: string | null = company.founderSince
 
         return {
-            plan: currentPeriod?.plan ?? null,
-            service: ServicePeriodService.resolveServiceStatus(servicePeriods, today, company.isSuspended, statusSettings),
+            validationStatus: company.validationStatus as ValidationStatus,
+            service: ServicePeriodService.resolveServiceStatus(servicePeriods, today, company, statusSettings),
+            currentPeriod,
             activeWorkersCount,
+            workerLimit: workerLimit.limit,
+            founder: founderSince
+                ? {
+                    since: founderSince,
+                    discountPercent: pricing.founderDiscountPercent,
+                    discountUntil: addDays(addMonths(founderSince, pricing.founderMonths), -1),
+                    growthBonus: workerLimit.founderBonus,
+                    growthUntil: addDays(addMonths(founderSince, pricing.founderGrowthMonths), -1)
+                }
+                : null,
             servicePeriods
         }
     }
@@ -376,9 +370,13 @@ export class CompanyService {
         deleteFilesByName(COMPANY_LOGO_DIR, [oldLogo])
     }
 
-    static async resubmitCompany(company: Company, data: TResubmitCompanyDto) {
-        if (company.validationStatus !== ValidationStatus.REJECTED) {
-            throw new HttpError(409, "Solo puedes reenviar a revisión una empresa rechazada")
+    // Activar la cuenta (primera vez) o reenviarla tras un rechazo: los datos legales pasan a revisión del admin
+    static async submitCompany(company: Company, data: TSubmitCompanyDto) {
+        if (company.validationStatus === ValidationStatus.PENDING) {
+            throw new HttpError(409, "Tu empresa ya está en revisión")
+        }
+        if (company.validationStatus === ValidationStatus.APPROVED) {
+            throw new HttpError(409, "Tu empresa ya está aprobada")
         }
 
         company.personType = data.personType
@@ -400,6 +398,9 @@ export class CompanyService {
         }
         if (company.validationStatus === ValidationStatus.REJECTED) {
             throw new HttpError(409, "La empresa está rechazada: el dueño debe corregir sus datos y volver a enviarla a revisión")
+        }
+        if (company.validationStatus === ValidationStatus.NOT_SUBMITTED) {
+            throw new HttpError(409, "El dueño todavía no envía los datos de su empresa a revisión")
         }
     }
 

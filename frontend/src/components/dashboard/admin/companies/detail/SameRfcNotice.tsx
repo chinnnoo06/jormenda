@@ -22,7 +22,7 @@ export const SameRfcNotice = ({ company }: { company: TCompanyForAdmin }) => {
             return (
               <li key={other.id} className="flex flex-wrap items-center gap-2">
                 <Link to={`/admin/empresas/${other.id}`} className="rounded-xl font-medium text-main outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand">
-                  {other.tradeName ?? other.legalName}
+                  {other.tradeName}
                 </Link>
                 <span>
                   {other.owner.fullName} · {other.owner.email}

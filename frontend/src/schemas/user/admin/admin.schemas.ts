@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-// Admin (el autor de una invitación o de la validación de una empresa)
+// Admin (el autor de la validación de una empresa)
 export const AdminSchema = z.object({
   id: z.number(),
   name: z.string(),

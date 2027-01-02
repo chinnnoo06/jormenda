@@ -11,7 +11,7 @@ import { SpanError } from '../../../../ui/form/SpanError';
 import { Textarea } from '../../../../ui/form/Textarea';
 import { useCompany } from '@/hooks/company/useCompany';
 import { UpdateCompanyLegalNameFormSchema, type TUpdateCompanyLegalNameForm } from '@/schemas/company/company.form.schemas';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 
 type TUpdateCompanyLegalNameFormProps = {
   companyId: number;

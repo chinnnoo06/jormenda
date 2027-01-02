@@ -1,25 +1,50 @@
 import type { NextFunction, Response } from "express"
 import { TRequestWithCompany } from "../../types/express/company/company";
 import { TRequestWithAdmin } from "../../types/express/user/admin/admin";
-import { TCreateServicePeriodDto, TUpdateServicePeriodNoteDto, TVoidServicePeriodDto } from "../../types/company/servicePeriod/servicePeriod.dtos";
+import { TCreateServicePeriodDto, TOwnerPlanQuoteDto, TUpdateServicePeriodNoteDto, TVoidServicePeriodDto } from "../../types/company/servicePeriod/servicePeriod.dtos";
 import { TRequestWithServicePeriod } from "../../types/express/company/servicePeriod";
 import { ServicePeriodService } from "../../services/company/ServicePeriod.service";
 import { formatDateOnlyLong } from "../../utils/date";
+import { formatMoney } from "../../utils/money";
 
 export class ServicePeriodController {
 
     static createServicePeriod = async (req: TRequestWithCompany<{}, {}, TCreateServicePeriodDto> & TRequestWithAdmin<{}, {}, TCreateServicePeriodDto>, res: Response, next: NextFunction) => {
         try {
-            const { startDate, endDate, cutOn } = await ServicePeriodService.createServicePeriod(req.company, req.body, req.admin.id)
+            const { startDate, endDate, cutOn, vatCents, totalCents, isComplimentary, becomesFounder } = await ServicePeriodService.createServicePeriod(req.company, req.body, req.admin.id)
 
-            const period = `Periodo registrado: del ${formatDateOnlyLong(startDate)} al ${formatDateOnlyLong(endDate)}.`
+            const charge = isComplimentary ? 'sin costo (cortesía)' : `por ${formatMoney(totalCents)}${vatCents > 0 ? ' (IVA incluido)' : ''}`
+
+            const message = [
+                `Periodo registrado: del ${formatDateOnlyLong(startDate)} al ${formatDateOnlyLong(endDate)}, ${charge}.`,
+                cutOn ? `El periodo anterior quedó cortado al ${formatDateOnlyLong(cutOn)}.` : null,
+                becomesFounder ? "La empresa entró como fundadora." : null
+            ].filter(Boolean).join(" ")
 
             return res.status(201).json({
                 status: "success",
-                message: cutOn
-                    ? `${period} El periodo anterior quedó cortado al ${formatDateOnlyLong(cutOn)}.`
-                    : period
+                message
             });
+        } catch (error) {
+            next(error)
+        }
+    }
+
+    static previewServicePeriod = async (req: TRequestWithCompany<{}, {}, TCreateServicePeriodDto>, res: Response, next: NextFunction) => {
+        try {
+            const quote = await ServicePeriodService.quoteServicePeriod(req.company, req.body)
+
+            return res.status(200).json(quote);
+        } catch (error) {
+            next(error)
+        }
+    }
+
+    static quoteCompanyPlan = async (req: TRequestWithCompany<{}, {}, TOwnerPlanQuoteDto>, res: Response, next: NextFunction) => {
+        try {
+            const quote = await ServicePeriodService.quoteServicePeriodForOwner(req.company, req.body)
+
+            return res.status(200).json(quote);
         } catch (error) {
             next(error)
         }

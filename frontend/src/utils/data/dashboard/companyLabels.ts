@@ -1,17 +1,20 @@
 import { HiOutlineBuildingOffice2, HiOutlineUser } from 'react-icons/hi2';
-import type { PERSON_TYPES } from '@/schemas/auth/auth.form.schemas';
 import type { TBadgeLabel } from '@/types/dashboard/badge';
-import type { TValidationStatus } from '@/schemas/company/company.schemas';
+import type { PERSON_TYPES, TValidationStatus } from '@/schemas/company/company.schemas';
 import type { TServiceStatus } from '@/schemas/company/service-period/service-period.schemas';
-import type { TServicePeriodStatus } from '@/utils/servicePeriodStatus';
+import type { TServicePeriodStatus } from '@/utils/dashboard/servicePeriodStatus';
 
 export const COMPANY_VALIDATION: Record<TValidationStatus, TBadgeLabel> = {
+  not_submitted: { label: 'Sin enviar', tone: 'muted' },
   pending: { label: 'Pendiente', tone: 'alert' },
   approved: { label: 'Aprobada', tone: 'active' },
   rejected: { label: 'Rechazada', tone: 'alert' },
 };
 
 export const COMPANY_SERVICE: Record<TServiceStatus, TBadgeLabel> = {
+  trial: { label: 'En prueba', tone: 'active' },
+  trial_read_only: { label: 'Prueba terminada', tone: 'alert' },
+  trial_locked: { label: 'Prueba bloqueada', tone: 'alert' },
   active: { label: 'Vigente', tone: 'active' },
   expiring_soon: { label: 'Por vencer', tone: 'alert' },
   grace: { label: 'En gracia', tone: 'alert' },

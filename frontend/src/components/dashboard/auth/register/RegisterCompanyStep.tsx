@@ -1,18 +1,15 @@
 import { HiOutlineArrowRight } from 'react-icons/hi2';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { RegisterCompanyFormSchema, type TRegisterCompanyForm } from '@/schemas/auth/auth.form.schemas';
 import { MEXICO_TIME_ZONES, WEEK_DAY_OPTIONS } from '@/utils/data/dashboard/formOptions';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { ActionButton } from '../../ui/buttons/ActionButton';
 import { FormSection } from '../../ui/form/FormSection';
 import { HelpText } from '../../ui/form/HelpText';
 import { ImageField } from '../../ui/form/ImageField';
 import { Input } from '../../ui/form/Input';
 import { Label } from '../../ui/form/Label';
-import { MaskedInput } from '../../ui/form/MaskedInput';
-import { PERSON_TYPE_OPTIONS } from '@/utils/data/dashboard/companyLabels';
-import { OptionCards } from '../../ui/form/OptionCards';
 import { Select } from '../../ui/form/Select';
 import { SpanError } from '../../ui/form/SpanError';
 import { FormSkeleton } from '../../ui/skeletons/FormSkeleton';
@@ -24,12 +21,8 @@ type TRegisterCompanyStepProps = {
 };
 
 const EMPTY_COMPANY: TRegisterCompanyForm = {
-  personType: 'legal_entity',
-  legalName: '',
   tradeName: '',
-  rfc: '',
   industryId: '',
-  address: '',
   stateId: '',
   timeZone: 'America/Mexico_City',
   weekStartDay: 'monday',
@@ -41,12 +34,10 @@ export const RegisterCompanyStep = ({ defaultValues, onSubmit }: TRegisterCompan
     defaultValues: defaultValues ?? EMPTY_COMPANY,
   });
 
-  const isLegalEntity = useWatch({ control, name: 'personType' }) === 'legal_entity';
-  const companyLogo = useWatch({ control, name: 'companyLogo' });
-  const [tradeName, legalName] = useWatch({ control, name: ['tradeName', 'legalName'] });
+  const [companyLogo, tradeName] = useWatch({ control, name: ['companyLogo', 'tradeName'] });
 
   const { data: catalog } = useGetCompanyFormCatalog();
-  if (!catalog) return <FormSkeleton fields={8} />;
+  if (!catalog) return <FormSkeleton fields={6} />;
 
   // Al elegir el estado se prellena su zona horaria; después se puede cambiar.
   const stateField = register('stateId', {
@@ -59,50 +50,14 @@ export const RegisterCompanyStep = ({ defaultValues, onSubmit }: TRegisterCompan
   return (
     <form className="flex w-full flex-col gap-6" noValidate onSubmit={handleSubmit(onSubmit)}>
       <FormSection>
-        <Controller
-          name="personType"
-          control={control}
-          render={({ field }) => (
-            <OptionCards
-              legend="Tipo de persona"
-              name={field.name}
-              defaultValue={field.value}
-              onValueChange={field.onChange}
-              options={PERSON_TYPE_OPTIONS}
-            />
-          )}
-        />
-
         <div className="flex flex-col gap-2">
-          <Label htmlFor="legalName">Razón social</Label>
-          <Input id="legalName" autoComplete="organization" placeholder="Ej. Transportes del Bajío, S.A. de C.V." aria-invalid={!!errors.legalName} {...register('legalName')} />
-          <SpanError message={errors.legalName?.message} />
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="tradeName" optional>Nombre comercial</Label>
-            <Input id="tradeName" autoComplete="off" placeholder="Ej. Abarrotes Pérez – Sucursal Centro" aria-invalid={!!errors.tradeName} {...register('tradeName')} />
-            {errors.tradeName ? (
-              <SpanError message={errors.tradeName.message} />
-            ) : (
-              <HelpText>Si tienes sucursales en cuentas distintas, pon aquí cuál es para distinguirlas.</HelpText>
-            )}
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="rfc">RFC</Label>
-            <MaskedInput
-              id="rfc"
-              mask={isLegalEntity ? 'rfc12' : 'rfc13'}
-              defaultValue={defaultValues?.rfc}
-              autoComplete="off"
-              spellCheck={false}
-              placeholder={isLegalEntity ? '12 caracteres, ej. THB150312KQ8' : '13 caracteres, ej. PALR780214H52'}
-              className="placeholder:normal-case"
-              aria-invalid={!!errors.rfc} {...register('rfc')}
-            />
-            <SpanError message={errors.rfc?.message} />
-          </div>
+          <Label htmlFor="tradeName">Nombre de la empresa</Label>
+          <Input id="tradeName" autoComplete="organization" placeholder="Ej. Abarrotes Pérez – Sucursal Centro" aria-invalid={!!errors.tradeName} {...register('tradeName')} />
+          {errors.tradeName ? (
+            <SpanError message={errors.tradeName.message} />
+          ) : (
+            <HelpText>El que usan tus trabajadores y clientes. Si tienes sucursales en cuentas distintas, pon aquí cuál es.</HelpText>
+          )}
         </div>
 
         <div className="flex flex-col gap-2">
@@ -114,12 +69,6 @@ export const RegisterCompanyStep = ({ defaultValues, onSubmit }: TRegisterCompan
             ))}
           </Select>
           {errors.industryId ? <SpanError message={errors.industryId.message} /> : <HelpText>Con él te mostramos los avisos que aplican a tu tipo de negocio.</HelpText>}
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="address">Domicilio</Label>
-          <Input id="address" autoComplete="street-address" maxLength={250} placeholder="Calle, número, colonia, código postal y municipio" aria-invalid={!!errors.address} {...register('address')} />
-          {errors.address ? <SpanError message={errors.address.message} /> : <HelpText>Hasta 250 caracteres.</HelpText>}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -160,7 +109,7 @@ export const RegisterCompanyStep = ({ defaultValues, onSubmit }: TRegisterCompan
           error={errors.companyLogo?.message}
           label="Logo de tu empresa"
           optional
-          initials={getInitials(tradeName?.trim() || legalName)}
+          initials={getInitials(tradeName ?? '')}
           shape="square"
           help="JPG, PNG o WebP. Sin logo mostramos las iniciales."
         />

@@ -3,6 +3,8 @@
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant hover (&:hover);
+/* Pantalla de escritorio con alto suficiente para una sección fija bajo el header (el Timeline de Cómo funciona). */
+@custom-variant tall (@media (width >= 64rem) and (height >= 48rem));
 
 /* Fira Sans (manual de identidad): un archivo por peso, subconjunto latin. Licencia OFL en Fira-Sans-OFL.txt. */
 @font-face {
@@ -117,39 +119,11 @@ body {
 }
 
 /* ==========================================================================
-   LANDING (Alejandro): solo sus variables (colores, esquinas, curvas y animaciones).
+   LANDING: solo sus curvas y animaciones (los colores son los tokens del dashboard).
    Los estilos van en cada sección; los de la raíz, en LandingLayout.
    ========================================================================== */
 
 @theme {
-  /* Manual de identidad v2, más los derivados que pide el diseño (coral, tintes). */
-  --color-landing-canvas: #f6f3ef;
-  --color-landing-ink: #211a1c;
-  --color-landing-brand: #c4202b;
-  --color-landing-brand-hover: #9e1822;
-  --color-landing-sun: #f2a88f;
-  --color-landing-badge: #f8d9d3;
-  --color-landing-badge-ink: #9e1822;
-  --color-landing-on-dark: #fbf9f6;
-  --color-landing-mute: #857c77;
-  --color-landing-mute-strong: #6a6360;
-  --color-landing-tab: #6a6360;
-  --color-landing-line: #ddd5cc;
-  --color-landing-nav-off: #bdb4ac;
-  --color-landing-nav-desc: #6a6360;
-  --color-landing-nav-text: #4c4543;
-  --color-landing-tint: #faeeec;
-  --color-landing-lilac: #f7eae7;
-  --color-landing-icon-bg: #f1ece6;
-  --color-landing-hairline: #ece5dd;
-  --color-landing-ok: #1e7a4c;
-  --color-landing-ok-bg: #e3f1e9;
-  --color-landing-warn: #a35a00;
-  --color-landing-warn-bg: #fbeedb;
-
-  --radius-landing-card: 36px;
-  --radius-landing-card-sm: 14px;
-
   --ease-landing-tab: cubic-bezier(0.32, 0.72, 0, 1);
 
   --animate-landing-gradient: landing-gradient-pan 8s linear infinite;
@@ -157,9 +131,7 @@ body {
   --animate-landing-reveal: landing-brightness-reveal 0.85s ease-out both;
   --animate-landing-overlay: landing-fade-in 0.3s ease-out;
   --animate-landing-level: landing-level-open 0.2s ease both;
-  --animate-landing-widget: landing-widget-up 0.6s ease-out;
-  --animate-landing-onda: landing-onda 2.6s ease-out infinite;
-  --animate-landing-gira: landing-gira 18s linear infinite;
+  --animate-landing-widget: landing-widget-up 0.3s ease-out;
   --animate-landing-desliza: landing-desliza 2s ease-in-out infinite;
   --animate-landing-pop: landing-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 
@@ -180,13 +152,6 @@ body {
   }
   @keyframes landing-widget-up {
     from { opacity: 0; transform: translateY(50px); }
-  }
-  @keyframes landing-onda {
-    from { transform: scale(0.75); opacity: 0.45; }
-    to { transform: scale(1.9); opacity: 0; }
-  }
-  @keyframes landing-gira {
-    to { transform: rotate(360deg); }
   }
   @keyframes landing-desliza {
     0%, 100% { transform: translateX(6px); }

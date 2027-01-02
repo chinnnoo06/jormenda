@@ -1,37 +1,67 @@
-import { LuCheck } from 'react-icons/lu';
+import { HiCheck } from 'react-icons/hi2';
 import { Art } from '@/components/landing/illustrations/Art';
 import { LinkButton } from '@/components/landing/ui/buttons/LinkButton';
 import { Photo } from '@/components/landing/ui/Photo';
+import { Reveal } from '@/components/landing/ui/Reveal';
 import { ScrollVar } from '@/components/landing/ui/ScrollVar';
-import { GAP, H2, LANDING_SHELL, LEAD } from '@/components/landing/ui/styles';
+import { SectionTitle } from '@/components/landing/ui/SectionTitle';
 import type { TArtName } from '@/types/landing/art';
 import type { TCta } from '@/types/landing/sections';
 import { cn } from '@/utils/cn';
 
-/** Foto con una pieza del producto encima y texto al lado. */
-export function Split({ id, photo, alt = '', focus, art, title, text, points, cta, flip, className }: { id?: string; photo: string; alt?: string; focus?: string; art?: TArtName; title: string; text: string; points?: string[]; cta?: TCta; flip?: boolean; className?: string }) {
-  return (
-    <section id={id} className={cn(LANDING_SHELL, GAP, className)}>
-      <ScrollVar offset={['start end', 'end start']} className="grid items-center gap-10 md:grid-cols-2 md:gap-30">
-        <div className={cn('relative', flip && 'md:order-2')}>
-          <div className="relative aspect-[4/4.4] overflow-hidden rounded-landing-card-sm md:rounded-landing-card"><Photo name={photo} alt={alt} sizes="(max-width: 767px) 100vw, 46vw" className={focus} /></div>
+type TSplitProps = {
+  id?: string;
+  photo: string;
+  alt?: string;
+  art?: TArtName;
+  title: string;
+  text: string;
+  points?: string[];
+  cta?: TCta;
+  flip?: boolean;
+};
+
+// Foto con una pieza del producto encima y el texto al lado (`flip` pone la foto a la derecha). La pieza sube un poco con el scroll.
+export const Split = ({ id = 'detalle', photo, alt = '', art, title, text, points, cta, flip }: TSplitProps) => (
+  <section id={id} className="mx-auto mt-24 w-full max-w-[1600px] px-4 lg:mt-32 lg:px-8">
+    <Reveal>
+      <ScrollVar offset={['start end', 'end start']} className={cn('flex flex-col gap-8 lg:flex-row lg:items-center lg:gap-24', flip && 'lg:flex-row-reverse')}>
+        <div className="relative isolate min-w-0 lg:w-1/2">
+          <div className="relative aspect-4/5 overflow-hidden rounded-3xl">
+            <Photo name={photo} alt={alt} sizes="(max-width: 1023px) 100vw, 50vw" />
+          </div>
           {art && (
-            <div aria-hidden="true" className={cn('absolute bottom-6 text-[11px] md:bottom-22.5 md:text-[14.5px] md:[transform:translateY(calc(60px-120px*var(--p,0)))]', flip ? 'right-4 md:right-auto md:-left-17.5' : 'right-4 md:-right-17.5')}><Art name={art} /></div>
+            <div
+              aria-hidden="true"
+              className={cn(
+                'absolute bottom-6 z-10 text-xs lg:bottom-24 lg:text-sm lg:transform-[translateY(calc(60px-120px*var(--p,0)))] motion-reduce:transform-none',
+                flip ? 'right-4 lg:right-auto lg:-left-16' : 'right-4 lg:-right-16',
+              )}
+            >
+              <Art name={art} />
+            </div>
           )}
         </div>
-        <div className="max-w-150">
-          <h2 className={H2}>{title}</h2>
-          <p className={cn(LEAD, 'mt-4.5 md:mt-6.5')}>{text}</p>
+        <div className="flex min-w-0 flex-col items-start gap-8 lg:w-1/2">
+          <div className="flex max-w-2xl flex-col gap-4">
+            <SectionTitle>{title}</SectionTitle>
+            <p className="text-base text-secondary lg:text-lg">{text}</p>
+          </div>
           {points && (
-            <ul className="mt-6.5 flex flex-col gap-3.5 text-[17px]/[1.4] font-medium md:mt-9 md:text-[20px]/[1.4]">
-              {points.map((p) => (
-                <li key={p} className="flex gap-3.5"><span aria-hidden="true" className="mt-0.25 flex size-6.5 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand"><LuCheck aria-hidden="true" className="size-3.5" strokeWidth={3} /></span>{p}</li>
+            <ul className="flex max-w-2xl flex-col gap-4">
+              {points.map((point) => (
+                <li key={point} className="flex gap-4 text-sm font-medium lg:text-base">
+                  <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
+                    <HiCheck className="size-4 lg:size-4.5" />
+                  </span>
+                  {point}
+                </li>
               ))}
             </ul>
           )}
-          {cta && <LinkButton href={cta[1]} variant="dark" className="mt-7.5 md:mt-10">{cta[0]}</LinkButton>}
+          {cta && <LinkButton href={cta[1]} variant="dark">{cta[0]}</LinkButton>}
         </div>
       </ScrollVar>
-    </section>
-  );
-}
+    </Reveal>
+  </section>
+);

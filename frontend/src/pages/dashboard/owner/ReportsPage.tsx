@@ -12,7 +12,7 @@ import { useGetOwnerMe } from '@/hooks/auth/useGetOwnerMe';
 import { useGetCompanyForOwner } from '@/hooks/company/useGetCompanyForOwner';
 import { useGetWorker } from '@/hooks/user/worker/useGetWorker';
 import { todayIn } from '@/utils/formatDate';
-import { getLastFinishedWeek } from '@/utils/weekStart';
+import { getLastFinishedWeek } from '@/utils/dashboard/weekStart';
 
 type TReportMode = 'single' | 'bulk';
 

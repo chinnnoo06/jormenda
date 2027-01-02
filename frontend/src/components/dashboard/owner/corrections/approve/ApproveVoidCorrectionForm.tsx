@@ -3,7 +3,7 @@ import { HiOutlineCheck, HiOutlineXMark } from 'react-icons/hi2';
 import { toast } from 'sonner';
 import { useCorrection } from '@/hooks/workday/correction/useCorrection';
 import type { TCorrection } from '@/schemas/workday/correction/correction.schemas';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 
 type TApproveVoidCorrectionFormProps = {

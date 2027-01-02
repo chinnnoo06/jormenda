@@ -7,12 +7,6 @@ export type TGetCompaniesQueryParams = TCursorPaginationQueryParams & {
     search?: string
 }
 
-export type TApproveCompanyDto = {
-    planId: number
-    months: number
-    note?: string
-}
-
 export type TRejectCompanyDto = {
     reason: string
 }
@@ -26,7 +20,7 @@ export type TUpdateCompanyLegalNameDto = {
     reason: string
 }
 
-export type TResubmitCompanyDto = {
+export type TSubmitCompanyDto = {
     personType: PersonType
     legalName: string
     rfc: string
@@ -35,9 +29,9 @@ export type TResubmitCompanyDto = {
 }
 
 export type TUpdateCompanyDto = {
-    tradeName?: string
+    tradeName: string
     industryId: number
-    address: string
+    address?: string
     stateId: number
     timeZone: MexicoTimeZone
 }

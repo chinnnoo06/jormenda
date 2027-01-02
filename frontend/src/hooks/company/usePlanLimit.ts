@@ -1,15 +1,14 @@
 import { useGetCompanyPlan } from './useGetCompanyPlan';
 
 // ¿Ya no caben más trabajadores activos? Sale de la misma caché que la barra lateral. Es solo para avisar antes:
-// el backend también revisa una renovación ya registrada con un plan menor y responde 409.
+// el backend también revisa un periodo ya registrado con menos lugares y responde 409.
 export const usePlanLimit = () => {
   const { data } = useGetCompanyPlan();
-  const plan = data?.plan ?? null;
 
   return {
-    isFull: !!data && !!plan && data.activeWorkersCount >= plan.workerLimit,
-    planName: plan?.name ?? '',
-    workerLimit: plan?.workerLimit ?? 0,
+    isFull: !!data && data.activeWorkersCount >= data.workerLimit,
+    isTrial: !!data && data.service.status.startsWith('trial'),
+    workerLimit: data?.workerLimit ?? 0,
     activeWorkersCount: data?.activeWorkersCount ?? 0,
   };
 };

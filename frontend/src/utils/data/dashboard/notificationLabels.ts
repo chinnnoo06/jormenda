@@ -1,4 +1,4 @@
-import type { TUrlFilterOption } from '@/hooks/ui/useUrlFilter';
+import type { TUrlFilterOption } from '@/hooks/dashboard/useUrlFilter';
 import type { TNotificationReadStatus } from '@/schemas/notification/notification.schemas';
 
 // Filtro de la lista de notificaciones (dueño y trabajador), en la URL como ?estado=.

@@ -4,15 +4,19 @@ import { PageHeading } from '@/components/dashboard/ui/layout/PageHeading';
 import { TableSkeleton } from '@/components/dashboard/ui/skeletons/TableSkeleton';
 import { DataTable } from '@/components/dashboard/ui/table/DataTable';
 import { useGetCompanies } from '@/hooks/company/useGetCompanies';
-import { useSearch } from '@/hooks/ui/useSearch';
-import { useUrlFilter, type TUrlFilterOption } from '@/hooks/ui/useUrlFilter';
-import type { TCompanyStatusFilter } from '@/schemas/company/company.schemas';
+import { useSearch } from '@/hooks/dashboard/useSearch';
+import { useUrlFilter, type TUrlFilterOption } from '@/hooks/dashboard/useUrlFilter';
+import { isValidationFilter, type TCompanyStatusFilter } from '@/schemas/company/company.schemas';
 import { COMPANY_SERVICE, COMPANY_VALIDATION } from '@/utils/data/dashboard/companyLabels';
 
 // Valor de ?estado= en la URL.
 const STATUS_PARAM: Record<TCompanyStatusFilter, string> = {
+  not_submitted: 'sin-enviar',
   pending: 'pendiente',
   rejected: 'rechazada',
+  trial: 'en-prueba',
+  trial_read_only: 'prueba-terminada',
+  trial_locked: 'prueba-bloqueada',
   active: 'vigente',
   expiring_soon: 'por-vencer',
   grace: 'en-gracia',
@@ -22,7 +26,7 @@ const STATUS_PARAM: Record<TCompanyStatusFilter, string> = {
 
 const STATUS_OPTIONS: TUrlFilterOption<TCompanyStatusFilter>[] = (Object.keys(STATUS_PARAM) as TCompanyStatusFilter[]).map((status) => ({
   value: status,
-  label: status === 'pending' || status === 'rejected' ? COMPANY_VALIDATION[status].label : COMPANY_SERVICE[status].label,
+  label: isValidationFilter(status) ? COMPANY_VALIDATION[status].label : COMPANY_SERVICE[status].label,
   param: STATUS_PARAM[status],
 }));
 

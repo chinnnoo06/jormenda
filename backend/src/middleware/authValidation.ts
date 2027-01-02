@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { body } from "express-validator";
 import { HttpError } from "../utils/error";
 import { hashToken } from "../utils/token";
-import { MexicoTimeZone, PersonType, ValidationStatus } from "../types/enums/company/company.enums";
+import { MexicoTimeZone } from "../types/enums/company/company.enums";
 import { CompanyRepository } from "../repositories/company/Company.repository";
 import { ServicePeriodService } from "../services/company/ServicePeriod.service";
 import { OwnerTokenType } from "../types/enums/user/owner.enums";
@@ -12,7 +12,6 @@ import WorkerToken from "../models/user/worker/WorkerToken";
 import { WorkerTokenType } from "../types/enums/user/worker.enums";
 import { WorkerTokenRepository } from "../repositories/user/worker/WorkerToken.repository";
 import { WorkerRepository } from "../repositories/user/worker/Worker.repository";
-import { RFC_REGEX, isValidRfcDate } from "../utils/rfc";
 import { WeekDay } from "../types/enums/common.enums";
 import AdminToken from "../models/user/admin/AdminToken";
 import { AdminTokenRepository } from "../repositories/user/admin/AdminToken.repository";
@@ -84,17 +83,8 @@ export const validateAdminEmailChangeToken = async (req: Request<{}, {}, { token
 // --- Dueño: registro ---
 
 export const validateRegisterOwnerInput = async (req: Request, res: Response, next: NextFunction) => {
-    await body("company.personType").notEmpty().withMessage("El tipo de persona es obligatorio").bail().isIn(Object.values(PersonType)).withMessage("El tipo de persona no es válido").run(req)
-    await body("company.legalName").trim().notEmpty().withMessage("La razón social es obligatoria").bail().isLength({ max: 200 }).withMessage("La razón social no puede pasar de 200 caracteres").run(req)
-    await body("company.tradeName").optional().trim().isLength({ max: 120 }).withMessage("El nombre comercial no puede pasar de 120 caracteres").run(req)
-    await body("company.rfc").trim().toUpperCase().notEmpty().withMessage("El RFC es obligatorio").bail().isLength({ min: 12, max: 13 }).withMessage("El RFC debe tener 12 caracteres (persona moral) o 13 (persona física)").bail()
-        .custom((rfc: string, { req }) => {
-            const regex = RFC_REGEX[req.body.company?.personType as PersonType]
-            return !regex || regex.test(rfc)
-        }).withMessage("El RFC no tiene un formato válido para el tipo de persona").bail()
-        .custom(isValidRfcDate).withMessage("La fecha del RFC no es válida (revisa los 6 dígitos: año, mes y día)").run(req)
+    await body("company.tradeName").trim().notEmpty().withMessage("El nombre de la empresa es obligatorio").bail().isLength({ max: 120 }).withMessage("El nombre de la empresa no puede pasar de 120 caracteres").run(req)
     await body("company.industryId").notEmpty().withMessage("El giro es obligatorio").bail().isInt({ min: 1 }).withMessage("El giro no es válido").toInt().run(req)
-    await body("company.address").trim().notEmpty().withMessage("El domicilio es obligatorio").bail().isLength({ max: 250 }).withMessage("El domicilio no puede pasar de 250 caracteres").run(req)
     await body("company.stateId").notEmpty().withMessage("El estado es obligatorio").bail().isInt({ min: 1 }).withMessage("El estado no es válido").toInt().run(req)
     await body("company.timeZone").notEmpty().withMessage("La zona horaria es obligatoria").bail().isIn(Object.values(MexicoTimeZone)).withMessage("La zona horaria no es válida").run(req)
     await body("company.weekStartDay").notEmpty().withMessage("El día de inicio de semana es obligatorio").bail().isIn(Object.values(WeekDay)).withMessage("El día de inicio de semana no es válido").run(req)
@@ -235,14 +225,12 @@ export const validateWorkerActivationToken = async (req: Request<{}, {}, { token
 
         if (!worker || !worker.isActive) throw new HttpError(400, INVALID_ACTIVATION_MESSAGE)
 
-        // Sin sesión no hay companyApproved ni planActive: se revisa aquí lo mismo (aprobada, no suspendida y servicio vigente).
-        // El enlace dura 72 h y en ese tiempo la empresa puede ser suspendida o vencer su servicio
+        // Sin sesión no hay companyAccess ni serviceActive: se revisa aquí lo mismo (prueba o servicio vigente, sin
+        // suspender). El enlace dura 72 h y en ese tiempo la empresa puede ser suspendida o vencer su servicio
         const company = await CompanyRepository.findById(worker.companyId)
 
         const canOperate = company
-            && company.validationStatus === ValidationStatus.APPROVED
-            && !company.isSuspended
-            && await ServicePeriodService.findActivePeriod(company.id, company.timeZone)
+            && ServicePeriodService.canOperate((await ServicePeriodService.getCompanyServiceStatus(company)).status)
 
         if (!canOperate) throw new HttpError(403, COMPANY_UNAVAILABLE_ACTIVATION_MESSAGE)
 

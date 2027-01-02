@@ -8,7 +8,7 @@ import type { TCompanyForOwner } from '@/schemas/company/company.schemas';
 import { UpdateWeekStartFormSchema, type TUpdateWeekStartForm } from '@/schemas/company/week-start/week-start.form.schemas';
 import { WEEK_DAY_OPTIONS } from '@/utils/data/dashboard/formOptions';
 import { formatLocalDate, todayIn } from '@/utils/formatDate';
-import { getWeekDayLabel, getWeekStartChange } from '@/utils/weekStart';
+import { getWeekDayLabel, getWeekStartChange } from '@/utils/dashboard/weekStart';
 import { ActionButton } from '../../ui/buttons/ActionButton';
 import { InfoList } from '../../ui/data-display/InfoList';
 import { Notice } from '../../ui/feedback/Notice';

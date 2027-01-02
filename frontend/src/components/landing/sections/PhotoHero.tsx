@@ -1,32 +1,54 @@
-import { Link } from 'react-router';
 import { Art } from '@/components/landing/illustrations/Art';
 import { LinkButton } from '@/components/landing/ui/buttons/LinkButton';
+import { UnderlineLink } from '@/components/landing/ui/buttons/UnderlineLink';
 import { Photo } from '@/components/landing/ui/Photo';
+import { RevealOnLoad } from '@/components/landing/ui/Reveal';
 import { ScrollVar } from '@/components/landing/ui/ScrollVar';
+import { SectionTitle } from '@/components/landing/ui/SectionTitle';
 import type { TArtName } from '@/types/landing/art';
 import type { TCta } from '@/types/landing/sections';
-import { cn } from '@/utils/cn';
-import { LANDING_SHELL } from '@/components/landing/ui/styles';
+import { fadeUp } from '@/utils/motion/reveal';
 
-/** Portada con foto a sangre redondeada. */
-export function PhotoHero({ eyebrow, title, text, photo, alt, focus, cta, more, link, art }: { eyebrow: string; title: string; text: string; photo: string; alt: string; focus?: string; cta: TCta; more?: TCta; link?: TCta; art?: TArtName }) {
-  return (
-    <section className={cn(LANDING_SHELL, 'mt-24 md:mt-37')}>
-      <ScrollVar offset={['start start', 'end start']} className="relative flex min-h-[calc(100svh-130px)] items-end overflow-hidden rounded-landing-card-sm bg-main text-on-brand md:min-h-[min(82vh,860px)] md:rounded-landing-card">
-        <div className="absolute inset-x-0 -top-[8%] h-[116%] [transform:translateY(calc(var(--p,0)*7%))] motion-reduce:transform-none"><Photo name={photo} alt={alt} eager className={focus} /></div>
-        <div className="absolute inset-0 bg-linear-to-t from-main/85 via-main/30 to-main/15 md:bg-linear-to-r md:from-main/80 md:via-main/35 md:to-transparent" />
-        <div className="relative max-w-215 p-6 pb-9 md:p-20">
-          <p className="mb-4 text-[14px]/[1.3] font-semibold md:text-[17px]/[1.3]">{eyebrow}</p>
-          <h1 className="text-[length:min(46px,12vw)]/none font-semibold tracking-[-0.02em] text-balance md:text-[80px]/[0.97]">{title}</h1>
-          <p className="mt-5 max-w-150 text-[17px]/[1.4] md:mt-7.5 md:text-[21px]/[1.4]">{text}</p>
-          <div className="mt-7 flex flex-wrap items-center gap-3 md:mt-10">
-            <LinkButton href={cta[1]}>{cta[0]}</LinkButton>
-            {more && <LinkButton href={more[1]} variant="light">{more[0]}</LinkButton>}
-            {link && <Link to={link[1]} className="flex h-12.5 items-center px-3 text-[17px]/none font-semibold underline decoration-2 underline-offset-6 transition-opacity hover:opacity-80 md:text-[19px]/none">{link[0]}</Link>}
-          </div>
+type TPhotoHeroProps = {
+  id?: string;
+  eyebrow: string;
+  title: string;
+  highlight?: string;
+  text: string;
+  photo: string;
+  alt: string;
+  cta: TCta;
+  more?: TCta;
+  link?: TCta;
+  art?: TArtName;
+};
+
+export const PhotoHero = ({ id = 'portada', eyebrow, title, highlight, text, photo, alt, cta, more, link, art }: TPhotoHeroProps) => (
+  <section id={id} className="mx-auto mt-4 w-full max-w-[1600px] px-4 lg:mt-8 lg:px-8">
+    <ScrollVar offset={['start start', 'end start']} className="relative isolate flex min-h-140 items-end overflow-hidden rounded-3xl bg-main lg:min-h-[80svh]">
+      <div className="absolute inset-x-0 top-[-8%] -z-10 h-[116%] transform-[translateY(calc(var(--p,0)*7%))] motion-reduce:transform-none">
+        <Photo name={photo} alt={alt} eager />
+      </div>
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-main/85 via-main/30 to-main/15 lg:bg-linear-to-r lg:from-main/80 lg:via-main/35 lg:to-transparent" />
+
+      <RevealOnLoad variants={fadeUp} className="flex max-w-4xl flex-col items-start gap-8 p-6 lg:p-12">
+        <div className="flex flex-col items-start gap-4">
+          <p className="text-sm font-medium text-on-brand lg:text-base">{eyebrow}</p>
+          <SectionTitle size="hero" tone="light">{highlight ? `${title} ${highlight}` : title}</SectionTitle>
+          <p className="max-w-2xl text-base text-balance text-on-brand/80 lg:text-lg">{text}</p>
         </div>
-        {art && <div aria-hidden="true" className="absolute right-20 bottom-20 text-[15px] max-lg:hidden"><Art name={art} /></div>}
-      </ScrollVar>
-    </section>
-  );
-}
+        <div className="flex w-full flex-col gap-4 small:w-auto small:flex-row small:items-center">
+          <LinkButton href={cta[1]} width="responsive">{cta[0]}</LinkButton>
+          {more && <LinkButton href={more[1]} variant="light" width="responsive">{more[0]}</LinkButton>}
+          {link && <UnderlineLink href={link[1]} className="w-fit text-base text-on-brand lg:text-lg">{link[0]}</UnderlineLink>}
+        </div>
+      </RevealOnLoad>
+
+      {art && (
+        <div aria-hidden="true" className="absolute right-12 bottom-12 text-sm max-xl:hidden">
+          <Art name={art} />
+        </div>
+      )}
+    </ScrollVar>
+  </section>
+);

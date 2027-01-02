@@ -1,7 +1,7 @@
 import { useGetOwnerMe } from '@/hooks/auth/useGetOwnerMe';
 import type { TWorkerToday } from '@/schemas/workday/time-record/time-record.response.schemas';
 import { formatLocalDate, formatRecordTime, todayIn } from '@/utils/formatDate';
-import { addDays } from '@/utils/weekStart';
+import { addDays } from '@/utils/dashboard/weekStart';
 import { toZonedParts } from '@/utils/zonedTime';
 
 // Desde qué hora está en su estado (en la zona de su jornada). Fuera de turno solo si salió ese mismo día:

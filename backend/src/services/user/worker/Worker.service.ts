@@ -4,7 +4,7 @@ import { CompanyRepository } from "../../../repositories/company/Company.reposit
 import { WorkerRepository } from "../../../repositories/user/worker/Worker.repository";
 import { WorkerTokenRepository } from "../../../repositories/user/worker/WorkerToken.repository";
 import { TCreateWorkerDto, TDeactivateWorkerDto, TUpdateWorkerDto } from "../../../types/user/worker/worker.dtos";
-import { PlanRepository } from "../../../repositories/company/Plan.repository";
+import { ServicePeriodService } from "../../company/ServicePeriod.service";
 import { ServicePeriodRepository } from "../../../repositories/company/ServicePeriod.repository";
 import ServicePeriod from "../../../models/company/ServicePeriod";
 import Worker from "../../../models/user/worker/Worker";
@@ -91,13 +91,13 @@ export class WorkerService {
         }
     }
 
-    static async createWorker(company: Company, data: TCreateWorkerDto, servicePeriod: ServicePeriod, files?: TMulterFiles) {
+    static async createWorker(company: Company, data: TCreateWorkerDto, files?: TMulterFiles) {
         const companyId = company.id
         const t = await db.transaction()
         let token: string
 
         try {
-            await WorkerService.assertPlanLimit(companyId, servicePeriod, t)
+            await WorkerService.assertWorkerLimit(company, t)
 
             if (await WorkerRepository.findByUsername(data.username, t)) {
                 throw new HttpError(409, "Ese nombre de usuario ya está en uso")
@@ -319,12 +319,12 @@ export class WorkerService {
         }
     }
 
-    static async reactivateWorker(worker: Worker, servicePeriod: ServicePeriod, ownerId: number) {
+    static async reactivateWorker(worker: Worker, company: Company, ownerId: number) {
         const t = await db.transaction()
 
         try {
             // Primero la empresa (igual que el alta) y luego el trabajador, siempre en ese orden
-            await WorkerService.assertPlanLimit(worker.companyId, servicePeriod, t)
+            await WorkerService.assertWorkerLimit(company, t)
 
             await worker.reload({ transaction: t, lock: t.LOCK.UPDATE })
 
@@ -391,25 +391,26 @@ export class WorkerService {
         }
     }
 
-    private static async assertPlanLimit(companyId: number, servicePeriod: ServicePeriod, t: Transaction) {
-        await CompanyRepository.lockById(companyId, t)
+    private static async assertWorkerLimit(company: Company, t: Transaction) {
+        await CompanyRepository.lockById(company.id, t)
 
-        const plan = await PlanRepository.findById(servicePeriod.planId, t)
-        const upcoming = await ServicePeriodRepository.findStartingAfterWithPlan(companyId, servicePeriod.startDate, t)
-        const activeWorkers = await WorkerRepository.countActiveByCompanyId(companyId, t)
+        const [{ limit, isTrial, upcoming }, activeWorkers] = await Promise.all([
+            ServicePeriodService.getWorkerLimit(company, t),
+            WorkerRepository.countActiveByCompanyId(company.id, t)
+        ])
 
-        if (!plan) throw new Error(`El periodo ${servicePeriod.id} apunta a un plan que no existe`)
+        if (activeWorkers < limit) return
 
-        if (activeWorkers >= plan.workerLimit) {
-            throw new HttpError(409, `Llegaste al límite de tu plan ${plan.name} (${plan.workerLimit} trabajadores activos). Da de baja a alguien o cambia de plan.`)
+        if (isTrial) {
+            throw new HttpError(409, `Durante la prueba puedes tener hasta ${limit} trabajadores activos. Para dar de alta a más, activa tu cuenta y contrata tus lugares.`)
         }
 
-        // Una renovación ya registrada con un plan menor: el alta de hoy no debe dejarla excedida cuando empiece
-        const smaller = upcoming.find(period => activeWorkers >= period.plan.workerLimit)
-
-        if (smaller) {
-            throw new HttpError(409, `Tu plan ${smaller.plan.name}, que empieza el ${formatDateOnlyLong(smaller.startDate)}, permite ${smaller.plan.workerLimit} trabajadores activos y ya tienes ${activeWorkers}. Da de baja a alguien o cambia de plan.`)
+        // Una renovación ya registrada con menos lugares: el alta de hoy no debe dejarla excedida cuando empiece
+        if (upcoming) {
+            throw new HttpError(409, `Tu periodo que empieza el ${formatDateOnlyLong(upcoming.startDate)} es de ${upcoming.seats} lugares y ya tienes ${activeWorkers} trabajadores activos. Da de baja a alguien o amplía tus lugares.`)
         }
+
+        throw new HttpError(409, `Llegaste al límite de tus lugares (${limit} trabajadores activos). Da de baja a alguien o amplía tus lugares.`)
     }
 
     private static async issueActivationToken(workerId: Worker['id'], t: Transaction) {

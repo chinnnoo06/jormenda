@@ -1,10 +1,12 @@
+import { ServicePeriodAmount } from '@/components/dashboard/service-periods/ServicePeriodAmount';
 import type { ColumnDef } from '@tanstack/react-table';
 import type { TServicePeriodForAdmin } from '@/schemas/company/service-period/service-period.schemas';
 import { cn } from '@/utils/cn';
 import { SERVICE_PERIOD_STATUS } from '@/utils/data/dashboard/companyLabels';
+import { BILLING_CYCLE_LABEL, SERVICE_PERIOD_TYPE_LABEL } from '@/utils/data/dashboard/servicePeriodOptions';
 import { formatLocalDate } from '@/utils/formatDate';
 import { formatMoney } from '@/utils/formatMoney';
-import type { TServicePeriodStatus } from '@/utils/servicePeriodStatus';
+import type { TServicePeriodStatus } from '@/utils/dashboard/servicePeriodStatus';
 import { Badge } from '../../../ui/data-display/Badge';
 import { DataTableColumnHeader } from '../../../ui/table/DataTableColumnHeader';
 import { UpdateServicePeriodNoteButton } from './update-note/UpdateServicePeriodNoteButton';
@@ -25,22 +27,34 @@ export const SERVICE_PERIODS_COLUMNS: ColumnDef<TServicePeriodForAdminRow>[] = [
     meta: { title: 'Periodo', card: 'title' },
   },
   {
-    id: 'plan',
-    accessorFn: (period) => period.plan.name,
-    header: ({ column }) => <DataTableColumnHeader column={column} title="Plan" />,
-    filterFn: filterIn,
-    meta: { title: 'Plan' },
+    id: 'type',
+    accessorFn: (period) => SERVICE_PERIOD_TYPE_LABEL[period.type],
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Tipo" />,
+    meta: { title: 'Tipo' },
+  },
+  {
+    accessorKey: 'seats',
+    header: ({ column }) => <DataTableColumnHeader column={column} title="Lugares" />,
+    cell: ({ row }) => <span className="tabular-nums">{row.original.seats}</span>,
+    meta: { title: 'Lugares' },
   },
   {
     accessorKey: 'months',
-    header: 'Duración',
-    cell: ({ row }) => `${row.original.months} ${row.original.months === 1 ? 'mes' : 'meses'}`,
-    meta: { title: 'Duración' },
+    header: 'Ciclo',
+    cell: ({ row }) => (
+      <span className="flex flex-col">
+        {BILLING_CYCLE_LABEL[row.original.billingCycle]} · {row.original.months} {row.original.months === 1 ? 'mes' : 'meses'}
+        <span className="text-secondary">
+          {formatMoney(row.original.monthlyPriceCents)} al mes{row.original.discountPercent > 0 && ` · ${row.original.discountPercent} % fundadora`}
+        </span>
+      </span>
+    ),
+    meta: { title: 'Ciclo' },
   },
   {
-    accessorKey: 'amountCents',
+    accessorKey: 'totalCents',
     header: () => <span className="block text-right">Monto</span>,
-    cell: ({ row }) => <span className="tabular-nums block text-right">{formatMoney(row.original.amountCents)}</span>,
+    cell: ({ row }) => <ServicePeriodAmount {...row.original} />,
     enableSorting: false,
     meta: { title: 'Monto' },
   },
@@ -56,7 +70,8 @@ export const SERVICE_PERIODS_COLUMNS: ColumnDef<TServicePeriodForAdminRow>[] = [
     header: 'Nota',
     cell: ({ row }) => (
       <span className="flex min-w-48 flex-col gap-1 whitespace-normal text-secondary">
-        {row.original.note ?? '—'}
+        {row.original.paymentReference && <span>Referencia: {row.original.paymentReference}</span>}
+        {row.original.note ?? (!row.original.paymentReference && '—')}
         {row.original.voidReason && <span>Anulado: {row.original.voidReason}</span>}
       </span>
     ),

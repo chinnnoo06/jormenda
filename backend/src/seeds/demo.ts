@@ -4,7 +4,7 @@ import State from '../models/catalog/State'
 import Industry from '../models/catalog/Industry'
 import IncidentType from '../models/catalog/IncidentType'
 import CorrectionReason from '../models/catalog/CorrectionReason'
-import Plan from '../models/company/Plan'
+import PricingTier from '../models/company/PricingTier'
 import Company from '../models/company/Company'
 import CompanyWeekStart from '../models/company/CompanyWeekStart'
 import ServicePeriod from '../models/company/ServicePeriod'
@@ -16,7 +16,9 @@ import TermsOfService from '../models/legal/TermsOfService'
 import TimeRecord from '../models/workday/TimeRecord'
 import WeeklySalary from '../models/workday/WeeklySalary'
 import Correction from '../models/workday/Correction'
-import { MexicoTimeZone, PersonType, ValidationStatus } from '../types/enums/company/company.enums'
+import Setting from '../models/Setting'
+import { SettingKey } from '../types/enums/setting.enums'
+import { BillingCycle, MexicoTimeZone, PersonType, ServicePeriodType, ValidationStatus } from '../types/enums/company/company.enums'
 import { LegalAudience } from '../types/enums/legal/legal.enums'
 import { WeekDay } from '../types/enums/common.enums'
 import { LactationModality, WorkerConditionType } from '../types/enums/user/worker.enums'
@@ -27,21 +29,31 @@ import { CorrectionService } from '../services/workday/Correction.service'
 import { IncidentService } from '../services/workday/Incident.service'
 import { WorkerConditionService } from '../services/user/worker/WorkerCondition.service'
 import { NotificationService } from '../services/Notification.service'
+import { PricingService } from '../services/company/Pricing.service'
+import { ServicePeriodService } from '../services/company/ServicePeriod.service'
 import { hashPassword } from '../utils/password'
 import { addDays, addMonths, localMinuteOfDay, todayInTimeZone, weekDayOf } from '../utils/date'
 import { randomUUID } from 'crypto'
 import { Transaction } from 'sequelize'
 
-// Empresas de prueba para desarrollo (se corre después de `pnpm seed`), con dos meses de marcas hasta hoy:
-// - «Panadería San Judas» (5 trabajadores): jornadas casi siempre dentro de la ley, con casos raros poco frecuentes.
-// - «Distribuidora Hernández del Centro» (10 trabajadores): las mismas jornadas reales, pero con errores frecuentes
-//   (horas extra, descansos largos, faltas, descansos trabajados, salidas olvidadas), una menor, una trabajadora en
-//   lactancia, una alta reciente y una baja.
+// Empresas de prueba para desarrollo (se corre después de `pnpm seed`). Cada una se registró en su fecha de inicio,
+// con su prueba gratis desde ese día:
+// - «Panadería San Judas» (5 trabajadores, fundadora, pago mensual, por vencer): dos meses de marcas casi siempre
+//   dentro de la ley, con casos raros poco frecuentes.
+// - «Distribuidora Hernández del Centro» (10 trabajadores, fundadora, pago anual): las mismas jornadas reales, pero con
+//   errores frecuentes (horas extra, descansos largos, faltas, descansos trabajados, salidas olvidadas), una menor,
+//   una trabajadora en lactancia, una alta reciente y una baja.
+// - «Taquería El Güero» (en prueba, sin activar), «Ferretería La Esperanza» (en prueba, en revisión), «Estética
+//   Glamour» (prueba terminada: solo consulta) y «Lavandería Burbujas» (bloqueada, rechazada): marcas solo de sus días
+//   de prueba.
 // Además: salarios semanales, incidencias, correcciones resueltas y pendientes, y jornadas abiertas hoy.
 // Todas las cuentas usan ADMIN_SEED_PASSWORD. Con SEED_OWNER_EMAIL (p. ej. tu.correo@gmail.com), el correo de cada
 // dueño es esa dirección con un sufijo (tu.correo+panaderia@gmail.com), para recibir sus correos; si no, @jormenda.test.
 
 // --- CURP válida (formato, fecha y dígito verificador) a partir del nombre ---
+
+// Subtotal, tasa, IVA y total, como los guarda createServicePeriod
+const amountWithVat = (amountCents: number, vatPercent: number) => ({ amountCents, vatPercent, ...PricingService.vat(amountCents, vatPercent) })
 
 const CHECK_DIGIT_ALPHABET = '0123456789ABCDEFGHIJKLMNÑOPQRSTUVWXYZ'
 
@@ -97,19 +109,25 @@ type TDemoWorker = {
 
 type TDemoIncident = { index: number, type: string, startDate: string, endDate: string, note?: string }
 
+type TDemoPeriod = { seats: number, billingCycle: BillingCycle, months: number, note: string }
+
 type TDemoCompany = {
     key: string
-    personType: PersonType
-    legalName: string
+    // Datos legales: solo si ya activó su cuenta
+    legal?: { personType: PersonType, legalName: string, rfc: string, address: string }
+    validationStatus: ValidationStatus
+    rejectionReason?: string
     tradeName: string
-    rfc: string
     industry: string
-    address: string
     stateCode: string
     curpState: string
     weekStartDay: WeekDay
+    // Día del registro: empieza la prueba y las marcas
     startDate: string
-    periods: { plan: string, months: number, note: string }[]
+    // Último día con marcas (la prueba terminó sin pagar); sin él, hasta hoy
+    marksUntil?: string
+    // Pagados al terminar la prueba, uno tras otro
+    periods: TDemoPeriod[]
     owner: { fullName: string, emailTag: string, phone: string }
     usernamePrefix: string
     profile: TProfile
@@ -147,19 +165,17 @@ const w = (firstName: string, paternal: string, maternal: string, sex: 'H' | 'M'
 const companies: TDemoCompany[] = [
     {
         key: 'panaderia',
-        personType: PersonType.INDIVIDUAL,
-        legalName: 'Guadalupe Rentería Solís',
+        legal: { personType: PersonType.INDIVIDUAL, legalName: 'Guadalupe Rentería Solís', rfc: 'RESG820415KJ3', address: 'Calle Hidalgo 742, Col. Mexicaltzingo, 44180 Guadalajara, Jal.' },
+        validationStatus: ValidationStatus.APPROVED,
         tradeName: 'Panadería San Judas',
-        rfc: 'RESG820415KJ3',
         industry: 'Restaurantes/comercio',
-        address: 'Calle Hidalgo 742, Col. Mexicaltzingo, 44180 Guadalajara, Jal.',
         stateCode: 'JAL',
         curpState: 'JC',
         weekStartDay: WeekDay.MONDAY,
         startDate: '2026-10-26',
         periods: [
-            { plan: 'Inicial', months: 1, note: 'Primer mes, pagado por transferencia' },
-            { plan: 'Inicial', months: 3, note: 'Renovación trimestral' },
+            { seats: 10, billingCycle: BillingCycle.MONTHLY, months: 1, note: 'Primer mes, pagado por transferencia' },
+            { seats: 10, billingCycle: BillingCycle.MONTHLY, months: 1, note: 'Renovación mensual' },
         ],
         owner: { fullName: 'Guadalupe Rentería Solís', emailTag: 'panaderia', phone: '3336581204' },
         usernamePrefix: 'sj',
@@ -181,18 +197,16 @@ const companies: TDemoCompany[] = [
     },
     {
         key: 'distribuidora',
-        personType: PersonType.LEGAL_ENTITY,
-        legalName: 'Distribuidora Hernández del Centro, S.A. de C.V.',
+        legal: { personType: PersonType.LEGAL_ENTITY, legalName: 'Distribuidora Hernández del Centro, S.A. de C.V.', rfc: 'DHC180612QT5', address: 'Av. 5 de Febrero 2125, Zona Industrial Benito Juárez, 76120 Querétaro, Qro.' },
+        validationStatus: ValidationStatus.APPROVED,
         tradeName: 'Distribuidora Hernández del Centro',
-        rfc: 'DHC180612QT5',
         industry: 'General',
-        address: 'Av. 5 de Febrero 2125, Zona Industrial Benito Juárez, 76120 Querétaro, Qro.',
         stateCode: 'QRO',
         curpState: 'QT',
         weekStartDay: WeekDay.SUNDAY,
         startDate: '2026-10-25',
         periods: [
-            { plan: 'Pyme', months: 12, note: 'Pago anual por transferencia' },
+            { seats: 15, billingCycle: BillingCycle.ANNUAL, months: 12, note: 'Pago anual por transferencia' },
         ],
         owner: { fullName: 'Arturo Hernández Villaseñor', emailTag: 'distribuidora', phone: '4421907736' },
         usernamePrefix: 'dh',
@@ -218,6 +232,94 @@ const companies: TDemoCompany[] = [
         conditions: [
             { index: 3, type: WorkerConditionType.LACTATION, modality: LactationModality.REDUCED_HOUR, startDate: '2026-11-16' },
         ],
+    },
+    {
+        key: 'taqueria',
+        validationStatus: ValidationStatus.NOT_SUBMITTED,
+        tradeName: 'Taquería El Güero',
+        industry: 'Restaurantes/comercio',
+        stateCode: 'NL',
+        curpState: 'NL',
+        weekStartDay: WeekDay.MONDAY,
+        startDate: '2026-12-22',
+        periods: [],
+        owner: { fullName: 'José Luis Garza Treviño', emailTag: 'taqueria', phone: '8183427719' },
+        usernamePrefix: 'tg',
+        profile: NORMAL,
+        workers: [
+            w('Mario Alberto', 'Garza', 'Leal', 'H', '1991-03-14', 'Taquero', '12:00', '20:00', WeekDay.MONDAY),
+            w('Daniela', 'Cantú', 'Elizondo', 'M', '1999-10-02', 'Cajera', '12:00', '20:00', WeekDay.TUESDAY),
+            w('Óscar Iván', 'Salazar', 'Villarreal', 'H', '2002-06-21', 'Mesero', '13:00', '21:00', WeekDay.WEDNESDAY),
+        ],
+        incidents: [],
+        conditions: [],
+    },
+    {
+        key: 'ferreteria',
+        legal: { personType: PersonType.INDIVIDUAL, legalName: 'Ricardo Mendoza Aguilar', rfc: 'MEAR770903PQ1', address: 'Av. Juárez 318, Centro, 72000 Puebla, Pue.' },
+        validationStatus: ValidationStatus.PENDING,
+        tradeName: 'Ferretería La Esperanza',
+        industry: 'General',
+        stateCode: 'PUE',
+        curpState: 'PL',
+        weekStartDay: WeekDay.MONDAY,
+        startDate: '2026-12-18',
+        periods: [],
+        owner: { fullName: 'Ricardo Mendoza Aguilar', emailTag: 'ferreteria', phone: '2224810653' },
+        usernamePrefix: 'fe',
+        profile: NORMAL,
+        workers: [
+            w('Héctor', 'Mendoza', 'Ramos', 'H', '1985-01-30', 'Encargado', '08:00', '17:00', WeekDay.SUNDAY),
+            w('Claudia', 'Flores', 'Bautista', 'M', '1992-08-11', 'Vendedora', '09:00', '17:00', WeekDay.SUNDAY),
+            w('Luis Fernando', 'Pérez', 'Sánchez', 'H', '1996-12-05', 'Almacenista', '08:00', '16:00', WeekDay.SUNDAY),
+            w('Alejandra', 'Ríos', 'Morales', 'M', '2004-04-19', 'Cajera', '10:00', '18:00', WeekDay.MONDAY),
+        ],
+        incidents: [],
+        conditions: [],
+    },
+    {
+        key: 'estetica',
+        validationStatus: ValidationStatus.NOT_SUBMITTED,
+        tradeName: 'Estética Glamour',
+        industry: 'Restaurantes/comercio',
+        stateCode: 'YUC',
+        curpState: 'YN',
+        weekStartDay: WeekDay.MONDAY,
+        startDate: '2026-11-20',
+        marksUntil: '2026-12-04',
+        periods: [],
+        owner: { fullName: 'Mariana Pech Canul', emailTag: 'estetica', phone: '9991537420' },
+        usernamePrefix: 'eg',
+        profile: NORMAL,
+        workers: [
+            w('Fernanda', 'Chan', 'Ek', 'M', '1995-05-09', 'Estilista', '10:00', '18:00', WeekDay.MONDAY),
+            w('Rocío', 'Dzul', 'May', 'M', '1989-11-23', 'Manicurista', '11:00', '19:00', WeekDay.SUNDAY),
+        ],
+        incidents: [],
+        conditions: [],
+    },
+    {
+        key: 'lavanderia',
+        legal: { personType: PersonType.INDIVIDUAL, legalName: 'Sergio Navarro Ibarra', rfc: 'NAIS800212AB4', address: 'Calle Morelos 55, Centro, 20000 Aguascalientes, Ags.' },
+        validationStatus: ValidationStatus.REJECTED,
+        rejectionReason: 'El RFC no coincide con el nombre de la persona física. Revísalo en tu constancia de situación fiscal.',
+        tradeName: 'Lavandería Burbujas',
+        industry: 'General',
+        stateCode: 'AGS',
+        curpState: 'AS',
+        weekStartDay: WeekDay.MONDAY,
+        startDate: '2026-10-01',
+        marksUntil: '2026-10-15',
+        periods: [],
+        owner: { fullName: 'Sergio Navarro Ibarra', emailTag: 'lavanderia', phone: '4492258814' },
+        usernamePrefix: 'lb',
+        profile: NORMAL,
+        workers: [
+            w('Patricia', 'Navarro', 'Esparza', 'M', '1983-07-17', 'Encargada', '08:00', '16:00', WeekDay.SUNDAY),
+            w('Jorge', 'Macías', 'Delgado', 'H', '1998-02-28', 'Planchador', '09:00', '17:00', WeekDay.SUNDAY),
+        ],
+        incidents: [],
+        conditions: [],
     },
 ]
 
@@ -540,14 +642,19 @@ async function seedDemo() {
     const today = todayInTimeZone(TIME_ZONE)
     const nowMinute = Math.floor(localMinuteOfDay(new Date(), TIME_ZONE))
 
-    const [admin, ownerNotice, workerNotice, terms, incidentTypes, reasons] = await Promise.all([
+    const [admin, ownerNotice, workerNotice, terms, incidentTypes, reasons, tiers, pricing, trialDays] = await Promise.all([
         Admin.findOne({ order: [['id', 'ASC']] }),
         PrivacyNotice.findOne({ where: { audience: LegalAudience.OWNER }, order: [['publishedAt', 'DESC']] }),
         PrivacyNotice.findOne({ where: { audience: LegalAudience.WORKER }, order: [['publishedAt', 'DESC']] }),
         TermsOfService.findOne({ order: [['publishedAt', 'DESC']] }),
         IncidentType.findAll(),
         CorrectionReason.findAll(),
+        PricingTier.findAll({ raw: true }),
+        ServicePeriodService.getPricingSettings(),
+        Setting.findOne({ where: { key: SettingKey.TRIAL_DAYS } }),
     ])
+
+    if (!trialDays) throw new Error('Corre primero `pnpm seed` (falta la configuración de la prueba)')
 
     if (!admin || !ownerNotice || !workerNotice || !terms) {
         throw new Error('Corre primero `pnpm seed` (faltan administradores o documentos legales)')
@@ -569,37 +676,52 @@ async function seedDemo() {
 
         // Empresa, dueño, periodos y trabajadores
         const { company, owner, workers } = await db.transaction(async (t) => {
-            const validatedAt = instantAt(data.startDate, toMinutes('10:00'))
+            const registeredAt = instantAt(data.startDate, toMinutes('10:00'))
+            const trialEndsAt = addDays(data.startDate, trialDays.value - 1)
+            const isReviewed = data.validationStatus === ValidationStatus.APPROVED || data.validationStatus === ValidationStatus.REJECTED
+            const founderSince = data.periods.length > 0 ? addDays(trialEndsAt, 1) : null
 
             const company = await Company.create({
-                personType: data.personType,
-                legalName: data.legalName,
+                personType: data.legal?.personType ?? null,
+                legalName: data.legal?.legalName ?? null,
                 tradeName: data.tradeName,
-                rfc: data.rfc,
+                rfc: data.legal?.rfc ?? null,
                 industryId: industry.id,
-                address: data.address,
+                address: data.legal?.address ?? null,
                 stateId: state.id,
                 timeZone: TIME_ZONE,
-                validationStatus: ValidationStatus.APPROVED,
-                validatedById: admin.id,
-                validatedAt,
+                validationStatus: data.validationStatus,
+                rejectionReason: data.rejectionReason ?? null,
+                validatedById: isReviewed ? admin.id : null,
+                validatedAt: isReviewed ? instantAt(addDays(data.startDate, 3), toMinutes('11:00')) : null,
+                trialEndsAt,
+                founderSince,
             }, { transaction: t })
 
             await CompanyWeekStart.create({ companyId: company.id, weekStartDay: data.weekStartDay, effectiveFrom: data.startDate }, { transaction: t })
 
-            let periodStart = data.startDate
-            for (const period of data.periods) {
-                const plan = await Plan.findOne({ where: { name: period.plan }, transaction: t })
-                if (!plan) throw new Error(`Falta el plan ${period.plan}`)
+            // Las dos con pagos entran como fundadoras con el primero (como lo haría createServicePeriod)
+            let periodStart = addDays(trialEndsAt, 1)
+            for (const [index, period] of data.periods.entries()) {
+                const monthlyPriceCents = PricingService.monthlyPrice(period.seats, tiers)
+                if (monthlyPriceCents === null) throw new Error(`Sin precio de lista para ${period.seats} lugares`)
 
+                const discountedMonths = PricingService.founderDiscountedMonths(founderSince, periodStart, period.months, pricing.founderMonths)
+                const discountPercent = discountedMonths > 0 ? pricing.founderDiscountPercent : 0
                 const endDate = addDays(addMonths(periodStart, period.months), -1)
+
                 await ServicePeriod.create({
                     companyId: company.id,
-                    planId: plan.id,
+                    type: ServicePeriodType.RENEWAL,
+                    seats: period.seats,
+                    billingCycle: period.billingCycle,
                     months: period.months,
                     startDate: periodStart,
                     endDate,
-                    amountCents: plan.monthlyPriceCents * period.months,
+                    monthlyPriceCents,
+                    discountPercent,
+                    ...amountWithVat(PricingService.periodAmount({ monthlyPriceCents, months: period.months, billingCycle: period.billingCycle, annualMonthsPaid: pricing.annualMonthsPaid, discountPercent, discountedMonths }), pricing.vatPercent),
+                    paymentReference: `SPEI-${data.key.toUpperCase()}-${index + 1}`,
                     note: period.note,
                     registeredById: admin.id,
                 }, { transaction: t })
@@ -614,9 +736,9 @@ async function seedDemo() {
                 password,
                 isVerified: true,
                 privacyNoticeId: ownerNotice.id,
-                privacyAcceptedAt: validatedAt,
+                privacyAcceptedAt: registeredAt,
                 termsOfServiceId: terms.id,
-                termsAcceptedAt: validatedAt,
+                termsAcceptedAt: registeredAt,
             }, { transaction: t })
 
             const workers: Worker[] = []
@@ -657,11 +779,15 @@ async function seedDemo() {
                     for (let date = incident.startDate; date <= incident.endDate; date = addDays(date, 1)) blocked.add(date)
                 }
 
-                const plan = planWorkerRecords(data.workers[index], data.profile, data.startDate, today, nowMinute, blocked, (companyIndex + 1) * 1000 + index)
+                // Con marksUntil, ese día hace de «hoy» y ya terminó: todas sus jornadas quedan cerradas
+                const plan = data.marksUntil
+                    ? planWorkerRecords(data.workers[index], data.profile, data.startDate, data.marksUntil, 24 * 60, blocked, (companyIndex + 1) * 1000 + index)
+                    : planWorkerRecords(data.workers[index], data.profile, data.startDate, today, nowMinute, blocked, (companyIndex + 1) * 1000 + index)
                 recordCount += await seedWorkerRecords(worker, plan, data.weekStartDay, t)
             }
 
-            const lastClosedWeek = addDays(weekStartOf(today, data.weekStartDay), -7)
+            const lastDay = data.marksUntil ? addDays(data.marksUntil, 7) : today
+            const lastClosedWeek = addDays(weekStartOf(lastDay, data.weekStartDay), -7)
             const salaryCount = await seedSalaries(data, workers, owner.id, lastClosedWeek, t)
             return [recordCount, salaryCount]
         })
@@ -700,7 +826,7 @@ async function seedDemo() {
             }
         }
 
-        console.log(`${data.tradeName}: ${workers.length} trabajadores, ${records} marcas del ${data.startDate} a hoy, ${salaries} salarios semanales, ${data.incidents.length} incidencias y ${corrections} correcciones. Dueño: ${email}`)
+        console.log(`${data.tradeName} (${data.validationStatus}): ${workers.length} trabajadores, ${records} marcas del ${data.startDate} al ${data.marksUntil ?? 'día de hoy'}, ${salaries} salarios semanales, ${data.incidents.length} incidencias y ${corrections} correcciones. Dueño: ${email}`)
     }
 
     console.log('Contraseña de todas las cuentas: la de ADMIN_SEED_PASSWORD.')

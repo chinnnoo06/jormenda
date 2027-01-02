@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import { HiOutlineArrowRightOnRectangle } from 'react-icons/hi2';
-import { useModal } from '@/hooks/ui/useModal';
+import { useModal } from '@/hooks/dashboard/useModal';
 import type { TSessionUser } from '@/types/dashboard/navigation';
 import { Avatar } from '../../data-display/Avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../../shadcn/dropdown-menu';

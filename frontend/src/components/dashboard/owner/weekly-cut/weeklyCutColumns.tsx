@@ -6,7 +6,7 @@ import { WORKER_STATUS } from '@/utils/data/dashboard/workerLabels';
 import { cn } from '@/utils/cn';
 import { formatMinutes } from '@/utils/formatHours';
 import { getUploadUrl } from '@/utils/files';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
 import { Badge } from '@/components/dashboard/ui/data-display/Badge';
 import { DataTableColumnHeader } from '@/components/dashboard/ui/table/DataTableColumnHeader';

@@ -39,3 +39,24 @@ export const accountLimiter = rateLimit({
     windowMs: 15 * ONE_MINUTE,
     limit: IS_PROD ? 10 : 100
 })
+
+// Cotización pública de la landing: se pide mientras se escribe (con espera), así que el límite es amplio
+export const quoteLimiter = rateLimit({
+    ...baseOptions,
+    windowMs: ONE_MINUTE,
+    limit: IS_PROD ? 120 : 1000
+})
+
+// Registro público: frena la creación masiva de cuentas desde una misma IP
+export const registerLimiter = rateLimit({
+    ...baseOptions,
+    windowMs: 60 * ONE_MINUTE,
+    limit: IS_PROD ? 5 : 100
+})
+
+// Pedir la demo manda un correo: frena que una misma IP llene la tabla o mande correos a cualquiera
+export const demoRequestLimiter = rateLimit({
+    ...baseOptions,
+    windowMs: 60 * ONE_MINUTE,
+    limit: IS_PROD ? 5 : 100
+})

@@ -1,4 +1,4 @@
-import { MexicoTimeZone, PersonType } from "./enums/company/company.enums"
+import { MexicoTimeZone } from "./enums/company/company.enums"
 import { WeekDay } from "./enums/common.enums"
 
 export type TRegisterAdminDto = {
@@ -8,14 +8,9 @@ export type TRegisterAdminDto = {
 }
 
 export type TRegisterOwnerDto = {
-    token: string                  
     company: {
-        personType: PersonType
-        legalName: string
-        tradeName?: string
-        rfc: string
+        tradeName: string
         industryId: number
-        address: string
         stateId: number
         timeZone: MexicoTimeZone
         weekStartDay: WeekDay

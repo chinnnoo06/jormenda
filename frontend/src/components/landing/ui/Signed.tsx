@@ -1,7 +1,7 @@
 import { cn } from '@/utils/cn';
 
-/** Texto resaltado con un trazo de firma que se dibuja debajo: el recurso propio de los títulos. */
-export function Signed({ children, className }: { children: string; className?: string }) {
+// Texto resaltado con un trazo de firma que se dibuja debajo: el recurso propio de los títulos.
+export const Signed = ({ children, className }: { children: string; className?: string }) => {
   return (
     <span className={cn('relative inline-block pb-[0.16em] text-brand', className)}>
       {children}
@@ -10,4 +10,4 @@ export function Signed({ children, className }: { children: string; className?: 
       </svg>
     </span>
   );
-}
+};

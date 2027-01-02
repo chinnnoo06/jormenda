@@ -1,21 +1,31 @@
-import { GAP, H2, LANDING_SHELL, LEAD } from '@/components/landing/ui/styles';
-import { cn } from '@/utils/cn';
+import type { ReactNode } from 'react';
+import { Reveal } from '@/components/landing/ui/Reveal';
+import { SectionHeader } from '@/components/landing/ui/SectionHeader';
 
-/** Lista de renglones grandes: nombre a la izquierda y explicación a la derecha. */
-export function Rows({ id, title, text, items, note, className }: { id?: string; title: string; text?: string; items: [string, string][]; note?: string; className?: string }) {
-  return (
-    <section id={id} className={cn(LANDING_SHELL, 'scroll-mt-22.5', GAP, className)}>
-      <h2 className={cn(H2, 'max-w-275')}>{title}</h2>
-      {text && <p className={cn(LEAD, 'mt-4 max-w-215 md:mt-6')}>{text}</p>}
-      <dl className="mt-9 border-t border-line md:mt-15">
+type TRowsProps = {
+  id?: string;
+  title: string;
+  text?: ReactNode;
+  items: [string, string][];
+  note?: string;
+  layout?: 'left' | 'split' | 'center';
+};
+
+// Renglones grandes: el nombre a la izquierda y su explicación a la derecha (uno sobre otro en el celular).
+// El encabezado va en `split` por omisión: la descripción destacada a la derecha del título.
+export const Rows = ({ id = 'renglones', title, text, items, note, layout = 'split' }: TRowsProps) => (
+  <section id={id} className="mx-auto mt-24 flex w-full max-w-[1600px] flex-col gap-8 px-4 lg:mt-32 lg:px-8">
+    <SectionHeader title={title} text={text} layout={layout} />
+    <Reveal>
+      <dl className="border-t border-line">
         {items.map(([name, detail]) => (
-          <div key={name} className="grid gap-2 border-b border-line py-6 md:grid-cols-2 md:items-baseline md:gap-15 md:py-9">
-            <dt className="text-[24px]/[1.15] font-semibold tracking-[-0.02em] text-balance md:text-[36px]/[1.12]">{name}</dt>
-            <dd className="text-[17px]/[1.45] text-secondary md:text-[20px]/[1.45]">{detail}</dd>
+          <div key={name} className="flex flex-col gap-2 border-b border-line py-6 lg:flex-row lg:items-baseline lg:gap-8 lg:py-8">
+            <dt className="text-xl font-semibold tracking-tight text-balance lg:w-1/2 lg:text-2xl">{name}</dt>
+            <dd className="text-base text-secondary lg:w-1/2 lg:text-lg">{detail}</dd>
           </div>
         ))}
       </dl>
-      {note && <p className="mt-4.5 max-w-275 text-[13px]/[1.5] text-secondary md:text-[15px]">{note}</p>}
-    </section>
-  );
-}
+    </Reveal>
+    {note && <p className="max-w-5xl text-sm text-secondary lg:text-base">{note}</p>}
+  </section>
+);

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { maskCurp, maskPhone, maskRfc } from '@/utils/masks';
+import { maskCurp, maskPhone, maskRfc } from '@/utils/dashboard/masks';
 import { Input, type TInputProps } from './Input';
 
 type TMask = 'phone' | 'rfc12' | 'rfc13' | 'curp';

@@ -6,7 +6,7 @@ import type { TWorkerForOwner } from '@/schemas/user/worker/worker.schemas';
 import { CONDITION, LACTATION_MODALITY, WORKER_ACCOUNT } from '@/utils/data/dashboard/workerLabels';
 import { getUploadUrl } from '@/utils/files';
 import { formatDateTime, formatLocalDate } from '@/utils/formatDate';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { Badge } from '@/components/dashboard/ui/data-display/Badge';
 import { Card } from '@/components/dashboard/ui/data-display/Card';
 import { InfoList } from '@/components/dashboard/ui/data-display/InfoList';

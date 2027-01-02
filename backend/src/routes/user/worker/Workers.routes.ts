@@ -1,8 +1,8 @@
 import { Router } from "express"
 import { authOwner } from "../../../middleware/auth"
 import { ownerLegalAccepted } from "../../../middleware/legal"
-import { companyApproved } from "../../../middleware/company/company"
-import { planActive } from "../../../middleware/company/servicePeriod"
+import { companyAccess } from "../../../middleware/company/company"
+import { serviceActive } from "../../../middleware/company/servicePeriod"
 import { handleInputErrors, validateImagesFormat, validateOptionalImagesFormat } from "../../../middleware/reqValidation"
 import { workerAvatarUploads } from "../../../middleware/uploads"
 import { converToWebP } from "../../../middleware/convertToWebp"
@@ -25,7 +25,7 @@ import { validateGetWeeklyCloseQueryParams, validateGetWeeklyCloseWorkersQueryPa
 
 const router: Router = Router()
 
-router.use(authOwner, ownerLegalAccepted, companyApproved)
+router.use(authOwner, ownerLegalAccepted, companyAccess)
 
 router.get('/',
     validateGetWorkersQueryParams,
@@ -77,7 +77,7 @@ router.get('/:workerId',
 )
 
 router.post('/',
-    planActive,
+    serviceActive,
     workerAvatarUploads.fields([{ name: "workerAvatar", maxCount: 1 }]),
     validateOptionalImagesFormat,
     validateCreateWorkerInput,
@@ -87,7 +87,7 @@ router.post('/',
 )
 
 router.patch('/:workerId',
-    planActive,
+    serviceActive,
     validateWorkerIdParam,
     validateUpdateWorkerInput,
     handleInputErrors,
@@ -96,7 +96,7 @@ router.patch('/:workerId',
 )
 
 router.patch('/:workerId/avatar',
-    planActive,
+    serviceActive,
     validateWorkerIdParam,
     handleInputErrors,
     validateWorkerExists,
@@ -107,14 +107,14 @@ router.patch('/:workerId/avatar',
 )
 
 router.delete('/:workerId/avatar',
-    planActive,
+    serviceActive,
     validateWorkerIdParam,
     handleInputErrors,
     validateWorkerExists,
     WorkerController.deleteWorkerAvatar
 )
 
-// Sin planActive a propósito: con el servicio vencido el dueño debe poder bajar trabajadores para
+// Sin serviceActive a propósito: con el servicio vencido el dueño debe poder bajar trabajadores para
 // ajustarse a un plan menor antes de renovar (el admin no registra un plan con menos lugares que activos)
 router.patch('/:workerId/deactivate',
     validateWorkerIdParam,
@@ -125,7 +125,7 @@ router.patch('/:workerId/deactivate',
 )
 
 router.patch('/:workerId/reactivate',
-    planActive,
+    serviceActive,
     validateWorkerIdParam,
     handleInputErrors,
     validateWorkerExists,
@@ -133,7 +133,7 @@ router.patch('/:workerId/reactivate',
 )
 
 router.post('/:workerId/activation-link',
-    planActive,
+    serviceActive,
     validateWorkerIdParam,
     handleInputErrors,
     validateWorkerExists,
@@ -150,7 +150,7 @@ router.get('/:workerId/conditions',
 )
 
 router.post('/:workerId/conditions',
-    planActive,
+    serviceActive,
     validateWorkerIdParam,
     validateWorkerConditionInput,
     handleInputErrors,
@@ -159,7 +159,7 @@ router.post('/:workerId/conditions',
 )
 
 router.patch('/:workerId/conditions/end',
-    planActive,
+    serviceActive,
     validateWorkerIdParam,
     validateEndWorkerConditionInput,
     handleInputErrors,
@@ -168,7 +168,7 @@ router.patch('/:workerId/conditions/end',
 )
 
 router.patch('/:workerId/conditions/current',
-    planActive,
+    serviceActive,
     validateWorkerIdParam,
     validateWorkerConditionInput,
     handleInputErrors,
@@ -203,7 +203,7 @@ router.get('/:workerId/report',
 )
 
 router.post('/:workerId/corrections',
-    planActive,
+    serviceActive,
     validateWorkerIdParam,
     validateCreateCorrectionInput,
     handleInputErrors,
@@ -222,7 +222,7 @@ router.get('/:workerId/incidents',
 )
 
 router.post('/:workerId/incidents',
-    planActive,
+    serviceActive,
     validateWorkerIdParam,
     validateCreateIncidentInput,
     handleInputErrors,
@@ -231,7 +231,7 @@ router.post('/:workerId/incidents',
 )
 
 router.patch('/:workerId/incidents/:incidentId/void',
-    planActive,
+    serviceActive,
     validateWorkerIdParam,
     validateIncidentIdParam,
     validateVoidIncidentInput,
@@ -243,7 +243,7 @@ router.patch('/:workerId/incidents/:incidentId/void',
 
 // -- Salario semanal ---
 router.put('/weekly-salaries/:weekStartDate',
-    planActive,
+    serviceActive,
     validateWeekStartDateParam,
     validateUpsertWeeklySalariesInput,
     handleInputErrors,
@@ -251,7 +251,7 @@ router.put('/weekly-salaries/:weekStartDate',
 )
 
 router.put('/:workerId/weekly-salaries/:weekStartDate',
-    planActive,
+    serviceActive,
     validateWorkerIdParam,
     validateWeekStartDateParam,
     validateUpsertWeeklySalaryInput,

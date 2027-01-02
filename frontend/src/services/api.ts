@@ -48,7 +48,7 @@ export const isNoSessionError = (error: unknown) =>
   isAxiosError(error) &&
   (error.response?.status === 401 || (error.response?.status === 403 && parseApiError(error).code === 'ACCOUNT_DISABLED'));
 
-const ACCOUNT_STATE_CODES: TErrorCode[] = ['COMPANY_PENDING', 'COMPANY_REJECTED', 'COMPANY_SUSPENDED', 'SERVICE_EXPIRED', 'LEGAL_ACCEPTANCE_REQUIRED'];
+const ACCOUNT_STATE_CODES: TErrorCode[] = ['COMPANY_SUSPENDED', 'SERVICE_EXPIRED', 'TRIAL_ENDED', 'TRIAL_LOCKED', 'LEGAL_ACCEPTANCE_REQUIRED'];
 
 // La sesión sigue, pero cambió algo de la cuenta (estado de la empresa, servicio o aviso legal nuevo).
 export const isAccountStateError = (error: unknown) => {

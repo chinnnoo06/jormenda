@@ -3,7 +3,6 @@ import { TForgotPasswordDto, TLoginDto, TRegisterAdminDto, TRegisterOwnerDto, TR
 import { AuthService } from "../services/Auth.service";
 import { SESSION_COOKIE, getClearSessionCookieOptions, getSessionCookieOptions } from "../utils/jwt";
 import { AccountType } from "../types/enums/user/user.enums";
-import { TRequestWithInvitation } from "../types/express/company/invitation";
 import { TMulterFiles } from "../types/multer.types";
 import { TRequestWithOwnerToken } from "../types/express/user/owner/ownerToken";
 import { TRequestWithWorkerToken } from "../types/express/user/worker/workerToken";
@@ -116,15 +115,15 @@ export class AuthController {
         }
     }
 
-    static registerOwner = async (req: TRequestWithInvitation<{}, {}, TRegisterOwnerDto>, res: Response, next: NextFunction) => {
+    static registerOwner = async (req: Request<{}, {}, TRegisterOwnerDto>, res: Response, next: NextFunction) => {
         try {
             const files = req.files as TMulterFiles | undefined
 
-            await AuthService.registerOwner(req.body, req.invitation.id, files)
+            await AuthService.registerOwner(req.body, files)
 
             return res.status(201).json({
                 status: "success",
-                message: "Registro completado. Revisa tu correo para verificar tu cuenta."
+                message: "Registro completado. Revisa tu correo para verificar tu cuenta: tu prueba gratis empieza al confirmarlo."
             });
         } catch (error) {
             next(error)
@@ -250,7 +249,7 @@ export class AuthController {
             message: "Enlace válido",
             fullName: req.targetWorker.fullName,
             username: req.targetWorker.username,
-            companyName: req.company.tradeName || req.company.legalName
+            companyName: req.company.tradeName
         });
     }
 

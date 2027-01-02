@@ -9,7 +9,7 @@ type TCreateServicePeriodModalProps = {
 };
 
 export const CreateServicePeriodModal = ({ company, open, onClose }: TCreateServicePeriodModalProps) => (
-  <Modal open={open} onClose={onClose} title="Registrar periodo" description="Las fechas y el monto se calculan solos a partir del plan y los meses.">
-    <CreateServicePeriodForm companyId={company.id} onSuccess={onClose} onCancel={onClose} />
+  <Modal open={open} onClose={onClose} title="Registrar pago" description="Elige los lugares, el ciclo y los meses que pagó. Las fechas y el monto se calculan solos.">
+    <CreateServicePeriodForm company={company} onSuccess={onClose} onCancel={onClose} />
   </Modal>
 );

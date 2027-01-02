@@ -17,6 +17,6 @@ import type { TArtName } from '@/types/landing/art';
 
 /** [pieza, ancho, alto] en em: con eso se calcula el tamaño que llena su marco. */
 export const ART = {
-  clock: [ClockIn, 17, 14], day: [DayCard, 19, 18], week: [WeekGrid, 24, 17], hours: [HoursCounter, 20, 14], extra: [PersonHours, 23, 17], correction: [CorrectionCard, 20, 17], log: [LogCard, 22, 19],
+  clock: [ClockIn, 17, 15], day: [DayCard, 19, 18], week: [WeekGrid, 24, 17], hours: [HoursCounter, 20, 14], extra: [PersonHours, 23, 17], correction: [CorrectionCard, 20, 17], log: [LogCard, 22, 19],
   phone: [PhoneLoop, 19, 36], team: [TeamCard, 23, 24], deal: [DealCard, 22, 22], report: [ReportCard, 23, 17], folder: [Folder, 21, 20], totals: [WeekTotals, 25, 21], marked: [MarkedHour, 23, 18],
 } as const satisfies Record<TArtName, readonly [ComponentType<{ className?: string }>, number, number]>;

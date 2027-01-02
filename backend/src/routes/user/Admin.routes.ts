@@ -1,8 +1,6 @@
 import { Router } from "express"
 import { handleInputErrors } from "../../middleware/reqValidation"
-import { validateCreateInvitationInput, validateGetInvitationsQueryParams, validateInvitationExists, validateInvitationIdParam } from "../../middleware/company/invitation"
-import { InvitationController } from "../../controllers/company/Invitation.controller"
-import { validateApproveCompanyInput, validateCompanyExists, validateCompanyIdParam, validateGetCompaniesQueryParams, validateRejectCompanyInput, validateSuspendCompanyInput, validateUpdateCompanyLegalNameInput } from "../../middleware/company/company"
+import { validateCompanyExists, validateCompanyIdParam, validateGetCompaniesQueryParams, validateRejectCompanyInput, validateSuspendCompanyInput, validateUpdateCompanyLegalNameInput } from "../../middleware/company/company"
 import { CompanyController } from "../../controllers/company/Company.controller"
 import { authAdmin } from "../../middleware/auth"
 import { validateChangePasswordInput, validateRequestEmailChangeInput } from "../../middleware/user/user"
@@ -11,6 +9,9 @@ import { validateCreateServicePeriodInput, validateServicePeriodExists, validate
 import { ServicePeriodController } from "../../controllers/company/ServicePeriod.controller"
 import { validateGetAuditLogsForAdminQueryParams } from "../../middleware/auditLog"
 import { AuditLogController } from "../../controllers/AuditLog.controller"
+import { validateGetDemoRequestsQueryParams } from "../../middleware/demoRequest"
+import { validateCatalogCompany } from "../../middleware/validateCatalog"
+import { DemoRequestController } from "../../controllers/DemoRequest.controller"
 
 const router: Router = Router()
 
@@ -30,25 +31,6 @@ router.patch('/account/password',
     validateChangePasswordInput,
     handleInputErrors,
     AdminController.changeAdminPassword
-)
-
-router.get('/invitations',
-    validateGetInvitationsQueryParams,
-    handleInputErrors,
-    InvitationController.getInvitations
-)
-
-router.post('/invitations',
-    validateCreateInvitationInput,
-    handleInputErrors,
-    InvitationController.createInvitation
-)
-
-router.patch('/invitations/:invitationId/revoke',
-    validateInvitationIdParam,
-    handleInputErrors,
-    validateInvitationExists,
-    InvitationController.revokeInvitation
 )
 
 router.get('/companies',
@@ -74,7 +56,6 @@ router.get('/companies/:companyId/audit-logs',
 
 router.patch('/companies/:companyId/approve',
     validateCompanyIdParam,
-    validateApproveCompanyInput,
     handleInputErrors,
     validateCompanyExists,
     CompanyController.approveCompany
@@ -111,6 +92,15 @@ router.patch('/companies/:companyId/legal-name',
     CompanyController.updateCompanyLegalName
 )
 
+// Calcula el periodo (inicio, fin, monto, fundadora) sin guardarlo, para la vista previa del formulario
+router.post('/companies/:companyId/service-periods/preview',
+    validateCompanyIdParam,
+    validateCreateServicePeriodInput,
+    handleInputErrors,
+    validateCompanyExists,
+    ServicePeriodController.previewServicePeriod
+)
+
 router.post('/companies/:companyId/service-periods',
     validateCompanyIdParam,
     validateCreateServicePeriodInput,
@@ -137,6 +127,12 @@ router.patch('/companies/:companyId/service-periods/:servicePeriodId/note',
     validateCompanyExists,
     validateServicePeriodExists,
     ServicePeriodController.updateServicePeriodNote
+)
+
+router.get('/demo-requests',
+    validateGetDemoRequestsQueryParams,
+    handleInputErrors,
+    DemoRequestController.getDemoRequests
 )
 
 export default router

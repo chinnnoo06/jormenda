@@ -2,7 +2,9 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 // Pestañas con un marco que se desliza a la elegida. Con las flechas del teclado se cambia de pestaña, y la elegida se
 // centra en la barra cuando no cabe completa (celular).
-export const useModuleTabs = ({ count }: { count: number }) => {
+type TUseModuleTabsParams = { count: number };
+
+export const useModuleTabs = ({ count }: TUseModuleTabsParams) => {
   const [active, setActive] = useState(0);
   const [pill, setPill] = useState({ x: 0, w: 0 });
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);

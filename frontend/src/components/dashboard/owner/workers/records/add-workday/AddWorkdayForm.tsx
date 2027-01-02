@@ -7,7 +7,7 @@ import { useGetCorrectionFormCatalog } from '@/hooks/catalog/useGetCorrectionFor
 import { useOwnerCorrection } from '@/hooks/workday/correction/useOwnerCorrection';
 import { AddWorkdayFormSchema, type TAddWorkdayForm } from '@/schemas/workday/correction/correction.form.schemas';
 import { todayIn } from '@/utils/formatDate';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { ActionButton } from '@/components/dashboard/ui/buttons/ActionButton';
 import { FormSection } from '@/components/dashboard/ui/form/FormSection';
 import { HelpText } from '@/components/dashboard/ui/form/HelpText';

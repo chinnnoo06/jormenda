@@ -3,7 +3,7 @@ import { HiOutlineEye } from 'react-icons/hi2';
 import type { TWorkerInList } from '@/schemas/user/worker/worker.schemas';
 import { WORKER_ACCOUNT, WORKER_STATUS } from '@/utils/data/dashboard/workerLabels';
 import { getUploadUrl } from '@/utils/files';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { LinkButton } from '@/components/dashboard/ui/buttons/LinkButton';
 import { Badge } from '@/components/dashboard/ui/data-display/Badge';
 import { DataTableColumnHeader } from '@/components/dashboard/ui/table/DataTableColumnHeader';

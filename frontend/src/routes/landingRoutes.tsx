@@ -2,7 +2,7 @@ import { Route } from 'react-router';
 import { LandingLayout } from '@/layouts/LandingLayout';
 
 // Deben coincidir con las claves de SECTOR_PAGES y SIZE_PAGES. Van aquí para no cargar esos textos al abrir el sitio.
-const SECTORS = ['transporte', 'restaurantes', 'comercio', 'construccion', 'oficinas'];
+const SECTORS = ['transporte', 'restaurantes', 'comercio', 'construccion', 'oficinas', 'hogar'];
 const SIZES = ['hasta-10', '11-a-50', '51-a-250', 'mas-de-250'];
 
 // Rutas públicas de la landing. AppRouter solo las monta; las páginas nuevas de la landing se agregan aquí.
@@ -17,25 +17,28 @@ export const landingRoutes = (
       <Route path="horas-extra" lazy={() => import('@/pages/landing/OvertimePage').then((m) => ({ Component: m.OvertimePage }))} />
       <Route path="trabajadores" lazy={() => import('@/pages/landing/WorkersPage').then((m) => ({ Component: m.WorkersPage }))} />
       <Route path="ley" lazy={() => import('@/pages/landing/LawPage').then((m) => ({ Component: m.LawPage }))} />
-      <Route path="giros" lazy={() => import('@/pages/landing/SectorsPage').then((m) => ({ Component: m.SectorsPage }))} />
+      <Route path="giros" lazy={() => import('@/pages/landing/sectors/SectorsPage').then((m) => ({ Component: m.SectorsPage }))} />
       <Route path="nosotros" lazy={() => import('@/pages/landing/AboutPage').then((m) => ({ Component: m.AboutPage }))} />
       <Route path="preguntas" lazy={() => import('@/pages/landing/QuestionsPage').then((m) => ({ Component: m.QuestionsPage }))} />
       {SECTORS.map((slug) => (
-        <Route key={slug} path={`giros/${slug}`} lazy={() => import('@/pages/landing/SectorPage').then((m) => ({ element: <m.SectorPage key={slug} slug={slug} /> }))} />
+        <Route key={slug} path={`giros/${slug}`} lazy={() => import('@/pages/landing/sectors/SectorPage').then((m) => ({ element: <m.SectorPage key={slug} slug={slug} /> }))} />
       ))}
+      <Route path="empresas" lazy={() => import('@/pages/landing/sizes/SizesPage').then((m) => ({ Component: m.SizesPage }))} />
       {SIZES.map((slug) => (
-        <Route key={slug} path={`empresas/${slug}`} lazy={() => import('@/pages/landing/CompanySizePage').then((m) => ({ element: <m.CompanySizePage key={slug} slug={slug} /> }))} />
+        <Route key={slug} path={`empresas/${slug}`} lazy={() => import('@/pages/landing/sizes/SizePage').then((m) => ({ element: <m.SizePage key={slug} slug={slug} /> }))} />
       ))}
-      <Route path="recursos" lazy={() => import('@/pages/landing/ResourcesPage').then((m) => ({ Component: m.ResourcesPage }))} />
-      <Route path="recursos/guia-stps" lazy={() => import('@/pages/landing/StpsGuidePage').then((m) => ({ Component: m.StpsGuidePage }))} />
-      <Route path="recursos/calendario-laboral-2027" lazy={() => import('@/pages/landing/HolidayCalendarPage').then((m) => ({ Component: m.HolidayCalendarPage }))} />
-      <Route path="recursos/calculadora-horas-extra" lazy={() => import('@/pages/landing/OvertimeCalculatorPage').then((m) => ({ Component: m.OvertimeCalculatorPage }))} />
-      <Route path="recursos/acuerdo-de-registro" lazy={() => import('@/pages/landing/AgreementPage').then((m) => ({ Component: m.AgreementPage }))} />
-      <Route path="recursos/formato-de-registro" lazy={() => import('@/pages/landing/RecordFormatPage').then((m) => ({ Component: m.RecordFormatPage }))} />
-      <Route path="recursos/lista-de-preparacion" lazy={() => import('@/pages/landing/ChecklistPage').then((m) => ({ Component: m.ChecklistPage }))} />
-      <Route path="terminos" lazy={() => import('@/pages/landing/TermsPage').then((m) => ({ Component: m.TermsPage }))} />
-      <Route path="aviso-de-privacidad" lazy={() => import('@/pages/landing/PrivacyNoticePage').then((m) => ({ Component: m.PrivacyNoticePage }))} />
+      <Route path="recursos" lazy={() => import('@/pages/landing/resources/ResourcesPage').then((m) => ({ Component: m.ResourcesPage }))} />
+      <Route path="recursos/guia-stps" lazy={() => import('@/pages/landing/resources/StpsGuidePage').then((m) => ({ Component: m.StpsGuidePage }))} />
+      <Route path="recursos/calendario-laboral-2027" lazy={() => import('@/pages/landing/resources/HolidayCalendarPage').then((m) => ({ Component: m.HolidayCalendarPage }))} />
+      <Route path="recursos/calculadora-horas-extra" lazy={() => import('@/pages/landing/resources/OvertimeCalculatorPage').then((m) => ({ Component: m.OvertimeCalculatorPage }))} />
+      <Route path="recursos/acuerdo-de-registro" lazy={() => import('@/pages/landing/resources/AgreementPage').then((m) => ({ Component: m.AgreementPage }))} />
+      <Route path="recursos/formato-de-registro" lazy={() => import('@/pages/landing/resources/RecordFormatPage').then((m) => ({ Component: m.RecordFormatPage }))} />
+      <Route path="recursos/lista-de-preparacion" lazy={() => import('@/pages/landing/resources/ChecklistPage').then((m) => ({ Component: m.ChecklistPage }))} />
+      <Route path="terminos" lazy={() => import('@/pages/landing/legal/TermsPage').then((m) => ({ Component: m.TermsPage }))} />
+      <Route path="aviso-de-privacidad" lazy={() => import('@/pages/landing/legal/PrivacyNoticePage').then((m) => ({ Component: m.PrivacyNoticePage }))} />
+      <Route path="creditos" lazy={() => import('@/pages/landing/legal/CreditsPage').then((m) => ({ Component: m.CreditsPage }))} />
       <Route path="demo" lazy={() => import('@/pages/landing/DemoPage').then((m) => ({ Component: m.DemoPage }))} />
+      <Route path="demo/video" lazy={() => import('@/pages/landing/DemoVideoPage').then((m) => ({ Component: m.DemoVideoPage }))} />
     </Route>
   </>
 );

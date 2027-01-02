@@ -16,6 +16,7 @@ export const useServicePeriod = ({ companyId }: { companyId: number }) => {
     queryClient.invalidateQueries({ queryKey: ['company', companyId] });
     queryClient.invalidateQueries({ queryKey: ['companies'] });
     queryClient.invalidateQueries({ queryKey: ['audit-logs', companyId] });
+    queryClient.invalidateQueries({ queryKey: ['catalog', 'pricing'] });
   };
 
   const [errorCreateServicePeriod, setErrorCreateServicePeriod] = useState<string | null>(null);

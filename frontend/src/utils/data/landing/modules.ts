@@ -6,8 +6,8 @@ export const MODULE_TABS: TModuleTab[] = [
     label: 'Registro',
     cards: [
       { title: 'Un botón y listo.', text: 'Tu gente ve la hora actual y toca el botón. La entrada queda registrada en ese momento, sin formatos ni hojas que firmar después.', ratio: [730, 822], art: 'clock' },
-      { title: 'La jornada completa.', text: 'Entrada, pausas y salida en la misma pantalla. Cada persona ve lo que lleva registrado y lo que le falta.', ratio: [730, 832], art: 'day' },
-      { title: 'Primero, el acuerdo.', text: 'Al activar su cuenta, el trabajador lee cómo se registra su jornada y lo acepta. Queda la fecha y la versión.', ratio: [730, 832], art: 'deal' },
+      { title: 'La jornada completa.', text: 'Entrada, descansos y salida en la misma pantalla. Cada persona ve lo que lleva registrado y lo que le falta.', ratio: [730, 832], art: 'day' },
+      { title: 'Primero, el acuerdo.', text: 'Cómo se registra la jornada se firma con cada persona, en su contrato o con nuestro modelo en Word. Después, la app guarda cada día.', ratio: [730, 832], art: 'deal' },
       { title: 'Donde empieza su día.', text: 'En el patio, en el andén o en la terminal del cliente. Entra con el usuario que le da su patrón, desde el navegador del celular; no necesita correo ni instalar un aparato.', ratio: [1270, 826], photo: 'conductor', alt: 'Conductor al volante de su unidad' },
     ],
   },

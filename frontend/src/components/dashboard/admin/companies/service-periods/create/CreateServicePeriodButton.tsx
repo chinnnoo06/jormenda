@@ -1,4 +1,4 @@
-import { HiOutlineCheck } from 'react-icons/hi2';
+import { HiOutlinePlus } from 'react-icons/hi2';
 import { ActionButton } from '../../../../ui/buttons/ActionButton';
 import { ModalTrigger } from '../../../../ui/modal/ModalTrigger';
 import type { TCompanyForAdmin } from '@/schemas/company/company.schemas';
@@ -8,8 +8,8 @@ export const CreateServicePeriodButton = ({ company }: { company: TCompanyForAdm
   <ModalTrigger
     renderTrigger={(openModal) => (
       <ActionButton onClick={openModal}>
-        Registrar periodo
-        <HiOutlineCheck aria-hidden />
+        <HiOutlinePlus aria-hidden />
+        Registrar pago
       </ActionButton>
     )}
   >

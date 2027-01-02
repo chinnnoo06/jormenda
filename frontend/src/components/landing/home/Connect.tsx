@@ -26,7 +26,7 @@ export const Connect = () => {
 
   return (
     <section ref={section} id="como-se-usa" className="mt-24 lg:mt-32">
-      <div {...pause.touch} className="relative isolate aspect-3/4 overflow-hidden lg:aspect-auto lg:h-screen">
+      <div {...pause.touch} className="relative isolate h-[60svh] min-h-140 overflow-hidden sm:aspect-square sm:h-auto lg:aspect-auto lg:h-screen">
         <div ref={track} onScroll={actions.onScroll} className="scrollbar-none absolute inset-0 flex snap-x snap-mandatory overflow-x-auto lg:block lg:snap-none lg:overflow-hidden">
           {CONNECT_STEPS.map((step, i) => (
             <div
@@ -43,11 +43,13 @@ export const Connect = () => {
 
         <span className="pointer-events-none absolute inset-0 z-20 bg-linear-to-t from-main/80 via-main/30 to-transparent lg:bg-linear-to-r lg:from-main/70 lg:via-main/30 lg:to-main/5" />
 
-        <div key={active} aria-hidden="true" className="pointer-events-none absolute top-6 right-4 z-20 text-xs lg:top-1/2 lg:right-1/8 lg:-translate-y-1/2 lg:text-xl">
-          {OVERLAYS[active]}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 mx-auto flex w-full max-w-[1600px] justify-end px-4 py-24 lg:items-center lg:px-8 lg:py-32">
+          <div key={active} className="text-xs lg:mr-24 lg:text-xl">
+            {OVERLAYS[active]}
+          </div>
         </div>
 
-        <div className="pointer-events-none relative z-30 mx-auto flex h-full w-full max-w-[1700px] flex-col justify-end px-4 pb-6 lg:px-8 lg:pb-24">
+        <div className="pointer-events-none relative z-30 mx-auto flex h-full w-full max-w-[1600px] flex-col justify-end px-4 py-24 lg:px-8 lg:py-32">
           <div {...pause.hover} {...pause.focus} className="lg:pointer-events-auto lg:w-5/12">
             <Reveal className="flex flex-col gap-4">
               <div className="pointer-events-auto flex items-center gap-4 lg:hidden">
@@ -66,7 +68,7 @@ export const Connect = () => {
                       aria-controls={`step-panel-${i}`}
                       onClick={() => actions.go(i)}
                       className={cn(
-                        'relative flex size-10 cursor-pointer items-center justify-center rounded-xl border text-base font-medium text-on-brand outline-none transition-colors duration-300',
+                        'relative flex size-8 cursor-pointer items-center justify-center rounded-3xl border text-xs font-medium text-on-brand outline-none transition-colors duration-300 lg:size-9 lg:text-sm',
                         i === active ? 'border-brand bg-brand' : 'border-on-brand/30 hover:bg-card/10 focus-visible:bg-card/10',
                       )}
                     >

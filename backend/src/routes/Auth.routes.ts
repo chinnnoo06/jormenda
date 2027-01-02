@@ -1,11 +1,9 @@
 import { Router } from "express"
-import { accountLimiter, adminLoginLimiter, loginLimiter } from "../config/limiter"
+import { accountLimiter, registerLimiter, adminLoginLimiter, loginLimiter } from "../config/limiter"
 import { IS_DEV } from "../config/env"
 import { handleInputErrors, validateOptionalImagesFormat } from "../middleware/reqValidation"
 import { validateLoginInput, validateRegisterAdminInput, validateRegisterOwnerInput, validateVerifyEmailInput, validateVerifyEmailToken, validateResendVerifyEmailInput, validateForgotPasswordInput, validateResetPasswordTokenInput, validateResetPasswordInput, validateResetPasswordToken, validateWorkerActivationTokenInput, validateActivateWorkerInput, validateWorkerActivationToken, validateWorkerLoginInput, validateConfirmEmailChangeInput, validateEmailChangeToken, validateAdminResetPasswordToken, validateAdminEmailChangeToken } from "../middleware/authValidation"
 import { AuthController } from "../controllers/Auth.controller"
-import { InvitationController } from "../controllers/company/Invitation.controller"
-import { validateInvitationToken, validateInvitationTokenInput } from "../middleware/company/invitation"
 import { validateCatalogCompany } from "../middleware/validateCatalog"
 import { registerOwnerUploads } from "../middleware/uploads"
 import { converToWebP } from "../middleware/convertToWebp"
@@ -72,26 +70,16 @@ router.post('/admin/confirm-email-change',
 
 // --- Owner ---
 
-router.post('/owner/invitation/check',
-    accountLimiter,
-    validateInvitationTokenInput,
-    handleInputErrors,
-    validateInvitationToken,
-    InvitationController.checkInvitation
-)
-
 router.post('/owner/register',
-    accountLimiter,
+    registerLimiter,
     registerOwnerUploads.fields([
         { name: "companyLogo", maxCount: 1 },
         { name: "ownerAvatar", maxCount: 1 }
     ]),
     validateOptionalImagesFormat,
-    validateInvitationTokenInput,
     validateRegisterOwnerInput,
     handleInputErrors,
     validateCatalogCompany,
-    validateInvitationToken,
     converToWebP,
     AuthController.registerOwner
 )

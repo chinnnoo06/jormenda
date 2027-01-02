@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { useWorkerCondition } from '@/hooks/user/worker/condition/useWorkerCondition';
 import { WorkerConditionFormSchema, type TWorkerConditionForm } from '@/schemas/user/worker/condition/condition.form.schemas';
 import type { TWorkerCondition } from '@/schemas/user/worker/condition/condition.schemas';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 import { WorkerConditionForm } from '../WorkerConditionForm';
 
 type TUpdateConditionFormProps = {

@@ -17,7 +17,7 @@ export const MobileDrill = ({ open, onToggle, icon, children }: TMobileDrillProp
       aria-expanded={open}
       onClick={onToggle}
       className={cn(
-        'flex w-full cursor-pointer items-center gap-2 rounded-xl text-left text-sm font-medium outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand',
+        'flex w-full cursor-pointer items-center gap-2 rounded-3xl text-left text-sm font-medium outline-none transition-colors duration-300 hover:text-brand focus-visible:text-brand',
         icon ? 'py-2' : 'py-4',
       )}
     >

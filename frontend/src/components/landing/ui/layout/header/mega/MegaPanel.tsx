@@ -12,7 +12,7 @@ export const MegaPanel = ({ id }: { id: TMegaKey }) => {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-10">
-        <div className="grid grid-cols-3 gap-x-8 gap-y-4">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-4 xl:grid-cols-3">
           {panel.items.map((item) => <MegaItem key={item.title} item={item} />)}
         </div>
         <MegaFeatured entry={panel.featured} />

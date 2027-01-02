@@ -5,12 +5,12 @@ import { PageContent } from '@/components/dashboard/ui/layout/PageContent';
 import { PageHeading } from '@/components/dashboard/ui/layout/PageHeading';
 import { TableSkeleton } from '@/components/dashboard/ui/skeletons/TableSkeleton';
 import { OfflineUnavailable } from '@/components/dashboard/worker/offline/OfflineUnavailable';
-import { useUrlFilter } from '@/hooks/ui/useUrlFilter';
+import { useUrlFilter } from '@/hooks/dashboard/useUrlFilter';
 import { useGetNotificationsForWorker } from '@/hooks/notification/useGetNotificationsForWorker';
 import { useGetUnreadNotificationsCountForWorker } from '@/hooks/notification/useGetUnreadNotificationsCountForWorker';
 import { useWorkerNotification } from '@/hooks/notification/useWorkerNotification';
 import { NOTIFICATION_READ_STATUS_OPTIONS } from '@/utils/data/dashboard/notificationLabels';
-import { toWorkerNotificationItem } from '@/utils/notification';
+import { toWorkerNotificationItem } from '@/utils/dashboard/notification';
 
 export const WorkerNotificationsPage = () => {
   const { value: status, filter } = useUrlFilter({ id: 'status', title: 'Estado', param: 'estado', options: NOTIFICATION_READ_STATUS_OPTIONS });

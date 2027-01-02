@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express"
-import { TApproveCompanyDto, TGetCompaniesQueryParams, TRejectCompanyDto, TResubmitCompanyDto, TSuspendCompanyDto, TUpdateCompanyDto, TUpdateCompanyLegalNameDto } from "../../types/company/company.dtos";
+import { TGetCompaniesQueryParams, TRejectCompanyDto, TSubmitCompanyDto, TSuspendCompanyDto, TUpdateCompanyDto, TUpdateCompanyLegalNameDto } from "../../types/company/company.dtos";
 import { TRequestWithOwner } from "../../types/express/user/owner/owner";
 import { TMulterFiles } from "../../types/multer.types";
 import { TRequestWithAdmin } from "../../types/express/user/admin/admin";
@@ -35,9 +35,9 @@ export class CompanyController {
         }
     }
 
-    static approveCompany = async (req: TRequestWithCompany<{}, {}, TApproveCompanyDto> & TRequestWithAdmin<{}, {}, TApproveCompanyDto>, res: Response, next: NextFunction) => {
+    static approveCompany = async (req: TRequestWithCompany & TRequestWithAdmin, res: Response, next: NextFunction) => {
         try {
-            await CompanyService.approveCompany(req.company, req.body, req.admin.id)
+            await CompanyService.approveCompany(req.company, req.admin.id)
 
             return res.status(200).json({
                 status: "success",
@@ -132,9 +132,9 @@ export class CompanyController {
         }
     }
 
-    static resubmitCompany = async (req: TRequestWithCompany<{}, {}, TResubmitCompanyDto>, res: Response, next: NextFunction) => {
+    static submitCompany = async (req: TRequestWithCompany<{}, {}, TSubmitCompanyDto>, res: Response, next: NextFunction) => {
         try {
-            await CompanyService.resubmitCompany(req.company, req.body)
+            await CompanyService.submitCompany(req.company, req.body)
 
             return res.status(200).json({
                 status: "success",

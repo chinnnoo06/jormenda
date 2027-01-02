@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { HiOutlineArrowPath } from 'react-icons/hi2';
 import { toast } from 'sonner';
-import { useCountdown } from '@/hooks/ui/useCountdown';
+import { useCountdown } from '@/hooks/dashboard/useCountdown';
 import { useAuthOwner } from '@/hooks/auth/useAuthOwner';
 import { ActionButton } from '../ui/buttons/ActionButton';
 

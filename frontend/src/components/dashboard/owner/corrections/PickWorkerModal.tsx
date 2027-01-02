@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router';
 import { HiOutlineMagnifyingGlass } from 'react-icons/hi2';
 import { useGetWorkers } from '@/hooks/user/worker/useGetWorkers';
-import { useSearch } from '@/hooks/ui/useSearch';
+import { useSearch } from '@/hooks/dashboard/useSearch';
 import { getUploadUrl } from '@/utils/files';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { Avatar } from '../../ui/data-display/Avatar';
 import { Command, CommandEmpty, CommandGroup, CommandItem, CommandList } from '../../ui/shadcn/command';
 import { Input } from '../../ui/form/Input';

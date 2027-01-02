@@ -1,50 +1,20 @@
-import type { TBilling } from '@/types/landing/pricing';
-import { BASE, FOUNDER, MAX_LISTED, MONTHS_PAID, PLANS, TIERS } from '@/utils/data/landing/pricing';
+import type { TPricingTier } from '@/schemas/catalog/catalog.response.schemas';
 
-/** Renglones del cálculo mensual, o null cuando se cotiza. */
-export function breakdown(people: number) {
-  if (people > MAX_LISTED) return null;
-  const lines = [{ label: `Hasta ${BASE.upTo} personas`, detail: 'cuota fija', amount: BASE.price }];
-  for (const t of TIERS) {
-    const n = Math.min(people, t.to) - t.from + 1;
-    if (n > 0) lines.push({ label: `Personas ${t.from} a ${Math.min(people, t.to)}`, detail: `${n} × $${t.each}`, amount: n * t.each });
-  }
-  return lines;
-}
-
-/** Precio mensual de lista, sin IVA. */
-export const monthly = (people: number) => breakdown(people)?.reduce((s, l) => s + l.amount, 0) ?? null;
-
-/**
- * Lo que se paga en cada cobro, sin IVA. El descuento de fundador no se suma a los meses gratis:
- * en anual paga 12 meses con 20 % menos.
- */
-export function charge(people: number, billing: TBilling, founder = false) {
-  const m = monthly(people);
-  if (m === null) return null;
-  if (founder) return Math.round(m * (1 - FOUNDER.discount) * (billing === 'anual' ? 12 : 1));
-  return billing === 'anual' ? m * MONTHS_PAID : m;
-}
-
-/** Lo que sale por mes: en anual, el pago del año entre 12. */
-export const perMonth = (people: number, billing: TBilling) => Math.round((charge(people, billing) ?? 0) / (billing === 'anual' ? 12 : 1));
+// Precio mensual de lista, sin IVA, de un número de lugares con los tramos del catálogo (la misma suma del backend): el
+// primer tramo es un precio base y los demás, un precio por lugar. Más lugares que el último tramo: se acuerda (null).
+export const monthlyCents = (tiers: TPricingTier[], seats: number) => {
+  const last = tiers.at(-1);
+  if (!last || seats > last.maxWorkers) return null;
+  return tiers.reduce((total, tier) => {
+    if (tier.baseCents !== null) return seats >= tier.minWorkers ? total + tier.baseCents : total;
+    return total + Math.max(Math.min(seats, tier.maxWorkers) - tier.minWorkers + 1, 0) * (tier.perWorkerCents ?? 0);
+  }, 0);
+};
 
 export const pesos = (n: number) => `$${n.toLocaleString('en-US')}`;
 
-export const persons = (n: number) => (n === 1 ? '1 persona' : `${n.toLocaleString('en-US')} personas`);
-
-export const percent = (share: number) => `${Math.round(share * 100)}%`;
-
-export const clampPeople = (raw: string | number | null | undefined) => Math.min(9999, Math.max(1, Math.floor(Number(raw)) || 1));
-
-/** Paquete que le toca a un equipo. */
-export const planFor = (people: number) => PLANS.find((p) => people <= p.upTo) ?? PLANS[PLANS.length - 1];
-
-/** Meses sin costo del plan anual, en texto. */
-export const FREE_MONTHS = `${12 - MONTHS_PAID} ${12 - MONTHS_PAID === 1 ? 'mes' : 'meses'} gratis`;
-
-/** Tramos en una frase: «$X por cada persona de la A a la B, $Y de la C a la D y…». */
-export function tiersText(tiers = TIERS) {
-  const parts = tiers.map((t, i) => `${pesos(t.each)}${i ? '' : ' por cada persona'} de la ${t.from} a la ${t.to}`);
-  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}` : parts[0];
-}
+/** Centavos del backend en pesos, sin «.00» cuando son cerrados (los precios de la landing); si no, con sus dos decimales. */
+export const pesosFromCents = (cents: number) => {
+  const digits = cents % 100 === 0 ? 0 : 2;
+  return `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+};

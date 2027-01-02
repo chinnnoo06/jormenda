@@ -5,15 +5,15 @@ import {
   deleteCompanyLogo,
   reactivateCompany,
   rejectCompany,
-  resubmitCompany,
+  submitCompany,
   suspendCompany,
   updateCompany,
   updateCompanyLegalName,
   updateCompanyLogo,
 } from '@/services/company/company.service';
-import type { TApproveCompanyForm, TRejectCompanyForm, TSuspendCompanyForm, TUpdateCompanyLegalNameForm } from '@/schemas/company/company.form.schemas';
+import type { TRejectCompanyForm, TSuspendCompanyForm, TUpdateCompanyLegalNameForm } from '@/schemas/company/company.form.schemas';
 
-// companyId solo para las acciones del admin; las del dueño (reenviar a revisión, editar sus datos y su logo) no lo mandan: su empresa sale de la sesión.
+// companyId solo para las acciones del admin; las del dueño (activar la cuenta, editar sus datos y su logo) no lo mandan: su empresa sale de la sesión.
 export const useCompany = ({ companyId }: { companyId?: number } = {}) => {
   const queryClient = useQueryClient();
 
@@ -47,11 +47,11 @@ export const useCompany = ({ companyId }: { companyId?: number } = {}) => {
   const [errorDeleteLogo, setErrorDeleteLogo] = useState<string | null>(null);
   const [successDeleteLogo, setSuccessDeleteLogo] = useState<string | null>(null);
 
-  const [errorResubmitCompany, setErrorResubmitCompany] = useState<string | null>(null);
-  const [successResubmitCompany, setSuccessResubmitCompany] = useState<string | null>(null);
+  const [errorSubmitCompany, setErrorSubmitCompany] = useState<string | null>(null);
+  const [successSubmitCompany, setSuccessSubmitCompany] = useState<string | null>(null);
 
   const approve = useMutation({
-    mutationFn: (data: TApproveCompanyForm) => approveCompany(companyId as number, data),
+    mutationFn: () => approveCompany(companyId as number),
     onMutate: () => {
       setErrorApproveCompany(null);
       setSuccessApproveCompany(null);
@@ -160,17 +160,18 @@ export const useCompany = ({ companyId }: { companyId?: number } = {}) => {
     },
   });
 
-  // Ya queda pendiente: al recargar la sesión, la pantalla de la empresa sin verificar muestra «En revisión».
-  const resubmit = useMutation({
-    mutationFn: resubmitCompany,
+  // Queda pendiente de revisión: la sesión y «Mi plan» lo muestran al recargarse.
+  const submit = useMutation({
+    mutationFn: submitCompany,
     onMutate: () => {
-      setErrorResubmitCompany(null);
-      setSuccessResubmitCompany(null);
+      setErrorSubmitCompany(null);
+      setSuccessSubmitCompany(null);
     },
     onSuccess: (state) => {
-      if (state.error) return setErrorResubmitCompany(state.error);
-      setSuccessResubmitCompany(state.success);
+      if (state.error) return setErrorSubmitCompany(state.error);
+      setSuccessSubmitCompany(state.success);
       invalidateOwnerCompany();
+      queryClient.invalidateQueries({ queryKey: ['company', 'plan'] });
     },
   });
 
@@ -223,11 +224,11 @@ export const useCompany = ({ companyId }: { companyId?: number } = {}) => {
       error: errorDeleteLogo,
       success: successDeleteLogo,
     },
-    resubmitCompany: {
-      handleResubmitCompany: resubmit.mutate,
-      loading: resubmit.isPending,
-      error: errorResubmitCompany,
-      success: successResubmitCompany,
+    submitCompany: {
+      handleSubmitCompany: submit.mutate,
+      loading: submit.isPending,
+      error: errorSubmitCompany,
+      success: successSubmitCompany,
     },
   };
 };

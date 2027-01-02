@@ -11,7 +11,7 @@ import { Textarea } from '../../../../ui/form/Textarea';
 import type { TServicePeriodForAdmin } from '@/schemas/company/service-period/service-period.schemas';
 import { useServicePeriod } from '@/hooks/company/service-period/useServicePeriod';
 import { VoidServicePeriodFormSchema, type TVoidServicePeriodForm } from '@/schemas/company/service-period/service-period.form.schemas';
-import { MODAL_TOASTER_ID } from '@/utils/toast';
+import { MODAL_TOASTER_ID } from '@/utils/dashboard/toast';
 
 type TVoidServicePeriodFormProps = {
   companyId: number;

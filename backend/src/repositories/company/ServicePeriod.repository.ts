@@ -1,6 +1,5 @@
 import { CreationAttributes, Op, Transaction } from "sequelize"
 import ServicePeriod from "../../models/company/ServicePeriod"
-import Plan from "../../models/company/Plan"
 import { TServicePeriodQuery, TUpcomingServicePeriod } from "../../types/company/servicePeriod/servicePeriod.types"
 
 // Todas las consultas que calculan el servicio ignoran los periodos anulados (voidedAt). Solo el detalle
@@ -47,16 +46,29 @@ export class ServicePeriodRepository {
         return count > 0
     }
 
-    static async findStartingAfterWithPlan(companyId: number, date: string, transaction?: Transaction): Promise<TUpcomingServicePeriod[]> {
+    static async findStartingAfter(companyId: number, date: string, transaction?: Transaction): Promise<TUpcomingServicePeriod[]> {
         const periods = await ServicePeriod.findAll({
             where: { companyId, voidedAt: null, startDate: { [Op.gt]: date } },
-            attributes: ['startDate'],
-            include: [{ model: Plan, as: 'plan', attributes: ['name', 'workerLimit'] }],
+            attributes: ['startDate', 'seats'],
             order: [['startDate', 'ASC']],
             transaction
         })
 
-        return periods.map(period => period.get({ plain: true })) as unknown as TUpcomingServicePeriod[]
+        return periods.map(period => period.get({ plain: true })) as TUpcomingServicePeriod[]
+    }
+
+    // Solo los pagados: una cortesía no cuenta para fundadoras
+    static async countPaidByCompanyId(companyId: number, transaction?: Transaction) {
+        return ServicePeriod.count({ where: { companyId, voidedAt: null, isComplimentary: false }, transaction })
+    }
+
+    // Al anular una ampliación, el periodo que cortó vuelve a cubrir hasta su fin original
+    static async restoreEndedEarly(companyId: number, endedEarlyOn: string, transaction: Transaction) {
+        const [affectedRows] = await ServicePeriod.update(
+            { endedEarlyOn: null },
+            { where: { companyId, voidedAt: null, endedEarlyOn }, transaction }
+        )
+        return affectedRows
     }
 
     static async endEarly(id: ServicePeriod['id'], endedEarlyOn: string, transaction: Transaction) {
@@ -89,16 +101,11 @@ export class ServicePeriodRepository {
     static async getServicePeriodsQuery(companyId: ServicePeriod['companyId']): Promise<TServicePeriodQuery[]> {
         const periods = await ServicePeriod.findAll({
             where: { companyId, voidedAt: null },
-            attributes: ['months', 'startDate', 'endDate', 'endedEarlyOn', 'amountCents'],
-            include: [{
-                model: Plan,
-                as: 'plan',
-                attributes: ['name', 'workerLimit', 'monthlyPriceCents']
-            }],
+            attributes: ['type', 'seats', 'billingCycle', 'months', 'startDate', 'endDate', 'endedEarlyOn', 'monthlyPriceCents', 'discountPercent', 'amountCents', 'vatPercent', 'vatCents', 'totalCents', 'isComplimentary'],
             order: [['startDate', 'DESC']]
         })
 
-        return periods.map(period => period.get({ plain: true })) as unknown as TServicePeriodQuery[]
+        return periods.map(period => period.get({ plain: true })) as TServicePeriodQuery[]
     }
 
 }

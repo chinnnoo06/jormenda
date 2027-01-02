@@ -6,7 +6,7 @@ import { DataTable } from '@/components/dashboard/ui/table/DataTable';
 import type { TCompanyForAdmin } from '@/schemas/company/company.schemas';
 import { SERVICE_PERIOD_STATUS } from '@/utils/data/dashboard/companyLabels';
 import { todayIn } from '@/utils/formatDate';
-import { getServicePeriodStatus } from '@/utils/servicePeriodStatus';
+import { getServicePeriodStatus } from '@/utils/dashboard/servicePeriodStatus';
 import { ApproveCompanyButton } from '../detail/approve/ApproveCompanyButton';
 import { CreateServicePeriodButton } from './create/CreateServicePeriodButton';
 import { SERVICE_PERIODS_COLUMNS } from './servicePeriodsColumns';
@@ -15,6 +15,7 @@ import { VoidServicePeriodButton } from './void/VoidServicePeriodButton';
 export const ServicePeriodsCard = ({ company }: { company: TCompanyForAdmin }) => {
   const isPending = company.validationStatus === 'pending';
   const isApproved = company.validationStatus === 'approved';
+  const hasPeriods = company.servicePeriods.length > 0;
   // Los periodos llegan del más reciente al más antiguo: el último es el primero sin anular (el único que el backend deja anular).
   const lastPeriod = company.servicePeriods.find((period) => !period.voidedAt);
   const rows = useMemo(() => {
@@ -25,9 +26,9 @@ export const ServicePeriodsCard = ({ company }: { company: TCompanyForAdmin }) =
   return (
     <Card
       title="Periodos de servicio"
-      description="Cada alta, renovación o cambio de plan. Los anulados se conservan tachados."
+      description="Cada pago registrado: renovaciones y ampliaciones de lugares. Los anulados se conservan tachados."
       action={
-        isApproved && (
+        isApproved && hasPeriods && (
           <div className="flex flex-wrap gap-2">
             {lastPeriod && <VoidServicePeriodButton company={company} period={lastPeriod} />}
             <CreateServicePeriodButton company={company} />
@@ -35,7 +36,7 @@ export const ServicePeriodsCard = ({ company }: { company: TCompanyForAdmin }) =
         )
       }
     >
-      {isApproved ? (
+      {hasPeriods ? (
         <DataTable
           data={rows}
           columns={SERVICE_PERIODS_COLUMNS}
@@ -46,11 +47,11 @@ export const ServicePeriodsCard = ({ company }: { company: TCompanyForAdmin }) =
         />
       ) : (
         <EmptyState
-          title="Todavía no hay periodos"
+          title="Todavía no hay pagos"
           icon={<HiOutlineCreditCard />}
-          action={isPending && <ApproveCompanyButton company={company} />}
+          action={isApproved ? <CreateServicePeriodButton company={company} /> : isPending && <ApproveCompanyButton company={company} />}
         >
-          El primer periodo se registra al aprobar la empresa.
+          {isApproved ? 'Registra el primer pago cuando llegue. Si la prueba sigue vigente, empieza al día siguiente de que termine.' : 'Solo se registran pagos de una empresa aprobada: primero el dueño activa su cuenta y tú validas sus datos.'}
         </EmptyState>
       )}
     </Card>

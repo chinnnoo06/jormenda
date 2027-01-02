@@ -1,30 +1,37 @@
 import type { ReactNode } from 'react';
 import { LinkButton } from '@/components/landing/ui/buttons/LinkButton';
-import { Signed } from '@/components/landing/ui/Signed';
-import { UnderlineLink } from '@/components/landing/ui/buttons/UnderlineLink';
+import { Reveal, RevealOnLoad } from '@/components/landing/ui/Reveal';
+import { SectionTitle } from '@/components/landing/ui/SectionTitle';
 import type { TCta } from '@/types/landing/sections';
-import { cn } from '@/utils/cn';
-import { LANDING_SHELL } from '@/components/landing/ui/styles';
+import { fadeUp, fadeUpScale } from '@/utils/motion/reveal';
 
-/** Portada centrada con piezas del producto debajo. */
-export function CenterHero({ eyebrow, title, mark, text, cta, more, children }: { eyebrow: string; title: string; mark?: string; text: string; cta?: TCta; more?: TCta; children?: ReactNode }) {
-  return (
-    <section className={cn(LANDING_SHELL, 'mt-30 md:mt-50')}>
-      <div className="mx-auto flex max-w-270 flex-col items-start md:items-center md:text-center">
-        <p className="mb-3.5 text-[14px]/[1.21] font-medium text-brand md:mb-5.5 md:text-[18px]/[1.2]">{eyebrow}</p>
-        <h1 className="text-[length:min(46px,12vw)]/[1.05] font-semibold tracking-[-0.02em] text-balance md:text-[80px]/[0.97]">
-          {title}
-          {mark && <> <Signed>{mark}</Signed></>}
-        </h1>
-        <p className="mt-4.5 max-w-195 text-[17px]/[1.4] md:mt-7 md:max-w-225 md:text-[21px]/[1.4]">{text}</p>
-        {cta && (
-          <div className="mt-6.5 flex flex-wrap items-center gap-5 md:mt-8.5 md:justify-center">
-            <LinkButton href={cta[1]}>{cta[0]}</LinkButton>
-            {more && <UnderlineLink href={more[1]} className="text-[18px]/[1.2]">{more[0]}</UnderlineLink>}
-          </div>
-        )}
+type TCenterHeroProps = {
+  id?: string;
+  eyebrow: string;
+  title: string;
+  highlight?: string;
+  text: string;
+  cta?: TCta;
+  more?: TCta;
+  children?: ReactNode;
+};
+
+// La portada de cada página (también la del inicio): el texto entra al cargar y la pieza de abajo (`children`) al bajar.
+export const CenterHero = ({ id = 'portada', eyebrow, title, highlight, text, cta, more, children }: TCenterHeroProps) => (
+  <section id={id} className="mx-auto mt-12 flex w-full max-w-[1600px] flex-col gap-24 px-4 lg:mt-20 lg:gap-32 lg:px-8">
+    <RevealOnLoad variants={fadeUp} className="mx-auto flex max-w-7xl flex-col items-start gap-8 md:items-center md:text-center">
+      <div className="flex flex-col items-start gap-4 md:items-center">
+        <p className="text-sm font-medium text-brand lg:text-base">{eyebrow}</p>
+        <SectionTitle size="hero" signed highlight={highlight}>{title}</SectionTitle>
+        <p className="max-w-3xl text-base text-balance text-secondary lg:text-lg">{text}</p>
       </div>
-      {children}
-    </section>
-  );
-}
+      {cta && (
+        <div className="flex w-full flex-col gap-4 small:w-auto small:flex-row">
+          <LinkButton href={cta[1]} width="responsive">{cta[0]}</LinkButton>
+          {more && <LinkButton href={more[1]} variant="dark" width="responsive">{more[0]}</LinkButton>}
+        </div>
+      )}
+    </RevealOnLoad>
+    {children && <Reveal variants={fadeUpScale}>{children}</Reveal>}
+  </section>
+);

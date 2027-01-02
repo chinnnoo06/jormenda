@@ -228,7 +228,7 @@ export class WorkerRepository {
             include: [{
                 model: Company,
                 as: 'company',
-                attributes: ['id', 'legalName', 'tradeName', 'logo', 'validationStatus', 'isSuspended', 'timeZone']
+                attributes: ['id', 'legalName', 'tradeName', 'logo', 'validationStatus', 'isSuspended', 'timeZone', 'trialEndsAt']
             }]
         })
 

@@ -103,7 +103,7 @@ const addInfoSheet = (workbook: ExcelJS.Workbook, reports: TWorkerReport[], head
     const info: [string, string][] = [
         ["Patrón (razón social)", header.company.legalName],
         ["RFC", header.company.rfc],
-        ["Nombre comercial", header.company.tradeName ?? "—"],
+        ["Nombre comercial", header.company.tradeName],
         ...(multiple ? [] : [
             ["Trabajador", worker.fullName],
             ["Número de empleado", worker.employeeNumber ?? "—"],

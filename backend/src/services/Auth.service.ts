@@ -11,10 +11,11 @@ import { TOwnerSessionQuery, TUserPayload, TWorkerSessionQuery } from "../types/
 import db from "../config/db";
 import { LegalService } from "./legal/Legal.service";
 import { LegalAudience } from "../types/enums/legal/legal.enums";
-import { InvitationRepository } from "../repositories/company/Invitation.repository";
 import { CompanyRepository } from "../repositories/company/Company.repository";
 import { CompanyWeekStartRepository } from "../repositories/company/CompanyWeekStart.repository";
-import { todayInTimeZone } from "../utils/date";
+import { addDays, todayInTimeZone } from "../utils/date";
+import { SettingRepository } from "../repositories/Setting.repository";
+import { SettingKey } from "../types/enums/setting.enums";
 import { OwnerRepository } from "../repositories/user/owner/Owner.repository";
 import { OwnerTokenRepository } from "../repositories/user/owner/OwnerToken.repository";
 import { OwnerTokenType } from "../types/enums/user/owner.enums";
@@ -157,17 +158,13 @@ export class AuthService {
         }
     }
 
-    static async registerOwner(data: TRegisterOwnerDto, invitationId: number, files?: TMulterFiles) {
+    // Registro público: solo lo necesario para la prueba. Los datos legales se piden al activar la cuenta
+    static async registerOwner(data: TRegisterOwnerDto, files?: TMulterFiles) {
         const t = await db.transaction()
         let emailVerificationData: TEmailTokenData
 
         try {
-            const invitation = await InvitationRepository.findByIdForUpdate(invitationId, t)
             const now = new Date()
-
-            if (!invitation || invitation.usedAt || invitation.revokedAt || invitation.expiresAt <= now) {
-                throw new HttpError(400, "El enlace de invitación no es válido o ya expiró")
-            }
 
             if (await OwnerRepository.findByEmail(data.owner.email, t)) {
                 throw new HttpError(409, "Este correo ya está registrado")
@@ -177,12 +174,8 @@ export class AuthService {
             const termsOfServiceId = await LegalService.getCurrentTermsOfServiceId()
 
             const company = await CompanyRepository.create({
-                personType: data.company.personType,
-                legalName: data.company.legalName,
-                tradeName: data.company.tradeName || null,
-                rfc: data.company.rfc,
+                tradeName: data.company.tradeName,
                 industryId: data.company.industryId,
-                address: data.company.address,
                 stateId: data.company.stateId,
                 timeZone: data.company.timeZone,
                 logo: files?.companyLogo?.[0] ? files.companyLogo[0].filename : null
@@ -206,10 +199,6 @@ export class AuthService {
                 termsOfServiceId,
                 termsAcceptedAt: now
             }, t)
-
-            invitation.usedAt = now
-            invitation.companyId = company.id
-            await invitation.save({ transaction: t })
 
             const token = await OwnerTokenService.issueToken(owner.id, OwnerTokenType.EMAIL_VERIFICATION, EMAIL_VERIFICATION_HOURS, t)
 
@@ -248,6 +237,15 @@ export class AuthService {
             }
 
             await OwnerRepository.markAsVerified(ownerToken.ownerId, t)
+
+            // La prueba empieza al verificar el correo: antes no puede entrar
+            const owner = await OwnerRepository.findById(ownerToken.ownerId, t)
+            const company = owner ? await CompanyRepository.findById(owner.companyId) : null
+
+            if (company && !company.trialEndsAt) {
+                const trialDays = await SettingRepository.getValue(SettingKey.TRIAL_DAYS)
+                await CompanyRepository.startTrial(company.id, addDays(todayInTimeZone(company.timeZone), trialDays - 1), t)
+            }
 
             await t.commit()
             return true
@@ -325,9 +323,13 @@ export class AuthService {
         if (!owner) throw new HttpError(401, "Sesión no válida")
 
         const service = await ServicePeriodService.getCompanyServiceStatus(owner.company)
-        const { id, ...company } = owner.company
+        const { id, trialEndsAt, ...company } = owner.company
 
-        return { ...owner, company: { ...company, serviceStatus: service?.status ?? null }, pendingLegal }
+        return {
+            ...owner,
+            company: { ...company, serviceStatus: service.status, serviceEndsOn: service.endsOn, serviceDaysLeft: service.daysLeft },
+            pendingLegal
+        }
     }
 
     static async meWorker(session: TWorkerSessionQuery) {
@@ -338,10 +340,10 @@ export class AuthService {
         if (!worker) throw new HttpError(401, "Sesión no válida")
 
         const service = await ServicePeriodService.getCompanyServiceStatus(worker.company)
-        const { id, ...company } = worker.company
+        const { id, trialEndsAt, ...company } = worker.company
 
         // El trabajador solo necesita saber si puede marcar: sin fechas del cobro
-        return { ...worker, company: { ...company, serviceStatus: service?.status ?? null }, pendingLegal }
+        return { ...worker, company: { ...company, serviceStatus: service.status }, pendingLegal }
     }
 
     static async loginOwner(data: TLoginDto) {

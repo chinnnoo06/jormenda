@@ -28,13 +28,13 @@ export const LOG_ROWS = [
   ['mié 9:40', PEOPLE[0], 'aceptó el cambio'],
 ];
 
-export const TEAM_ROWS: [string, string, TMarkState][] = [[PEOPLE[0], '7:58', 'Aceptada'], [PEOPLE[1], '8:10', 'Registrada'], [PEOPLE[2], '6:00', 'Por aceptar'], [PEOPLE[3], '9:00', 'Aceptada']];
+export const TEAM_ROWS: [string, string, TMarkState][] = [[PEOPLE[0], 'Desde 7:58', 'Trabajando'], [PEOPLE[1], 'Desde 13:10', 'En descanso'], [PEOPLE[2], 'Salió a las 14:00', 'Fuera de turno'], [PEOPLE[3], 'Desde 9:00', 'Trabajando']];
 
 export const DEAL_POINTS = ['Marcas entrada, descansos y salida', 'Ves las mismas horas que tu patrón', 'Aceptas o impugnas cada corrección'];
 
 /** Total por persona, en barras. */
 export const WEEK_TOTALS = [2650, 2500, 2590, 2380];
 
-export const PHASES = ['Registrar entrada', 'Iniciar pausa', 'Terminar pausa', 'Registrar salida', 'Jornada completa'];
+export const PHASES = ['Registrar entrada', 'Iniciar descanso', 'Terminar descanso', 'Registrar salida', 'Jornada completa'];
 
-export const SAMPLE_DAY = ['08:02', '13:00', '13:40', '17:04'];
+export const SAMPLE_DAY = ['8:02', '13:00', '13:40', '17:04'];

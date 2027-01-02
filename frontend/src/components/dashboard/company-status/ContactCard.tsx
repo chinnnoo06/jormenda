@@ -1,6 +1,7 @@
 import { HiOutlineArrowRightOnRectangle } from 'react-icons/hi2';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { useLogout } from '@/hooks/useLogout';
+import { useLogout } from '@/hooks/dashboard/useLogout';
+import { CONTACT_WHATSAPP } from '@/utils/data/contact';
 import { ActionButton } from '../ui/buttons/ActionButton';
 import { LinkButton } from '../ui/buttons/LinkButton';
 
@@ -20,7 +21,7 @@ export const ContactCard = ({ title, text }: TContactCardProps) => {
         <p className="text-xs leading-relaxed text-secondary lg:text-sm">{text}</p>
       </div>
       <div className="flex flex-wrap gap-2">
-        <LinkButton href="https://wa.me/" variant="outline">
+        <LinkButton href={CONTACT_WHATSAPP.url} variant="outline">
           <FaWhatsapp aria-hidden />
           Escribir por WhatsApp
         </LinkButton>

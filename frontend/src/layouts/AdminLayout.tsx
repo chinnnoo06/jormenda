@@ -2,7 +2,7 @@ import { Navigate, Outlet } from 'react-router';
 import { DashboardShell } from '@/components/dashboard/ui/layout/DashboardShell';
 import { ADMIN_BOTTOM_NAV, ADMIN_NAV, ADMIN_USER_MENU } from '@/utils/data/dashboard/navigation';
 import { Spinner } from '@/components/dashboard/ui/feedback/Spinner';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { useGetAdminMe } from '@/hooks/auth/useGetAdminMe';
 
 export const AdminLayout = () => {

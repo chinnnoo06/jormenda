@@ -16,9 +16,9 @@ export const dashboardRoutes = (
 
     {/* Dueño */}
     <Route path="empresa">
-      {/* Estado de la empresa (sin aprobar o suspendida): reemplaza todo el panel */}
+      {/* Estado de la empresa (prueba bloqueada o suspendida): reemplaza todo el panel */}
       <Route lazy={() => import('@/layouts/AuthLayout').then((m) => ({ Component: m.AuthLayout }))}>
-        <Route path="sin-verificar" lazy={() => import('@/pages/dashboard/company-status/UnverifiedCompanyPage').then((m) => ({ Component: m.UnverifiedCompanyPage }))} />
+        <Route path="bloqueada" lazy={() => import('@/pages/dashboard/company-status/TrialLockedPage').then((m) => ({ Component: m.TrialLockedPage }))} />
         <Route path="suspendida" lazy={() => import('@/pages/dashboard/company-status/SuspendedPage').then((m) => ({ Component: m.SuspendedPage }))} />
       </Route>
 
@@ -52,9 +52,9 @@ export const dashboardRoutes = (
 
     {/* Trabajador */}
     <Route path="trabajador">
-      {/* Estado de la empresa (sin aprobar o suspendida): reemplaza toda la app */}
+      {/* Estado de la empresa (prueba bloqueada o suspendida): reemplaza toda la app */}
       <Route lazy={() => import('@/layouts/AuthLayout').then((m) => ({ Component: m.AuthLayout }))}>
-        <Route path="sin-verificar" lazy={() => import('@/pages/dashboard/company-status/WorkerUnverifiedCompanyPage').then((m) => ({ Component: m.WorkerUnverifiedCompanyPage }))} />
+        <Route path="bloqueada" lazy={() => import('@/pages/dashboard/company-status/WorkerLockedPage').then((m) => ({ Component: m.WorkerLockedPage }))} />
         <Route path="suspendida" lazy={() => import('@/pages/dashboard/company-status/WorkerSuspendedPage').then((m) => ({ Component: m.WorkerSuspendedPage }))} />
       </Route>
 
@@ -90,7 +90,7 @@ export const dashboardRoutes = (
         <Route path="empresas" lazy={() => import('@/pages/dashboard/admin/companies/AdminCompaniesPage').then((m) => ({ Component: m.AdminCompaniesPage }))} />
         <Route path="empresas/:companyId" lazy={() => import('@/pages/dashboard/admin/companies/AdminCompanyDetailPage').then((m) => ({ Component: m.AdminCompanyDetailPage }))} />
         <Route path="empresas/:companyId/bitacora" lazy={() => import('@/pages/dashboard/admin/companies/AdminCompanyAuditLogPage').then((m) => ({ Component: m.AdminCompanyAuditLogPage }))} />
-        <Route path="invitaciones" lazy={() => import('@/pages/dashboard/admin/InvitationsPage').then((m) => ({ Component: m.InvitationsPage }))} />
+        <Route path="demos" lazy={() => import('@/pages/dashboard/admin/demo-requests/AdminDemoRequestsPage').then((m) => ({ Component: m.AdminDemoRequestsPage }))} />
         <Route path="ajustes" element={<Navigate to="perfil" replace />} />
         <Route path="ajustes/perfil" lazy={() => import('@/pages/dashboard/admin/settings/AdminProfilePage').then((m) => ({ Component: m.AdminProfilePage }))} />
         <Route path="ajustes/contrasena" lazy={() => import('@/pages/dashboard/admin/settings/AdminPasswordPage').then((m) => ({ Component: m.AdminPasswordPage }))} />

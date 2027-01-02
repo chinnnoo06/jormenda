@@ -7,7 +7,7 @@ import { useProfileOwner } from '@/hooks/user/owner/useProfileOwner';
 import { UpdateOwnerProfileFormSchema, type TUpdateOwnerProfileForm } from '@/schemas/user/owner/owner.form.schemas';
 import type { TOwnerProfile } from '@/schemas/user/owner/owner.schemas';
 import { getUploadUrl } from '@/utils/files';
-import { getInitials } from '@/utils/initials';
+import { getInitials } from '@/utils/dashboard/initials';
 import { ActionButton } from '../../ui/buttons/ActionButton';
 import { FormSection } from '../../ui/form/FormSection';
 import { HelpText } from '../../ui/form/HelpText';

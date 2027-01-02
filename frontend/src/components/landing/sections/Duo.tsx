@@ -1,18 +1,26 @@
 import { Photo } from '@/components/landing/ui/Photo';
 import { ScrollVar } from '@/components/landing/ui/ScrollVar';
-import { GAP, LANDING_SHELL } from '@/components/landing/ui/styles';
-import { cn } from '@/utils/cn';
 
-/** Foto ancha con dos frases en esquinas opuestas. */
-export function Duo({ photo, alt, a, b, focus }: { photo: string; alt: string; a: string; b: string; focus?: string }) {
-  return (
-    <section className={cn(LANDING_SHELL, GAP)}>
-      <ScrollVar offset={['start end', 'end start']} className="relative h-120 overflow-hidden rounded-landing-card-sm text-[34px]/none font-semibold tracking-[-0.02em] text-on-brand md:h-[80vh] md:rounded-landing-card md:text-[84px]/none">
-        <Photo name={photo} alt={alt} className={focus} />
-        <div className="absolute inset-0 bg-main/45" />
-        <p className="absolute top-10 left-6 max-w-[9ch] md:top-22.5 md:left-22.5 md:max-w-[12ch] md:[transform:translateY(calc(50px-100px*var(--p,0)))]">{a}</p>
-        <p className="absolute right-6 bottom-10 max-w-[9ch] text-right md:right-22.5 md:bottom-22.5 md:max-w-[12ch] md:[transform:translateY(calc(-50px+100px*var(--p,0)))]">{b}</p>
-      </ScrollVar>
-    </section>
-  );
-}
+type TDuoProps = {
+  id?: string;
+  photo: string;
+  alt: string;
+  a: string;
+  b: string;
+  focus?: string;
+};
+
+// Foto ancha con dos frases en esquinas opuestas, que se acercan con el scroll.
+export const Duo = ({ id = 'frases', photo, alt, a, b, focus }: TDuoProps) => (
+  <section id={id} className="mx-auto mt-24 w-full max-w-[1600px] px-4 lg:mt-32 lg:px-8">
+    <ScrollVar
+      offset={['start end', 'end start']}
+      className="relative h-120 overflow-hidden rounded-3xl text-4xl leading-tight font-semibold tracking-tight text-on-brand sm:text-5xl md:text-6xl lg:h-[80svh] lg:text-7xl"
+    >
+      <Photo name={photo} alt={alt} className={focus} />
+      <div aria-hidden="true" className="absolute inset-0 bg-main/45" />
+      <p className="absolute top-6 left-6 max-w-[10ch] lg:top-12 lg:left-12 lg:transform-[translateY(calc(50px-100px*var(--p,0)))] motion-reduce:transform-none">{a}</p>
+      <p className="absolute right-6 bottom-6 max-w-[10ch] text-right lg:right-12 lg:bottom-12 lg:transform-[translateY(calc(-50px+100px*var(--p,0)))] motion-reduce:transform-none">{b}</p>
+    </ScrollVar>
+  </section>
+);
